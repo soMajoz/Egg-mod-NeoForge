@@ -19,5 +19,14 @@
   "item.eggaddons.netheritemixture": "Незеритовая смесь",
   "item.eggaddons.raw_netherite": "Необработанный незеритовый лом",
   "item.eggaddons.netherite_dust": "Незеритовая пыль",
-  "creativetabs.eggaddons.eggtab": "EggAddons"
+  "creativetabs.eggaddons.eggtab": "EggAddons",
+  "item.eggaddons.time_staff": "Посох времени",
+  "item.eggaddons.weather_staff": "Посох погоды",
+  "item.eggaddons.super_alloy": "Сверхсплав",
+  "item.eggaddons.egg_codex": "Кодекс яйца",
+  "item.eggaddons.netherite_sample": "Странный незеритовый шаблон",
+  "item.eggaddons.enchantment_sample_5": "Шаблон зачарования V уровня",
+  "item.eggaddons.enchantment_sample_4": "Шаблон зачарования IV уровня",
+  "item.eggaddons.enchantment_sample_3": "Шаблон зачарования III уровня",
+  "item.eggaddons.enchantment_sample_2": "Шаблон зачарования II уровня"
 }

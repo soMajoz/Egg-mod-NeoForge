@@ -1,0 +1,114 @@
+package com.egg.eggmod.item;
+
+import com.egg.eggmod.Eggaddons;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class Items {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Eggaddons.MODID);
+
+    public static class GlowingItem extends Item {
+
+        public GlowingItem(Properties pProperties) {
+            super(pProperties);
+        }
+
+        @Override
+        public boolean isFoil(ItemStack pStack) {
+            // Просто возвращаем true, чтобы эффект был всегда
+            return true;
+        }
+    }
+
+    public static final DeferredItem<Item> SPECIAL_PAPER = ITEMS.register("special_paper",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.RARE)
+                    .stacksTo(64)));
+
+    public static final DeferredItem<Item> NETHERITE_DUST = ITEMS.register("netherite_dust",
+            () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<Item> RAW_NETHERITE = ITEMS.register("raw_netherite",
+            () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<Item> METHERITEMIXTURE = ITEMS.register("netheritemixture",
+            () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<Item> IRON_COIN = ITEMS.register("iron_coin",
+            () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<Item> GOLD_COIN = ITEMS.register("gold_coin",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.RARE)));
+
+    public static final DeferredItem<Item> EVENT_COIN = ITEMS.register("event_coin",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.EPIC)));
+
+    public static final DeferredItem<Item> TRUE_TOTEM = ITEMS.register("true_totem",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE = ITEMS.register("enchantment_sample",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.UNCOMMON)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_2 = ITEMS.register("enchantment_sample_2",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.UNCOMMON)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_3 = ITEMS.register("enchantment_sample_3",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.UNCOMMON)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_4 = ITEMS.register("enchantment_sample_4",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.RARE)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_5 = ITEMS.register("enchantment_sample_5",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> NETHERITE_SAMPLE = ITEMS.register("netherite_sample",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> EGG_CODEX = ITEMS.register("egg_codex",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> SUPER_ALLOY = ITEMS.register("super_alloy",
+            () -> new Item(new Item.Properties()
+                    .rarity(Rarity.RARE)
+                    .stacksTo(64)));
+
+    public static final DeferredItem<Item> WEATHER_STAFF = ITEMS.register("weather_staff",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .durability(30)
+                    .setNoRepair()
+                    .stacksTo(1)));
+
+    public static final DeferredItem<Item> TIME_STAFF = ITEMS.register("time_staff",
+            () -> new GlowingItem(new Item.Properties()
+                    .rarity(Rarity.EPIC)
+                    .durability(30)
+                    .setNoRepair()
+                    .stacksTo(1)));
+
+    public static void register(IEventBus eventBus) {
+        ITEMS.register(eventBus);
+    }
+}
