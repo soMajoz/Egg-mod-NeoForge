@@ -1,0 +1,23 @@
+{
+  "itemGroup.eggaddons": "Example Mod Tab",
+  "block.eggaddons.example_block": "Example Block",
+  "item.eggaddons.example_item": "Example Item",
+
+  "eggaddons.configuration.title": "Egg-addons Configs",
+  "eggaddons.configuration.section.eggaddons.common.toml": "Egg-addons Configs",
+  "eggaddons.configuration.section.eggaddons.common.toml.title": "Egg-addons Configs",
+  "eggaddons.configuration.items": "Item List",
+  "eggaddons.configuration.logDirtBlock": "Log Dirt Block",
+  "eggaddons.configuration.magicNumberIntroduction": "хуй2",
+  "eggaddons.configuration.magicNumber": "хуй",
+  "item.eggaddons.special_paper": "Странная бумага",
+  "item.eggaddons.enchantment_sample": "Шаблон зачарования I уровня",
+  "item.eggaddons.true_totem": "Истинный тотем бессмертия",
+  "item.eggaddons.event_coin": "Ивентовая монета",
+  "item.eggaddons.gold_coin": "Золотая монета",
+  "item.eggaddons.iron_coin": "Железная монета",
+  "item.eggaddons.netheritemixture": "Незеритовая смесь",
+  "item.eggaddons.raw_netherite": "Необработанный незеритовый лом",
+  "item.eggaddons.netherite_dust": "Незеритовая пыль",
+  "creativetabs.eggaddons.eggtab": "EggAddons"
+}
