@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "eggaddons:block/enchanted_lightning_rod"
+    }
+  }
+}

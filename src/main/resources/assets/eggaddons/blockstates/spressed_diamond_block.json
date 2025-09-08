@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "eggaddons:block/spressed_diamond_block"
+    }
+  }
+}

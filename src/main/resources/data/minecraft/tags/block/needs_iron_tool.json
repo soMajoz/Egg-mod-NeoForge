@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "eggaddons:spressed_diamond_block",
+    "eggaddons:spressed_gold_block",
+    "eggaddons:spressed_emerald_block"
+  ]
+}

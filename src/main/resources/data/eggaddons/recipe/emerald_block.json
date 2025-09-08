@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eggaddons:spressed_emerald_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "minecraft:emerald_block"
+  }
+}

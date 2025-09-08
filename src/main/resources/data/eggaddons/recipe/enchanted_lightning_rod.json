@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "createaddition:diamond_grit"
+    },
+    "B": {
+      "item": "minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:channeling\":1}}]"
+    },
+    "C": {
+      "item": "minecraft:wind_charge"
+    },
+    "D": {
+      "item": "minecraft:lightning_rod"
+    },
+    "E": {
+      "item": "minecraft:oxidized_copper"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "CDC",
+    " E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "eggaddons:enchanted_lightning_rod"
+  }
+}

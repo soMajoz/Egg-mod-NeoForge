@@ -25,7 +25,8 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_GRAY)          // mapColor('color_gray')
                     .strength(2.0F, 6.0F)                   // hardness/resistance
                     .sound(SoundType.COPPER)                // soundType('copper')
-                    .noOcclusion()                          // transparent(true) / notSolid()
+                    .noOcclusion()
+                    .noCollission()
                     .requiresCorrectToolForDrops()          // requiresTool(true)
                     // поведенческие предикаты:
                     .isSuffocating((s, l, p) -> false)      // suffocating(false)
