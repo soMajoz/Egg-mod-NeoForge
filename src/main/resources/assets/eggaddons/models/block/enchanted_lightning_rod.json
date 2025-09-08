@@ -1,0 +1,4 @@
+{
+    "parent": "minecraft:block/cube_all",
+    "textures": { "all": "eggaddons:block/enchanted_lightning_rod" }
+}

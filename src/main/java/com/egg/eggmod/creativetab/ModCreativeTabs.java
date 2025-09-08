@@ -1,7 +1,7 @@
 package com.egg.eggmod.creativetab;
 
 import com.egg.eggmod.Eggaddons;
-import com.egg.eggmod.item.Items;
+import com.egg.eggmod.item.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -13,16 +13,16 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Supplier;
 
-public class CreativeTabs {
+public class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Eggaddons.MODID);
     public static final Supplier<CreativeModeTab> EGG_TAB = CREATIVE_MODE_TABS.register("eggaddons", () -> CreativeModeTab.builder()
             //Set the title of the tab. Don't forget to add a translation!
             .title(Component.translatable("creativetabs." + Eggaddons.MODID + ".eggtab"))
             //Set the icon of the tab.
-            .icon(() -> new ItemStack(Items.EVENT_COIN.get()))
+            .icon(() -> new ItemStack(ModItems.EVENT_COIN.get()))
             //Add your items to the tab.
             .displayItems((params, output) -> {
-                Items.ITEMS.getEntries().forEach(item -> {
+                ModItems.ITEMS.getEntries().forEach(item -> {
                     // 1. Добавляем предмет в креативную вкладку
                     output.accept(item.get());
 

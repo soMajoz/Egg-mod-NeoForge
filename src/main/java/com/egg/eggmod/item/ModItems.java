@@ -1,6 +1,8 @@
 package com.egg.eggmod.item;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.block.ModBlocks;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -8,7 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-public class Items {
+public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Eggaddons.MODID);
 
     public static class GlowingItem extends Item {
@@ -107,6 +109,22 @@ public class Items {
                     .durability(30)
                     .setNoRepair()
                     .stacksTo(1)));
+
+    public static final DeferredItem<BlockItem> SPRESSED_GOLD_BLOCK = ITEMS.register("spressed_gold_block",
+            () -> new BlockItem(ModBlocks.SPRESSED_GOLD_BLOCK.get(),
+                    new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> SPRESSED_DIAMOND_BLOCK = ITEMS.register("spressed_diamond_block",
+            () -> new BlockItem(ModBlocks.SPRESSED_DIAMOND_BLOCK.get(),
+                    new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> SPRESSED_EMERALD_BLOCK = ITEMS.register("spressed_emerald_block",
+            () -> new BlockItem(ModBlocks.SPRESSED_EMERALD_BLOCK.get(),
+                    new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> ENCHANTED_LIGHTNING_ROD = ITEMS.register("enchanted_lightning_rod",
+            () -> new BlockItem(ModBlocks.ENCHANTED_LIGHTNING_ROD.get(),
+                    new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

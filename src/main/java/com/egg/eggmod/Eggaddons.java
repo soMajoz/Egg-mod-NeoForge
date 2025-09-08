@@ -1,14 +1,15 @@
 package com.egg.eggmod;
 
-import com.egg.eggmod.creativetab.CreativeTabs;
-import com.egg.eggmod.item.Items;
+import com.egg.eggmod.creativetab.ModCreativeTabs;
+import com.egg.eggmod.item.ModItems;
+import com.egg.eggmod.block.ModBlocks;
+import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -29,8 +30,9 @@ public class Eggaddons {
     public Eggaddons(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
 
-        Items.register(modEventBus);
-        CreativeTabs.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
+        ModBlocks.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -53,7 +55,7 @@ public class Eggaddons {
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(Items.SPECIAL_PAPER);
+            event.accept(ModItems.SPECIAL_PAPER);
         }
     }
 
