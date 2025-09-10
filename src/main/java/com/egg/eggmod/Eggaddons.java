@@ -1,5 +1,6 @@
 package com.egg.eggmod;
 
+import com.egg.eggmod.block.ModBlocksEntity;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
@@ -33,6 +34,7 @@ public class Eggaddons {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModBlocks.register(modEventBus);
+        ModBlocksEntity.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

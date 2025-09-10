@@ -13,40 +13,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.egg.eggmod.block.custom.enchanted_lightning_rod;
 
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Eggaddons.MODID);
-
-    public static class EnchantedLightningRodBlock extends Block {
-        private static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10); // 6..10 x 0..16 x 6..10
-
-        public EnchantedLightningRodBlock() {
-            super(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_GRAY)          // mapColor('color_gray')
-                    .strength(2.0F, 6.0F)                   // hardness/resistance
-                    .sound(SoundType.COPPER)                // soundType('copper')
-                    .noOcclusion()
-                    .noCollission()
-                    .requiresCorrectToolForDrops()          // requiresTool(true)
-                    // поведенческие предикаты:
-                    .isSuffocating((s, l, p) -> false)      // suffocating(false)
-                    .isViewBlocking((s, l, p) -> false)     // viewBlocking(false)
-                    .isRedstoneConductor((s, l, p) -> false)// redstoneConductor(false)
-            );
-        }
-
-        // Очертание (выделение/лучевой тест)
-        @Override
-        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return SHAPE;
-        }
-
-        // Коллизия (столкновения). Если нужна коллизия как у формы — оставьте SHAPE.
-        @Override
-        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return SHAPE; // .noCollision() в KubeJS был выключен — здесь коллизия включена
-        }
-    }
 
     public static final DeferredBlock<Block> SPRESSED_GOLD_BLOCK = BLOCKS.register("spressed_gold_block",
             () -> new Block(BlockBehaviour.Properties.of()
@@ -70,7 +40,7 @@ public class ModBlocks {
             ));
 
     public static final DeferredBlock<Block> ENCHANTED_LIGHTNING_ROD = BLOCKS.register("enchanted_lightning_rod",
-            EnchantedLightningRodBlock::new);
+            () -> new enchanted_lightning_rod(BlockBehaviour.Properties.of()));
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);

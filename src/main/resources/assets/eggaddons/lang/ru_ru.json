@@ -32,5 +32,6 @@
   "block.eggaddons.enchanted_lightning_rod": "Зачарованный громоотвод",
   "block.eggaddons.spressed_gold_block": "Сжатый золотой блок",
   "block.eggaddons.spressed_emerald_block": "Сжатый изумрудный блок",
-  "block.eggaddons.spressed_diamond_block": "Сжатый алмазный блок"
+  "block.eggaddons.spressed_diamond_block": "Сжатый алмазный блок",
+  "tooltip.eggaddons.enchanted_lightning_rod": "§7Позволяет призвать молнию!§r"
 }
