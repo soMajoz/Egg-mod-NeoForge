@@ -4,6 +4,7 @@ import com.egg.eggmod.block.ModBlocksEntity;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
+import com.egg.eggmod.loot_table.ModLootModifiers;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 
@@ -35,6 +36,7 @@ public class Eggaddons {
         ModCreativeTabs.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlocksEntity.register(modEventBus);
+        ModLootModifiers.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

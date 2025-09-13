@@ -1,0 +1,31 @@
+package com.egg.eggmod.datagen;
+
+import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.item.ModItems;
+import com.egg.eggmod.loot_table.AddItemModifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
+import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+
+import java.util.concurrent.CompletableFuture;
+
+public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
+    public ModGlobalLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries, Eggaddons.MODID);
+    }
+
+    @Override
+    protected void start() {
+        add("add_custom_item_to_bastion", new AddItemModifier(
+                new LootItemCondition[] {
+                        new LootTableIdCondition.Builder(ResourceLocation.withDefaultNamespace("chests/bastion_treasure")).build(),
+                        LootItemRandomChanceCondition.randomChance(0.05f).build()
+                },
+                ModItems.NETHERITE_SAMPLE.get()
+        ));
+    }
+}

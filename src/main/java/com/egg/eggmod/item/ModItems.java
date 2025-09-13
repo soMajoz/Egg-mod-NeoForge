@@ -2,6 +2,8 @@ package com.egg.eggmod.item;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.block.ModBlocks;
+import com.egg.eggmod.item.tooltip.netherite_sample;
+import com.egg.eggmod.item.tooltip.true_totem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +54,7 @@ public class ModItems {
                     .rarity(Rarity.EPIC)));
 
     public static final DeferredItem<Item> TRUE_TOTEM = ITEMS.register("true_totem",
-            () -> new Item(new Item.Properties()
+            () -> new true_totem(new Item.Properties()
                     .rarity(Rarity.EPIC)
                     .stacksTo(1)));
 
@@ -82,7 +84,7 @@ public class ModItems {
                     .stacksTo(1)));
 
     public static final DeferredItem<Item> NETHERITE_SAMPLE = ITEMS.register("netherite_sample",
-            () -> new Item(new Item.Properties()
+            () -> new netherite_sample(new Item.Properties()
                     .rarity(Rarity.EPIC)
                     .stacksTo(1)));
 
