@@ -28,5 +28,7 @@
   "tooltip.minecraft.diamond.1": "§7Данный предмет выпадает с руды биомов§r",
   "tooltip.minecraft.diamond.2": "§7jungle, frozen_peaks, jagged_peaks!§r",
   "tooltip.minecraft.totem_of_undying.1": "§7Предмет выглядит ненадежно...§r",
-  "tooltip.minecraft.totem_of_undying.2": "§7Примерно на 60% срабатывания...§r"
+  "tooltip.minecraft.totem_of_undying.2": "§7Примерно на 60% срабатывания...§r",
+  "title.eggaddons.totem_of_undying.worked": "ТОТЕМ СРАБОТАЛ!",
+  "title.eggaddons.totem_of_undying.didntwork": "ТОТЕМ НЕ СРАБОТАЛ!"
 }

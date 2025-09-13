@@ -34,6 +34,10 @@ public class Config {
             .comment("A list of items to log on common setup.")
             .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), () -> "", Config::validateItemName);
 
+    public static final ModConfigSpec.IntValue FAULTY_TOTEM_CHANCE = BUILDER
+            .comment("Chance for a faulty totem of undying to work.")
+            .defineInRange("faultTotemChanceIntroduction", 60, 0, 100);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private static boolean validateItemName(final Object obj) {
