@@ -1,6 +1,7 @@
 package com.egg.eggmod.item.custom;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.networking.TotemData;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -20,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -57,11 +59,12 @@ public class TrueTotem extends Item {
 
             ItemStack totemStack = ent.getMainHandItem().getItem() instanceof TrueTotem ? ent.getMainHandItem() : ent.getOffhandItem();
             ent.level().playSound(null, ent, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
-            ((ServerPlayer) ent).connection.send(new ClientboundEntityEventPacket(ent, (byte)35));
+            /*((ServerPlayer) ent).connection.send(new ClientboundEntityEventPacket(ent, (byte)35));
             MinecraftServer server = ((ServerPlayer) ent).getServer();
             if (server != null) {
                 server.getPlayerList().broadcastAll(new ClientboundEntityEventPacket(ent, (byte) 35));
-            }
+            }*/
+            PacketDistributor.sendToAllPlayers(new TotemData(ent.getId(), "eggaddons", "true_totem"));
 
             totemStack.shrink(1);
         }
