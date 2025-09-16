@@ -1,10 +1,14 @@
 package com.egg.eggmod;
 
 import com.egg.eggmod.block.ModBlocksEntity;
+import com.egg.eggmod.commands.dimension_lock.DimensionLockCommands;
+import com.egg.eggmod.commands.dimension_lock.DimensionLockEvents;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
+import com.egg.eggmod.enchantment.EnchantmentLimitHandler;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
 import com.egg.eggmod.loot_table.ModLootModifiers;
+import com.egg.eggmod.villager.VillagerTradeHandler;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 
@@ -37,6 +41,10 @@ public class Eggaddons {
         ModBlocks.register(modEventBus);
         ModBlocksEntity.register(modEventBus);
         ModLootModifiers.register(modEventBus);
+        NeoForge.EVENT_BUS.register(DimensionLockEvents.class);
+        NeoForge.EVENT_BUS.register(DimensionLockCommands.class);
+        NeoForge.EVENT_BUS.register(EnchantmentLimitHandler.class);
+        NeoForge.EVENT_BUS.register(VillagerTradeHandler.class);
 
         NeoForge.EVENT_BUS.register(this);
 
@@ -48,13 +56,6 @@ public class Eggaddons {
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
 
-        if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
-            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-        }
-
-        LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
-
-        Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
