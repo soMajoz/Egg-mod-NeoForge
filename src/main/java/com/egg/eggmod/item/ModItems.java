@@ -2,6 +2,7 @@ package com.egg.eggmod.item;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.block.ModBlocks;
+import com.egg.eggmod.item.custom.TimeStaffItem;
 import com.egg.eggmod.item.custom.TrueTotem;
 import com.egg.eggmod.item.tooltip.netherite_sample;
 import net.minecraft.world.item.BlockItem;
@@ -106,7 +107,7 @@ public class ModItems {
                     .stacksTo(1)));
 
     public static final DeferredItem<Item> TIME_STAFF = ITEMS.register("time_staff",
-            () -> new GlowingItem(new Item.Properties()
+            () -> new TimeStaffItem(new Item.Properties()
                     .rarity(Rarity.EPIC)
                     .durability(30)
                     .setNoRepair()
