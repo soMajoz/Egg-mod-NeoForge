@@ -47,7 +47,7 @@ public class EnchantmentLimitHandler {
     }
 
     // Метод для получения зачарований с предмета (обычного или книжки)
-    private static ItemEnchantments getEnchantments(ItemStack stack) {
+    public static ItemEnchantments getEnchantments(ItemStack stack) {
         if (stack.is(Items.ENCHANTED_BOOK)) {
             return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
         }

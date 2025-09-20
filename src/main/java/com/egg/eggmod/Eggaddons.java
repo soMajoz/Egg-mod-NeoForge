@@ -11,7 +11,6 @@ import com.egg.eggmod.enchantment.EnchantmentLimitHandler;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
 import com.egg.eggmod.loot_table.ModLootModifiers;
-import com.egg.eggmod.villager.VillagerTradeHandler;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -48,7 +47,6 @@ public class Eggaddons {
         NeoForge.EVENT_BUS.register(DimensionLockEvents.class);
         NeoForge.EVENT_BUS.register(DimensionLockCommands.class);
         NeoForge.EVENT_BUS.register(EnchantmentLimitHandler.class);
-        NeoForge.EVENT_BUS.register(VillagerTradeHandler.class);
         NeoForge.EVENT_BUS.register(EnchantingTableLimitHandler.class);
 
         NeoForge.EVENT_BUS.register(this);
