@@ -20,7 +20,6 @@ import static com.egg.eggmod.item.ModItems.TRUE_TOTEM;
 @EventBusSubscriber(modid= Eggaddons.MODID)
 public class DefaultEventOverrides {
     public static final Random RAND = new Random();
-    public static final Logger LOGGER = LogUtils.getLogger();
 
     @SubscribeEvent
     static public void LivingUseTotemEvent(LivingUseTotemEvent event) {

@@ -4,19 +4,17 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-
-import static com.egg.eggmod.Eggaddons.LOGGER;
 
 public class EnchantmentLimitHandler {
     private static Map<String, Integer> limits = new HashMap<>();
@@ -48,6 +46,36 @@ public class EnchantmentLimitHandler {
         }
     }
 
+    // Метод для получения зачарований с предмета (обычного или книжки)
+    private static ItemEnchantments getEnchantments(ItemStack stack) {
+        if (stack.is(Items.ENCHANTED_BOOK)) {
+            return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        }
+        return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+    }
+
+    /**
+     * Проверяет, запрещена ли комбинация двух уровней зачарования
+     * ЗАПРЕЩАЕМ только если:
+     * - Уровни одинаковые И результат (уровень + 1) >= лимита
+     */
+    private static boolean isCombinationForbidden(int leftLevel, int rightLevel, int limit) {
+        if (leftLevel == 0) {
+            return false;
+        }
+
+        if (leftLevel == rightLevel) {
+            int resultLevel = leftLevel + 1;
+            return resultLevel >= limit;
+        }
+
+        return false;
+    }
+
+    /**
+     * ОБРАБОТЧИК НАКОВАЛЬНИ
+     * Блокирует объединение одинаковых уровней зачарований, если результат >= лимита
+     */
     @SubscribeEvent
     public static void onAnvilUpdate(AnvilUpdateEvent event) {
         ItemStack left = event.getLeft();
@@ -55,72 +83,37 @@ public class EnchantmentLimitHandler {
 
         if (left.isEmpty() || right.isEmpty()) return;
 
-        // Получаем чарования через DataComponents (1.21+ подход)
-        ItemEnchantments leftEnchants = left.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        ItemEnchantments rightEnchants = right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        ItemEnchantments leftEnchants = getEnchantments(left);
+        ItemEnchantments rightEnchants = getEnchantments(right);
 
-        // Проверяем нарушения лимитов
-        boolean forbidden = false;
+        Map<String, Integer> leftEnchantMap = new HashMap<>();
+        Map<String, Integer> rightEnchantMap = new HashMap<>();
 
-        // Проверяем левый предмет
-        for (var entry : leftEnchants.entrySet()) {
+        leftEnchants.entrySet().forEach(entry -> {
             String enchId = entry.getKey().getKey().location().toString();
-            LOGGER.info(enchId);
-            int level = entry.getIntValue();
+            leftEnchantMap.put(enchId, entry.getIntValue());
+        });
+
+        rightEnchants.entrySet().forEach(entry -> {
+            String enchId = entry.getKey().getKey().location().toString();
+            rightEnchantMap.put(enchId, entry.getIntValue());
+        });
+
+        boolean forbidden = false;
+        for (var entry : rightEnchantMap.entrySet()) {
+            String enchId = entry.getKey();
+            int rightLevel = entry.getValue();
+            int leftLevel = leftEnchantMap.getOrDefault(enchId, 0);
+
             Integer limit = limits.get(enchId);
-
-            if (limit != null && level > limit) {
-                forbidden = true;
-                break;
-            }
-        }
-
-        // Проверяем правый предмет
-        if (!forbidden) {
-            for (var entry : rightEnchants.entrySet()) {
-                String enchId = entry.getKey().getKey().location().toString();
-                int level = entry.getIntValue();
-                Integer limit = limits.get(enchId);
-
-                if (limit != null && level > limit) {
+            if (limit != null) {
+                if (isCombinationForbidden(leftLevel, rightLevel, limit)) {
                     forbidden = true;
+                    System.out.println("Anvil: Forbidden equal-level combination: " + enchId +
+                            " (Left: " + leftLevel + ", Right: " + rightLevel +
+                            ", Result would be: " + (leftLevel + 1) + ", Limit: " + limit + ")");
                     break;
                 }
-            }
-        }
-
-        // Симулируем комбинирование для проверки результирующих уровней
-        if (!forbidden) {
-            Map<String, Integer> predictedEnchants = new HashMap<>();
-
-            // Копируем с левого
-            leftEnchants.entrySet().forEach(entry -> {
-                String enchId = entry.getKey().getKey().location().toString();
-                predictedEnchants.put(enchId, entry.getIntValue());
-            });
-
-            // Комбинируем с правым
-            for (var entry : rightEnchants.entrySet()) {
-                String enchId = entry.getKey().getKey().location().toString();
-                int rightLevel = entry.getIntValue();
-                int leftLevel = predictedEnchants.getOrDefault(enchId, 0);
-
-                int newLevel;
-                if (leftLevel == 0) {
-                    newLevel = rightLevel;
-                } else if (leftLevel == rightLevel) {
-                    newLevel = leftLevel + 1;
-                } else {
-                    newLevel = Math.max(leftLevel, rightLevel);
-                }
-
-                Integer limit = limits.get(enchId);
-                if (limit != null && newLevel > limit) {
-                    forbidden = true;
-                    break;
-                }
-
-                predictedEnchants.put(enchId, newLevel);
             }
         }
 
