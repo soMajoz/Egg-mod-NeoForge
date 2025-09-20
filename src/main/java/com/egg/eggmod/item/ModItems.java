@@ -109,7 +109,7 @@ public class ModItems {
     public static final DeferredItem<Item> TIME_STAFF = ITEMS.register("time_staff",
             () -> new TimeStaffItem(new Item.Properties()
                     .rarity(Rarity.EPIC)
-                    .durability(30)
+                    .durability(4)
                     .setNoRepair()
                     .stacksTo(1)));
 
