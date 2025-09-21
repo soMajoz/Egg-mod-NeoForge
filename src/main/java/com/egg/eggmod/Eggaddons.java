@@ -7,6 +7,7 @@ import com.egg.eggmod.commands.dimension_lock.DimensionLockEvents;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
 import com.egg.eggmod.damage.ModDamageTypes;
 import com.egg.eggmod.enchantment.EnchantmentLimitHandler;
+import com.egg.eggmod.entities.ModEntities;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
 import com.egg.eggmod.loot_table.ModLootModifiers;
@@ -43,6 +44,7 @@ public class Eggaddons {
         ModLootModifiers.register(modEventBus);
         ModAttachments.register(modEventBus);
         ModDamageTypes.register(modEventBus);
+        ModEntities.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(DimensionLockEvents.class);
         NeoForge.EVENT_BUS.register(DimensionLockCommands.class);

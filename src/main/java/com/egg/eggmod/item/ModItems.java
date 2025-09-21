@@ -2,7 +2,7 @@ package com.egg.eggmod.item;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.block.ModBlocks;
-import com.egg.eggmod.item.custom.TimeStaffItem;
+import com.egg.eggmod.item.custom.timestafftotem.TimeStaffItem;
 import com.egg.eggmod.item.custom.TrueTotem;
 import com.egg.eggmod.item.tooltip.netherite_sample;
 import net.minecraft.world.item.BlockItem;
