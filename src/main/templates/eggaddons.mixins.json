@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.egg.eggmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "enchanting.EnchantmentMenuMixin"
+  ],
+  "client": [
+    "enchanting.EnchantmentScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

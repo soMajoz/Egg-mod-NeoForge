@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-public class EnchantmentLimitHandler {
+public class AnvilEnchantmentLimitHandler {
     private static Map<String, Integer> limits = new HashMap<>();
     private static final Gson GSON = new Gson();
 

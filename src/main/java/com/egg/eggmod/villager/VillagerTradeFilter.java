@@ -21,7 +21,7 @@ public final class VillagerTradeFilter {
 
     // Список запретов: зачарование -> минимальный уровень (>=)
     // В 1.21 встроенные зачарования представлены как Holder<Enchantment>, поэтому используем Holder-ключи.
-    private static final Map<ResourceKey<Enchantment>, Integer> FORBIDDEN_KEYS = Map.of(
+    public static final Map<ResourceKey<Enchantment>, Integer> FORBIDDEN_KEYS = Map.of(
             Enchantments.SHARPNESS, 4,
             Enchantments.UNBREAKING, 3,
             Enchantments.EFFICIENCY, 4,
