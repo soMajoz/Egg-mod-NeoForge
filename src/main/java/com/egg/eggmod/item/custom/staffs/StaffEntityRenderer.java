@@ -1,38 +1,33 @@
-package com.egg.eggmod.item.custom.timestafftotem;
+package com.egg.eggmod.item.custom.staffs;
 
-import com.egg.eggmod.Eggaddons;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 import static com.egg.eggmod.item.ModItems.TIME_STAFF;
 
-public class TimeStaffEntityRenderer extends EntityRenderer<TimeStaffEntity> {
-    /*private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Eggaddons.MODID, "time_staff");*/
+public class StaffEntityRenderer extends EntityRenderer<StaffEntity> {
     private static final ItemStack item = new ItemStack(TIME_STAFF.get());
     private final ItemRenderer itemRenderer;
 
     // In our constructor, we just forward to super.
-    public TimeStaffEntityRenderer(EntityRendererProvider.Context context) {
+    public StaffEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
         itemRenderer = context.getItemRenderer();
     }
 
     @Override
-    public ResourceLocation getTextureLocation(TimeStaffEntity entity) {
+    public ResourceLocation getTextureLocation(StaffEntity entity) {
         return null;
     }
 
     @Override
-    public void render(TimeStaffEntity entity, float entityYaw, float partialTicks,
+    public void render(StaffEntity entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 
         poseStack.pushPose();
@@ -44,7 +39,9 @@ public class TimeStaffEntityRenderer extends EntityRenderer<TimeStaffEntity> {
 
         // Optional: Add rotation animation
         if (entity.tickCount > 0) {
-            float rotation = (entity.tickCount + partialTicks) * 3.0F;
+            float t = (entity.getTimer() + partialTicks) / entity.getTotalTime();
+            // float p = 1.0f / (ticks > 0 ? ticks : 1);
+            float rotation = (entity.tickCount + partialTicks) * t*t * 6.0F;
             poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
         }
 
@@ -52,7 +49,7 @@ public class TimeStaffEntityRenderer extends EntityRenderer<TimeStaffEntity> {
         itemRenderer.renderStatic(
                 item,
                 ItemDisplayContext.GROUND,
-                packedLight,
+                15728880,
                 OverlayTexture.NO_OVERLAY,
                 poseStack,
                 buffer,

@@ -1,6 +1,5 @@
-package com.egg.eggmod.item.custom.timestafftotem;
+package com.egg.eggmod.item.custom.staffs;
 
-import com.egg.eggmod.damage.ModDamageSources;
 import com.egg.eggmod.item.ModItems;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.server.level.ServerLevel;
@@ -12,10 +11,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,10 +21,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Optional;
 
 import static com.egg.eggmod.attachments.ModAttachments.COOLDOWNS;
-import static com.egg.eggmod.entities.ModEntities.TIMESTAFF_ENTITY;
+import static com.egg.eggmod.entities.ModEntities.STAFF_ENTITY;
 
-public class TimeStaffItem extends ModItems.GlowingItem {
-    public TimeStaffItem(Properties properties) {
+public class StaffItem extends ModItems.GlowingItem {
+    public Long delayBeforeExplosion = 80L;
+
+    public StaffItem(Properties properties) {
         super(properties);
     }
 
@@ -39,33 +38,32 @@ public class TimeStaffItem extends ModItems.GlowingItem {
             return super.use(level, player, hand);
         }
 
-        player.getData(COOLDOWNS).setValue("time_staff_cooldown", level.getGameTime() + 200);
-
         ItemStack itemStack = hand == InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
         itemStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        player.getData(COOLDOWNS).setValue(getName(itemStack).getString() + "_cooldown", level.getGameTime() + 200);
 
-        if (level.isDay()) {
-            for (ServerLevel serverlevel : level.getServer().getAllLevels()) {
-                serverlevel.setDayTime((long)13000);
-            }
-        } else {
-            for (ServerLevel serverlevel : level.getServer().getAllLevels()) {
-                serverlevel.setDayTime((long)1000);
-            }
-        }
+        usefulAction(level, player, hand);
 
         if (itemStack.getCount() == 0) {
-            level.playSound(player, player.getX(), player.getY() + 16.0f, player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER);
-            TimeStaffEntity ent = new TimeStaffEntity(TIMESTAFF_ENTITY.get(), level);
-            ent.setTimeLeft(40L);
-            Vec3 pos = player.position();
-            pos.add(0, 0.5f, 0);
-            ent.setPos(pos);
-            ent.setDeltaMovement(new Vec3(0.0, 0.05f, 0.0f));
-            level.addFreshEntity(ent);
+            onBreak(level, player, hand);
         }
 
         return new InteractionResultHolder<ItemStack>(InteractionResult.FAIL, itemStack);
+    }
+
+    public void onBreak(Level level, Player player, InteractionHand hand) {
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER, 1.0f, 1.0f);
+        StaffEntity ent = new StaffEntity(STAFF_ENTITY.get(), level);
+        ent.item = this;
+        ent.setTotalTime(delayBeforeExplosion);
+        Vec3 pos = player.position();
+        pos.add(0, 0.5f, 0);
+        ent.setPos(pos);
+        ent.setDeltaMovement(new Vec3(0.0, 0.05f, 0.0f));
+        level.addFreshEntity(ent);
+    }
+
+    public void usefulAction(Level level, Player player, InteractionHand hand) {
     }
 
     @Override
@@ -74,11 +72,11 @@ public class TimeStaffItem extends ModItems.GlowingItem {
             return;
         }
 
-        Optional<Long> end_cooldown = entity.getData(COOLDOWNS).getValue("time_staff_cooldown");
+        Optional<Long> end_cooldown = entity.getData(COOLDOWNS).getValue(getName(stack).getString() + "_cooldown");
         if (end_cooldown.isEmpty()) return;
 
         if (end_cooldown.get() < level.getGameTime()) {
-            entity.getData(COOLDOWNS).remove("time_staff_cooldown");
+            entity.getData(COOLDOWNS).remove(getName(stack).getString() + "_cooldown");
             return;
         }
 
