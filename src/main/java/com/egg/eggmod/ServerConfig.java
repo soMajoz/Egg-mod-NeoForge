@@ -20,93 +20,95 @@ public final class ServerConfig {
     private static final Logger LOG = LogUtils.getLogger();
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    // Кэшируемое значение (доступно геймплею)
     public static volatile int FAULTY_TOTEM_CHANCE_VALUE = 60;
 
     public static final ModConfigSpec.IntValue FAULTY_TOTEM_CHANCE = BUILDER
             .comment("Chance for a faulty totem of undying to work.")
-            .defineInRange("faultTotemChanceIntroduction", 60, 0, 100);
+            .defineInRange("faultTotemChanceIntroduction", 60, 0, 100); // диапазон [0..100] [web:98]
 
-    private static List<? extends UnmodifiableConfig> defaultLimitsAoT() {
-        java.util.ArrayList<UnmodifiableConfig> list = new java.util.ArrayList<>();
-        list.add(entry("minecraft:sharpness", 4));
-        list.add(entry("minecraft:unbreaking", 3));
-        list.add(entry("minecraft:efficiency", 4));
-        list.add(entry("minecraft:fortune", 3));
-        list.add(entry("minecraft:silk_touch", 1));
-        list.add(entry("minecraft:infinity", 1));
-        list.add(entry("minecraft:protection", 4));
-        list.add(entry("minecraft:power", 4));
-        list.add(entry("minecraft:looting", 3));
-        list.add(entry("minecraft:mending", 1));
-        return list;
+    // --------- Enchant limits: List<String> "id=firstDisallowed" ----------
+    private static List<String> defaultEnchantLimits() {
+        return java.util.List.of(
+                "minecraft:sharpness=4",
+                "minecraft:unbreaking=3",
+                "minecraft:efficiency=4",
+                "minecraft:fortune=3",
+                "minecraft:silk_touch=1",
+                "minecraft:infinity=1",
+                "minecraft:protection=4",
+                "minecraft:power=4",
+                "minecraft:looting=3",
+                "minecraft:mending=1"
+        );
     }
 
-    private static UnmodifiableConfig entry(String id, int firstDisallowed) {
-        CommentedConfig c = CommentedConfig.inMemory();
-        c.set("id", id);
-        c.set("firstDisallowed", firstDisallowed);
-        return c;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LIMITS_LIST = BUILDER
+            .comment(
+                    "Enchant limits as 'namespace:id=firstDisallowedLevel'.",
+                    "Example: 'minecraft:sharpness=4' bans 4+; 'minecraft:mending=1' bans all."
+            )
+            .defineListAllowEmpty(
+                    java.util.List.of("enchanting", "limits"),
+                    ServerConfig::defaultEnchantLimits,
+                    o -> o instanceof String s && isValidEnchantLimit(s)
+            ); // списки строк поддерживаются напрямую [web:98]
+
+    // --------- Banned trade items: List<String> "id" ----------
+    private static List<String> defaultBannedItems() {
+        return java.util.List.of(
+                "minecraft:diamond_chestplate",
+                "minecraft:diamond_helmet",
+                "minecraft:diamond_leggings",
+                "minecraft:diamond_boots",
+                "minecraft:golden_carrot",
+                "minecraft:diamond_pickaxe",
+                "minecraft:diamond_axe",
+                "minecraft:diamond_shovel",
+                "minecraft:diamond_hoe",
+                "minecraft:diamond_sword"
+        );
     }
 
-    public static final ModConfigSpec.ConfigValue<List<? extends UnmodifiableConfig>> LIMITS_TABLE =
-            BUILDER
-                    .comment(
-                            "Array of tables; each entry has 'id' and 'firstDisallowed'.",
-                            "Example: [[enchanting.limits]] id=\"minecraft:sharpness\" firstDisallowed=4 bans 4+."
-                    )
-                    .defineListAllowEmpty(
-                            java.util.List.of("enchanting", "limits"),
-                            ServerConfig::defaultLimitsAoT,
-                            o -> o instanceof UnmodifiableConfig u && u.get("id") instanceof String && u.get("firstDisallowed") instanceof Number
-                    );
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> BANNED_ITEMS_LIST = BUILDER
+            .comment(
+                    "Banned villager trade result items as 'namespace:id'.",
+                    "Example: 'minecraft:mending'."
+            )
+            .defineListAllowEmpty(
+                    java.util.List.of("trades", "banned_items"),
+                    ServerConfig::defaultBannedItems,
+                    o -> o instanceof String s && isValidId(s)
+            ); // списки строк [web:98]
 
-    private static java.util.List<? extends UnmodifiableConfig> defaultBannedItemsAoT() {
-        var list = new java.util.ArrayList<UnmodifiableConfig>();
-        list.add(bannedEntry("minecraft:diamond_chestplate"));
-        list.add(bannedEntry("minecraft:diamond_helmet"));
-        list.add(bannedEntry("minecraft:diamond_leggings"));
-        list.add(bannedEntry("minecraft:diamond_boots"));
-        list.add(bannedEntry("minecraft:golden_carrot"));
-        list.add(bannedEntry("minecraft:diamond_pickaxe"));
-        list.add(bannedEntry("minecraft:diamond_axe"));
-        list.add(bannedEntry("minecraft:diamond_shovel"));
-        list.add(bannedEntry("minecraft:diamond_hoe"));
-        list.add(bannedEntry("minecraft:diamond_sword"));
-        return list;
-    }
+    static final ModConfigSpec SPEC = BUILDER.build(); // сборка SPEC [web:98]
 
-    private static UnmodifiableConfig bannedEntry(String id) {
-        CommentedConfig c = CommentedConfig.inMemory();
-        c.set("id", id);
-        return c;
-    }
-
-    // Вверху, рядом с другими define:
-    public static final ModConfigSpec.ConfigValue<java.util.List<? extends UnmodifiableConfig>> BANNED_ITEMS =
-            BUILDER
-                    .comment(
-                            "Array of tables; each entry has 'id'.",
-                            "Example: [[trades.banned_items]] id=\"minecraft:mending\" bans the result item in villager offers."
-                    )
-                    .defineListAllowEmpty(
-                            java.util.List.of("trades", "banned_items"),
-                            ServerConfig::defaultBannedItemsAoT,
-                            o -> o instanceof UnmodifiableConfig u && u.get("id") instanceof String
-                    );
-
-    static final ModConfigSpec SPEC = BUILDER.build();
-
-    public static final Map<ResourceLocation, Integer> ENCHANT_LIMITS = new ConcurrentHashMap<>();
+    public static final Map<ResourceLocation, Integer> ENCHANT_LIMITS = new ConcurrentHashMap<>(); // кэш [web:98]
 
     private ServerConfig() {}
 
+    // --------- Validators ----------
+    private static boolean isValidId(String s) {
+        String t = s.strip();
+        try { ResourceLocation.parse(t); return true; } catch (Exception e) { return false; } // проверка id [web:191]
+    }
+
+    private static boolean isValidEnchantLimit(String s) {
+        String t = s.strip();
+        int eq = t.indexOf('=');
+        if (eq <= 0 || eq == t.length() - 1) return false; // нужен "id=number" [web:98]
+        String id = t.substring(0, eq).strip();
+        String num = t.substring(eq + 1).strip();
+        if (!isValidId(id)) return false; // валидный ResourceLocation [web:191]
+        return NumberUtils.isParsable(num); // валидное число [web:98]
+    }
+
+    // --------- Lifecycle ----------
     public static void onLoad(ModConfigEvent.Loading e) {
-        if (e.getConfig().getSpec() != SPEC) return; // [web:98]
-        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get(); // [web:98]
-        LOG.info("[ServerConfig] faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE); // [web:98]
-        rebuildEnchantLimits(); // [web:98]
-        rebuildBannedItems();   // новый шаг — выгрузка предметов [web:98]
+        if (e.getConfig().getSpec() != SPEC) return; // сверка SPEC [web:98]
+        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get(); // кэшируем IntValue [web:98]
+        LOG.info("[ServerConfig] faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE); // лог [web:98]
+        rebuildEnchantLimits(); // парсинг enchant limits [web:98]
+        rebuildBannedItems();   // парсинг banned items [web:98]
     }
 
     public static void onReload(ModConfigEvent.Reloading e) {
@@ -117,43 +119,45 @@ public final class ServerConfig {
         rebuildBannedItems();   // [web:98]
     }
 
+    // --------- Parsers ----------
     public static void rebuildEnchantLimits() {
-        var tmp = new java.util.HashMap<net.minecraft.resources.ResourceLocation,Integer>();
-        var list = LIMITS_TABLE.get(); // List<? extends UnmodifiableConfig>
-        int ok = 0, bad = 0;
-        for (UnmodifiableConfig u : list) {
-            Object idObj = u.get("id");
-            Object capObj = u.get("firstDisallowed");
+        var tmp = new java.util.HashMap<ResourceLocation, Integer>(); // временная карта [web:98]
+        int ok = 0, bad = 0; // счётчики [web:98]
+        for (String raw : LIMITS_LIST.get()) { // чтение списка [web:98]
+            if (raw == null) { bad++; continue; } // [web:98]
+            String s = raw.strip();
+            int eq = s.indexOf('=');
+            if (eq <= 0 || eq == s.length() - 1) { bad++; continue; } // [web:98]
+            String idStr = s.substring(0, eq).strip();
+            String numStr = s.substring(eq + 1).strip();
             try {
-                var id = net.minecraft.resources.ResourceLocation.parse(String.valueOf(idObj));
-                int cap = Math.max(0, ((Number) capObj).intValue());
-                tmp.put(id, cap);
-                ok++;
+                var id = ResourceLocation.parse(idStr); // строгий парсинг [web:191]
+                int firstDisallowed = Integer.parseInt(numStr); // число [web:98]
+                int cap = Math.max(0, firstDisallowed); // нормализуем [web:98]
+                tmp.put(id, cap); ok++; // добавляем [web:98]
             } catch (Exception ex) {
-                bad++;
+                bad++; // ошибка [web:98]
             }
         }
-        ENCHANT_LIMITS.clear();
-        ENCHANT_LIMITS.putAll(tmp);
-        LOG.info("[ServerConfig] Enchant limits parsed: {} ok, {} invalid", ok, bad);
+        ENCHANT_LIMITS.clear(); // сброс [web:98]
+        ENCHANT_LIMITS.putAll(tmp); // обновление кэша [web:98]
+        LOG.info("[ServerConfig] Enchant limits parsed: {} ok, {} invalid", ok, bad); // итог [web:98]
     }
 
     public static void rebuildBannedItems() {
-        var list = BANNED_ITEMS.get(); // List<? extends UnmodifiableConfig> [web:98]
-        var out = new java.util.LinkedHashSet<net.minecraft.resources.ResourceLocation>(); // сохраняем порядок [web:98]
-        int ok = 0, bad = 0;
-        for (UnmodifiableConfig u : list) {
-            Object idObj = u.get("id"); // поле 'id' в AoT [web:98]
-            if (idObj == null) { bad++; continue; } // [web:98]
+        var out = new java.util.LinkedHashSet<ResourceLocation>(); // порядок-стабильность [web:98]
+        int ok = 0, bad = 0; // счётчики [web:98]
+        for (String raw : BANNED_ITEMS_LIST.get()) { // список id [web:98]
+            if (raw == null) { bad++; continue; } // [web:98]
+            String s = raw.strip();
             try {
-                var id = net.minecraft.resources.ResourceLocation.parse(String.valueOf(idObj)); // строгая проверка [web:212][web:191]
-                out.add(id); // [web:98]
-                ok++;
+                var id = ResourceLocation.parse(s); // строгий парсинг [web:191]
+                out.add(id); ok++; // добавление [web:98]
             } catch (Exception ex) {
-                bad++;
+                bad++; // ошибка [web:98]
             }
         }
-        TradeItemBans.setAll(out); // применяем бан‑список [web:98]
-        LOG.info("[ServerConfig] Banned trade items parsed: {} ok, {} invalid", ok, bad); // [web:98]
+        TradeItemBans.setAll(out); // применяем бан-список [web:98]
+        LOG.info("[ServerConfig] Banned trade items parsed: {} ok, {} invalid", ok, bad); // итог [web:98]
     }
 }
