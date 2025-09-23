@@ -23,8 +23,17 @@ public class EnchantTableLimiter {
                 var id = keyOpt.get().location();                // ResourceLocation[attached_file:10]
 
                 Integer cap = EnchantLimits.LIMITS.get(id);      // null = явный запрет
-                if (cap == null && EnchantLimits.LIMITS.containsKey(id)) return true;
-                return cap != null && lvl >= cap;
+                if (cap == null && EnchantLimits.LIMITS.containsKey(id)) {
+                    data.setRequiredLevel(0);
+                    return true;
+                }
+                if (cap != null && lvl >= cap) {
+                    data.setRequiredLevel(0);
+                    return true;
+                }
+                else {
+                    return false;
+                }
             });
 
             // Обновим подсказки у чар для этого слота

@@ -46,7 +46,7 @@ public class PlayerEnchantEvent extends Event {
 
     private final Context ctx;
     private final List<EnchantmentInstance> enchantments; // mutable working list
-    private Boolean allowed; // null = keep default flow
+    private Boolean allowed = true; // null = keep default flow
 
     public PlayerEnchantEvent(Context ctx, List<EnchantmentInstance> toApply) {
         this.ctx = ctx;
