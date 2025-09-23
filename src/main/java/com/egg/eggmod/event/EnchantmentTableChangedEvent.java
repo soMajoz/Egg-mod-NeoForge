@@ -2,8 +2,11 @@ package com.egg.eggmod.event;
 
 import com.egg.eggmod.enchantment.EnchantmentMenuExtension;
 import com.egg.eggmod.enchantment.EnchantmentMenuState;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.bus.api.Event;
@@ -12,8 +15,11 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
+import org.slf4j.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 
@@ -126,9 +132,50 @@ public class EnchantmentTableChangedEvent extends Event {
             setClue(ei.enchantment, ei.level);
         }
 
-        // (опционально) Удобная перегрузка setClue для EnchantmentInstance
-        public void setClue(EnchantmentInstance ei) {
-            setClue(ei.enchantment, ei.level);
+        public boolean removeOrClampForbidden(Map<ResourceLocation, Integer> limits) {
+            if (enchantments.isEmpty()) return false;
+
+            boolean changed = false;
+            var newList = new ArrayList<EnchantmentInstance>(enchantments.size());
+
+            for (var ei : enchantments) {
+                var keyOpt = ei.enchantment.unwrapKey(); // Optional<ResourceKey<Enchantment>> [web:156]
+                if (keyOpt.isEmpty()) {
+                    newList.add(ei);
+                    continue;
+                }
+
+                var id = keyOpt.get().location();        // ResourceLocation из ключа [web:212]
+                Integer firstDisallowed = limits.get(id);
+                if (firstDisallowed == null) {
+                    newList.add(ei);                     // нет правила — оставляем [web:212]
+                    continue;
+                }
+
+                int maxAllowed = firstDisallowed - 1;    // cap — первый запрещённый: допускаем только <= cap-1 [web:212]
+                if (maxAllowed <= 0) {
+                    changed = true;                      // cap<=1 → полный запрет (удаляем) [web:212]
+                    continue;
+                }
+
+                if (ei.level >= firstDisallowed) {
+                    newList.add(new EnchantmentInstance(ei.enchantment, maxAllowed)); // понижаем до cap-1 [web:156]
+                    changed = true;
+                } else {
+                    newList.add(ei);
+                }
+            }
+
+            if (changed) {
+                setEnchantments(newList);                // заменить «живой» список офферов [web:156]
+                if (newList.isEmpty()) {
+                    clearClue();                         // сбросить подсказку (enchantClue/levelClue) [web:169]
+                    setRequiredLevel(0);                 // обнулить стоимость для скрытия слота [web:169]
+                } else {
+                    randomClue();                        // переставить валидную подсказку [web:169]
+                }
+            }
+            return changed;
         }
     }
 }

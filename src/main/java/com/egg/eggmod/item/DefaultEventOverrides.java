@@ -1,17 +1,14 @@
 package com.egg.eggmod.item;
 
-import com.egg.eggmod.Config;
+import com.egg.eggmod.ServerConfig;
 import com.egg.eggmod.Eggaddons;
-import com.mojang.logging.LogUtils;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
 
 import java.util.Random;
 
@@ -24,7 +21,7 @@ public class DefaultEventOverrides {
     @SubscribeEvent
     static public void LivingUseTotemEvent(LivingUseTotemEvent event) {
         int rnd = RAND.nextInt() % 100;
-        int chance = Config.FAULTY_TOTEM_CHANCE.getAsInt();
+        int chance = ServerConfig.FAULTY_TOTEM_CHANCE_VALUE;
 
         ServerPlayer ply = (ServerPlayer)event.getEntity();
         if (rnd < chance || event.getTotem().is(TRUE_TOTEM)) {

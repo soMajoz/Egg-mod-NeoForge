@@ -1,52 +1,37 @@
 package com.egg.eggmod.enchantment;
 
+import com.egg.eggmod.Eggaddons;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import org.slf4j.Logger;
 
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class AnvilEnchantmentLimitHandler {
-    private static Map<String, Integer> limits = new HashMap<>();
-    private static final Gson GSON = new Gson();
+    private static final Logger LOG = Eggaddons.LOGGER;
 
-    static {
-        loadLimits();
+    // Берём актуальный вид ограничений из EnchantLimits (ключи — ResourceLocation, значение — первый запрещённый уровень)
+    private static Map<ResourceLocation, Integer> limits() {
+        return EnchantLimits.FORBIDDEN_IDS;
     }
 
-    private static void loadLimits() {
-        Path configPath = FMLPaths.CONFIGDIR.get().resolve("enchantment_limits.json");
-
-        try (FileReader reader = new FileReader(configPath.toFile())) {
-            TypeToken<Map<String, Integer>> typeToken = new TypeToken<Map<String, Integer>>() {};
-            Map<String, Integer> loadedLimits = GSON.fromJson(reader, typeToken.getType());
-            if (loadedLimits != null) {
-                limits = loadedLimits;
-            }
-        } catch (IOException e) {
-            // Дефолтные лимиты
-            limits.put("minecraft:sharpness", 4);
-            limits.put("minecraft:protection", 3);
-            limits.put("minecraft:efficiency", 4);
-            limits.put("minecraft:power", 4);
-            limits.put("minecraft:unbreaking", 3);
-            limits.put("minecraft:fortune", 3);
-            limits.put("minecraft:looting", 3);
-            System.out.println("EnchantmentLimitHandler: Using default limits");
-        }
-    }
-
-    // Метод для получения зачарований с предмета (обычного или книжки)
+    // Получение зачарований с предмета или книги (1.21+ компоненты данных)
     public static ItemEnchantments getEnchantments(ItemStack stack) {
         if (stack.is(Items.ENCHANTED_BOOK)) {
             return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
@@ -54,71 +39,62 @@ public class AnvilEnchantmentLimitHandler {
         return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
     }
 
-    /**
-     * Проверяет, запрещена ли комбинация двух уровней зачарования
-     * ЗАПРЕЩАЕМ только если:
-     * - Уровни одинаковые И результат (уровень + 1) >= лимита
-     */
-    private static boolean isCombinationForbidden(int leftLevel, int rightLevel, int limit) {
-        if (leftLevel == 0) {
-            return false;
-        }
-
+    // Запрещаем только склеивание равных уровней, если результат (lvl+1) ≥ порога firstDisallowed
+    private static boolean isCombinationForbidden(int leftLevel, int rightLevel, int firstDisallowed) {
+        if (leftLevel == 0) return false;
         if (leftLevel == rightLevel) {
             int resultLevel = leftLevel + 1;
-            return resultLevel >= limit;
+            return resultLevel >= firstDisallowed;
         }
-
         return false;
     }
 
-    /**
-     * ОБРАБОТЧИК НАКОВАЛЬНИ
-     * Блокирует объединение одинаковых уровней зачарований, если результат >= лимита
-     */
     @SubscribeEvent
     public static void onAnvilUpdate(AnvilUpdateEvent event) {
         ItemStack left = event.getLeft();
         ItemStack right = event.getRight();
-
         if (left.isEmpty() || right.isEmpty()) return;
 
         ItemEnchantments leftEnchants = getEnchantments(left);
         ItemEnchantments rightEnchants = getEnchantments(right);
 
-        Map<String, Integer> leftEnchantMap = new HashMap<>();
-        Map<String, Integer> rightEnchantMap = new HashMap<>();
+        // Собираем карты id → уровень для обеих сторон, используя ResourceLocation из ключей реестра
+        Map<ResourceLocation, Integer> leftMap = new HashMap<>();
+        Map<ResourceLocation, Integer> rightMap = new HashMap<>();
 
         leftEnchants.entrySet().forEach(entry -> {
-            String enchId = entry.getKey().getKey().location().toString();
-            leftEnchantMap.put(enchId, entry.getIntValue());
+            idOf(entry.getKey()).ifPresent(id -> leftMap.put(id, entry.getIntValue()));
         });
 
         rightEnchants.entrySet().forEach(entry -> {
-            String enchId = entry.getKey().getKey().location().toString();
-            rightEnchantMap.put(enchId, entry.getIntValue());
+            idOf(entry.getKey()).ifPresent(id -> rightMap.put(id, entry.getIntValue()));
         });
 
         boolean forbidden = false;
-        for (var entry : rightEnchantMap.entrySet()) {
-            String enchId = entry.getKey();
-            int rightLevel = entry.getValue();
-            int leftLevel = leftEnchantMap.getOrDefault(enchId, 0);
 
-            Integer limit = limits.get(enchId);
-            if (limit != null) {
-                if (isCombinationForbidden(leftLevel, rightLevel, limit)) {
-                    forbidden = true;
-                    System.out.println("Anvil: Forbidden equal-level combination: " + enchId +
-                            " (Left: " + leftLevel + ", Right: " + rightLevel +
-                            ", Result would be: " + (leftLevel + 1) + ", Limit: " + limit + ")");
-                    break;
-                }
+        for (var e : rightMap.entrySet()) {
+            ResourceLocation id = e.getKey();
+            int rightLevel = e.getValue();
+            int leftLevel = leftMap.getOrDefault(id, 0);
+
+            Integer firstDisallowed = limits().get(id);
+            LOG.debug("Anvil check: id={}, left={}, right={}, firstDisallowed={}", id, leftLevel, rightLevel, firstDisallowed);
+
+            if (firstDisallowed != null && isCombinationForbidden(leftLevel, rightLevel, firstDisallowed)) {
+                LOG.info("Anvil: forbid equal-level combine {} (L={}, R={}, result={} >= {})",
+                        id, leftLevel, rightLevel, leftLevel + 1, firstDisallowed);
+                forbidden = true;
+                break;
             }
         }
 
         if (forbidden) {
             event.setCanceled(true);
         }
+    }
+
+    // Вытаскиваем ResourceLocation из Holder<Enchantment> через unwrapKey().location()
+    private static java.util.Optional<ResourceLocation> idOf(Holder<Enchantment> holder) {
+        return holder.unwrapKey().map(ResourceKey::location);
     }
 }

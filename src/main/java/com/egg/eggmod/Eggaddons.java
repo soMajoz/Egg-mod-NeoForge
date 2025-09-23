@@ -7,7 +7,6 @@ import com.egg.eggmod.commands.dimension_lock.DimensionLockEvents;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
 import com.egg.eggmod.damage.ModDamageTypes;
 import com.egg.eggmod.enchantment.AnvilEnchantmentLimitHandler;
-import com.egg.eggmod.event.EnchantmentTableChangedEvent;
 import com.egg.eggmod.entities.ModEntities;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
@@ -54,7 +53,9 @@ public class Eggaddons {
 
         modEventBus.addListener(this::addCreative);
 
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, "eggaddons-server.toml");
+        modEventBus.addListener(ServerConfig::onLoad);
+        modEventBus.addListener(ServerConfig::onReload);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

@@ -7,7 +7,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.Map;
 
-@EventBusSubscriber(modid = Eggaddons.MODID, bus = EventBusSubscriber.Bus.GAME)
+import static com.egg.eggmod.enchantment.EnchantLimits.FORBIDDEN_IDS;
+
+@EventBusSubscriber(modid = Eggaddons.MODID)
 public class EnchantTableLimiter {
 
     @SubscribeEvent
@@ -17,27 +19,8 @@ public class EnchantTableLimiter {
             var data = event.get(i);
 
             // Удалим запрещённые или скорректируем уровни через removeEnchantments
-            data.removeEnchantments((holder, lvl) -> {
-                var keyOpt = holder.unwrapKey();                 // Optional<ResourceKey<Enchantment>>[attached_file:10]
-                if (keyOpt.isEmpty()) return false;
-                var id = keyOpt.get().location();                // ResourceLocation[attached_file:10]
+            data.removeOrClampForbidden(FORBIDDEN_IDS);
 
-                Integer cap = EnchantLimits.LIMITS.get(id);      // null = явный запрет
-                if (cap == null && EnchantLimits.LIMITS.containsKey(id)) {
-                    data.setRequiredLevel(0);
-                    return true;
-                }
-                if (cap != null && lvl >= cap) {
-                    data.setRequiredLevel(0);
-                    return true;
-                }
-                else {
-                    return false;
-                }
-            });
-
-            // Обновим подсказки у чар для этого слота
-            data.randomClue();
         }
     }
 }

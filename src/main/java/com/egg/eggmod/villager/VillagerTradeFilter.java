@@ -2,8 +2,10 @@ package com.egg.eggmod.villager;
 
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.enchantment.EnchantLimits;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
@@ -19,42 +21,32 @@ import java.util.Map;
 
 public final class VillagerTradeFilter {
 
-    // Список запретов: зачарование -> минимальный уровень (>=)
-    // В 1.21 встроенные зачарования представлены как Holder<Enchantment>, поэтому используем Holder-ключи.
-    public static final Map<ResourceKey<Enchantment>, Integer> FORBIDDEN_KEYS = Map.of(
-            Enchantments.SHARPNESS, 4,
-            Enchantments.UNBREAKING, 3,
-            Enchantments.EFFICIENCY, 4,
-            Enchantments.FORTUNE, 3,
-            Enchantments.SILK_TOUCH, 1,
-            Enchantments.INFINITY, 1,
-            Enchantments.PROTECTION, 4,
-            Enchantments.POWER, 4,
-            Enchantments.LOOTING, 3,
-            Enchantments.MENDING, 1
-    );
+    private VillagerTradeFilter() {}
 
     // Обёртка ItemListing, которая отклоняет оффер (возвращает null), если результат нарушает правило
     public static ItemListing wrap(ItemListing original) {
         return (Entity trader, RandomSource random) -> {
             MerchantOffer offer = original.getOffer(trader, random);
-            if (offer == null) return null; // исходный листинг мог не сгенерировать оффер
+            if (offer == null) return null; // исходный листинг мог не сгенерировать оффер [web:126]
             ItemStack result = offer.getResult();
-            return denyByKeys(result) ? null : offer;
+            return denyByIds(result) ? null : offer;
         };
     }
 
-    // Проверка результата: если есть запрещённые зачарования с уровнем >= порога — запретить
-    static boolean denyByKeys(ItemStack stack) {
-        if (!EnchantmentHelper.hasAnyEnchantments(stack)) return false;
-        var ench = EnchantmentHelper.getEnchantmentsForCrafting(stack); // ItemEnchantments
-        for (var holder : ench.keySet()) {
-            var keyOpt = holder.unwrapKey();
+    // Проверка результата: если есть зачарование с уровнем ≥ порога (первый запрещённый) — запретить
+    static boolean denyByIds(ItemStack stack) {
+        if (!EnchantmentHelper.hasAnyEnchantments(stack)) return false; // быстрый выход без чар [web:176]
+        var ench = EnchantmentHelper.getEnchantmentsForCrafting(stack); // ItemEnchantments (holder->level) [web:138]
+        for (Holder<Enchantment> holder : ench.keySet()) {
+            var keyOpt = holder.unwrapKey(); // Optional<ResourceKey<Enchantment>> [web:126]
             if (keyOpt.isEmpty()) continue;
-            var min = FORBIDDEN_KEYS.get(keyOpt.get());
-            if (min == null) continue;
-            int lvl = ench.getLevel(holder);
-            if (lvl >= min) return true;
+            ResourceLocation id = keyOpt.get().location(); // имя зачарования в реестре [web:212][web:191]
+            Integer firstDisallowed = EnchantLimits.FORBIDDEN_IDS.get(id); // берем порог из единого конфига [web:212]
+            if (firstDisallowed == null) continue;
+            int lvl = ench.getLevel(holder); // уровень в результате [web:176]
+            if (lvl >= firstDisallowed) {
+                return true;
+            }
         }
         return false;
     }
