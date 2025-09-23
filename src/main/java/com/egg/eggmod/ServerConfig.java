@@ -1,5 +1,6 @@
 package com.egg.eggmod;
 
+import com.egg.eggmod.villager.TradeItemBans;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.mojang.logging.LogUtils;
@@ -60,6 +61,40 @@ public final class ServerConfig {
                             o -> o instanceof UnmodifiableConfig u && u.get("id") instanceof String && u.get("firstDisallowed") instanceof Number
                     );
 
+    private static java.util.List<? extends UnmodifiableConfig> defaultBannedItemsAoT() {
+        var list = new java.util.ArrayList<UnmodifiableConfig>();
+        list.add(bannedEntry("minecraft:diamond_chestplate"));
+        list.add(bannedEntry("minecraft:diamond_helmet"));
+        list.add(bannedEntry("minecraft:diamond_leggings"));
+        list.add(bannedEntry("minecraft:diamond_boots"));
+        list.add(bannedEntry("minecraft:golden_carrot"));
+        list.add(bannedEntry("minecraft:diamond_pickaxe"));
+        list.add(bannedEntry("minecraft:diamond_axe"));
+        list.add(bannedEntry("minecraft:diamond_shovel"));
+        list.add(bannedEntry("minecraft:diamond_hoe"));
+        list.add(bannedEntry("minecraft:diamond_sword"));
+        return list;
+    }
+
+    private static UnmodifiableConfig bannedEntry(String id) {
+        CommentedConfig c = CommentedConfig.inMemory();
+        c.set("id", id);
+        return c;
+    }
+
+    // Вверху, рядом с другими define:
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends UnmodifiableConfig>> BANNED_ITEMS =
+            BUILDER
+                    .comment(
+                            "Array of tables; each entry has 'id'.",
+                            "Example: [[trades.banned_items]] id=\"minecraft:mending\" bans the result item in villager offers."
+                    )
+                    .defineListAllowEmpty(
+                            java.util.List.of("trades", "banned_items"),
+                            ServerConfig::defaultBannedItemsAoT,
+                            o -> o instanceof UnmodifiableConfig u && u.get("id") instanceof String
+                    );
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static final Map<ResourceLocation, Integer> ENCHANT_LIMITS = new ConcurrentHashMap<>();
@@ -67,21 +102,19 @@ public final class ServerConfig {
     private ServerConfig() {}
 
     public static void onLoad(ModConfigEvent.Loading e) {
-        if (e.getConfig().getSpec() != SPEC) return;
-        // 1) Сначала обновляем кэш тотаема
-        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get();
-        LOG.info("[ServerConfig] faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE);
-        // 2) Затем перестраиваем лимиты чар
-        rebuildEnchantLimits();
+        if (e.getConfig().getSpec() != SPEC) return; // [web:98]
+        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get(); // [web:98]
+        LOG.info("[ServerConfig] faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE); // [web:98]
+        rebuildEnchantLimits(); // [web:98]
+        rebuildBannedItems();   // новый шаг — выгрузка предметов [web:98]
     }
 
     public static void onReload(ModConfigEvent.Reloading e) {
-        if (e.getConfig().getSpec() != SPEC) return;
-        // 1) Сначала обновляем кэш тотаема
-        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get();
-        LOG.info("[ServerConfig] (reload) faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE);
-        // 2) Затем перестраиваем лимиты чар
-        rebuildEnchantLimits();
+        if (e.getConfig().getSpec() != SPEC) return; // [web:98]
+        FAULTY_TOTEM_CHANCE_VALUE = FAULTY_TOTEM_CHANCE.get(); // [web:98]
+        LOG.info("[ServerConfig] (reload) faultyTotemChanceIntroduction = {}", FAULTY_TOTEM_CHANCE_VALUE); // [web:98]
+        rebuildEnchantLimits(); // [web:98]
+        rebuildBannedItems();   // [web:98]
     }
 
     public static void rebuildEnchantLimits() {
@@ -103,5 +136,24 @@ public final class ServerConfig {
         ENCHANT_LIMITS.clear();
         ENCHANT_LIMITS.putAll(tmp);
         LOG.info("[ServerConfig] Enchant limits parsed: {} ok, {} invalid", ok, bad);
+    }
+
+    public static void rebuildBannedItems() {
+        var list = BANNED_ITEMS.get(); // List<? extends UnmodifiableConfig> [web:98]
+        var out = new java.util.LinkedHashSet<net.minecraft.resources.ResourceLocation>(); // сохраняем порядок [web:98]
+        int ok = 0, bad = 0;
+        for (UnmodifiableConfig u : list) {
+            Object idObj = u.get("id"); // поле 'id' в AoT [web:98]
+            if (idObj == null) { bad++; continue; } // [web:98]
+            try {
+                var id = net.minecraft.resources.ResourceLocation.parse(String.valueOf(idObj)); // строгая проверка [web:212][web:191]
+                out.add(id); // [web:98]
+                ok++;
+            } catch (Exception ex) {
+                bad++;
+            }
+        }
+        TradeItemBans.setAll(out); // применяем бан‑список [web:98]
+        LOG.info("[ServerConfig] Banned trade items parsed: {} ok, {} invalid", ok, bad); // [web:98]
     }
 }
