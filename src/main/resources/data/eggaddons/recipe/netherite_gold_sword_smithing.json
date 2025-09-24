@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "advancednetherite:netherite_gold_ingot"
+  },
+  "base": {
+    "item": "advancednetherite:netherite_iron_sword"
+  },
+  "result": {
+    "count": 1,
+    "id": "advancednetherite:netherite_gold_sword"
+  },
+  "template": {
+    "item": "eggaddons:netherite_sample"
+  }
+}

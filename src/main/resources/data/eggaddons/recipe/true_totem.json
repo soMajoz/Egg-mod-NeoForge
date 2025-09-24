@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "B": {
+      "item": "minecraft:experience_bottle"
+    },
+    "C": {
+      "item": "minecraft:fire_charge"
+    },
+    "D": {
+      "item": "moredelight:omelette"
+    },
+    "E": {
+      "item": "minecraft:honeycomb"
+    },
+    "F": {
+      "item": "createaddition:diamond_grit"
+    },
+    "G": {
+      "item": "farmersdelight:tomato"
+    }
+  },
+  "pattern": [
+    "BEC",
+    "GAF",
+    "CDB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "eggaddons:true_totem"
+  }
+}

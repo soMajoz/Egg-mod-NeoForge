@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "advancednetherite:netherite_gold_ingot"
+  },
+  "base": {
+    "item": "advancednetherite:netherite_iron_pickaxe"
+  },
+  "result": {
+    "count": 1,
+    "id": "advancednetherite:netherite_gold_pickaxe"
+  },
+  "template": {
+    "item": "eggaddons:netherite_sample"
+  }
+}

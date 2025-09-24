@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "ingredients",
+  "key": {
+    "A": {
+      "item": "minecraft:oak_log"
+    },
+    "B": {
+      "item": "minecraft:spruce_log"
+    },
+    "C": {
+      "item": "minecraft:birch_log"
+    },
+    "D": {
+      "item": "minecraft:jungle_log"
+    },
+    "E": {
+      "item": "minecraft:acacia_log"
+    },
+    "F": {
+      "item": "minecraft:dark_oak_log"
+    },
+    "G": {
+      "item": "minecraft:mangrove_log"
+    },
+    "H": {
+      "item": "minecraft:cherry_log"
+    },
+    "J": {
+      "item": "minecraft:flowering_azalea"
+    }
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHJ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "eggaddons:special_paper"
+  }
+}

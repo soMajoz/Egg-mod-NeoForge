@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "advancednetherite:netherite_diamond_ingot"
+  },
+  "base": {
+    "item": "advancednetherite:netherite_emerald_sword"
+  },
+  "result": {
+    "count": 1,
+    "id": "advancednetherite:netherite_diamond_sword"
+  },
+  "template": {
+    "item": "eggaddons:netherite_sample"
+  }
+}

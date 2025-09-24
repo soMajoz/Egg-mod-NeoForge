@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "advancednetherite:netherite_iron_ingot"
+  },
+  "base": {
+    "item": "minecraft:netherite_helmet"
+  },
+  "result": {
+    "count": 1,
+    "id": "advancednetherite:netherite_iron_helmet"
+  },
+  "template": {
+    "item": "eggaddons:netherite_sample"
+  }
+}

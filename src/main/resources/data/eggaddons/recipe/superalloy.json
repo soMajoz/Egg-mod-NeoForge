@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "ingredients",
+  "key": {
+    "A": {
+      "item": "createaddition:electrum_ingot"
+    },
+    "B": {
+      "item": "create:zinc_ingot"
+    },
+    "C": {
+      "item": "create:brass_ingot"
+    },
+    "D": {
+      "item": "minecraft:copper_ingot"
+    },
+    "E": {
+      "item": "minecraft:obsidian"
+    },
+    "F": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "minecraft:gold_ingot"
+    },
+    "J": {
+      "item": "minecraft:emerald"
+    }
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHJ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "eggaddons:superalloy"
+  }
+}

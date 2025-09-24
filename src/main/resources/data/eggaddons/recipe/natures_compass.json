@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:mangrove_leaves"
+    },
+    "B": {
+      "item": "minecraft:sponge"
+    },
+    "C": {
+      "item": "minecraft:warped_wart_block"
+    },
+    "D": {
+      "item": "minecraft:tube_coral"
+    },
+    "E": {
+      "item": "minecraft:recovery_compass"
+    },
+    "F": {
+      "item": "minecraft:fire_coral"
+    },
+    "G": {
+      "item": "minecraft:nether_wart_block"
+    },
+    "H": {
+      "item": "minecraft:emerald_ore"
+    },
+    "J": {
+      "item": "minecraft:cherry_leaves"
+    }
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHJ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "naturescompass:naturescompass"
+  }
+}
