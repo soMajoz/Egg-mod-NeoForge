@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +23,7 @@ import java.util.Optional;
 
 import static com.egg.eggmod.attachments.ModAttachments.COOLDOWNS;
 import static com.egg.eggmod.entities.ModEntities.STAFF_ENTITY;
+import static com.egg.eggmod.item.ModItems.TIME_STAFF;
 
 public class StaffItem extends ModItems.GlowingItem {
     public Long delayBeforeExplosion = 80L;
@@ -51,10 +53,14 @@ public class StaffItem extends ModItems.GlowingItem {
         return new InteractionResultHolder<ItemStack>(InteractionResult.FAIL, itemStack);
     }
 
+    public Item getItem() {
+        return TIME_STAFF.get();
+    }
+
     public void onBreak(Level level, Player player, InteractionHand hand) {
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER, 1.0f, 1.0f);
         StaffEntity ent = new StaffEntity(STAFF_ENTITY.get(), level);
-        ent.item = this;
+        ent.item = getItem();
         ent.setTotalTime(delayBeforeExplosion);
         Vec3 pos = player.position();
         pos.add(0, 0.5f, 0);
