@@ -7,6 +7,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -76,8 +78,10 @@ public class StaffEntity extends Entity {
                 setTimer(timer + 1);
 
                 if (timer == getTotalTime()) {
-                    server.explode(null, ModDamageSources.staff_explosion(this.level(), null), new ExplosionDamageCalculator(), getX(), getY(), getZ(), 4.0f, false, Level.ExplosionInteraction.TNT);
-                    server.sendParticles(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 40, 1.5, 1.5, 1.5, 0.25);
+                    server.explode(null, ModDamageSources.staff_explosion(this.level(), null), new ExplosionDamageCalculator(), getX(), getY(), getZ(), 4.0f, false, Level.ExplosionInteraction.TNT, false, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+                    server.sendParticles(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 40, 2, 2, 2, 0.25);
+                    server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 70, 3, 3, 3, 0.5);
+                    server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 1.0f, 1.0f);
 
                     server.getChunkAt(blockPosition()).setUnsaved(true);
                     this.discard();

@@ -39,9 +39,8 @@ public class StaffEntityRenderer extends EntityRenderer<StaffEntity> {
 
         // Optional: Add rotation animation
         if (entity.tickCount > 0) {
-            float t = (entity.getTimer() + partialTicks) / entity.getTotalTime();
-            // float p = 1.0f / (ticks > 0 ? ticks : 1);
-            float rotation = (entity.tickCount + partialTicks) * t*t * 6.0F;
+            float t = (entity.tickCount + partialTicks) / entity.getTotalTime();
+            float rotation = /*(entity.tickCount + partialTicks) **/ t*t * 720.0F;
             poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
         }
 
