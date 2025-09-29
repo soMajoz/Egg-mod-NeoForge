@@ -42,6 +42,9 @@ public class ModBlocks {
     public static final DeferredBlock<Block> ENCHANTED_LIGHTNING_ROD = BLOCKS.register("enchanted_lightning_rod",
             () -> new enchanted_lightning_rod(BlockBehaviour.Properties.of()));
 
+    public static final DeferredBlock<Block> BLESSING_TABLE = BLOCKS.register("blessing_table",
+            () -> new Block(BlockBehaviour.Properties.of()));
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
     }
