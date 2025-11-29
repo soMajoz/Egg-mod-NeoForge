@@ -3,10 +3,15 @@ package com.egg.eggmod.datagen;
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.loot_table.AddItemModifier;
+import com.egg.eggmod.loot_table.EvokerTotemModifier;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
@@ -26,6 +31,15 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
                         LootItemRandomChanceCondition.randomChance(0.05f).build()
                 },
                 ModItems.NETHERITE_SAMPLE.get()
+        ));
+        add("evoker_totem_nerf", new EvokerTotemModifier(
+                new LootItemCondition[] {
+                        // Условие: срабатывать только если лут падает с EVOKER
+                        LootItemEntityPropertyCondition.hasProperties(
+                                LootContext.EntityTarget.THIS,
+                                EntityPredicate.Builder.entity().of(EntityType.EVOKER).build()
+                        ).build()
+                }
         ));
     }
 }
