@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "eggaddons:netheritemixture"
+    }
+  ],
+  "results": [
+    {
+      "chance" : 1,
+      "id": "minecraft:netherite_scrap"
+    }
+  ]
+}

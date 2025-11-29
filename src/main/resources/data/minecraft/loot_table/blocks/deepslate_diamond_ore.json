@@ -1,0 +1,68 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "createaddition:diamond_grit",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:location_check",
+                    "predicate": {
+                      "biomes": [
+                        "minecraft:snowy_taiga",
+                        "minecraft:snowy_beach",
+                        "minecraft:snowy_plains",
+                        "minecraft:snowy_slopes",
+                        "minecraft:ice_spikes",
+                        "minecraft:cold_ocean",
+                        "minecraft:deep_cold_ocean",
+                        "minecraft:frozen_ocean",
+                        "minecraft:frozen_peaks",
+                        "minecraft:frozen_river",
+                        "minecraft:deep_frozen_ocean"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops",
+                  "function": "minecraft:apply_bonus"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops",
+                  "function": "minecraft:apply_bonus"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ],
+              "name": "minecraft:diamond"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:blocks/diamond_ore"
+}

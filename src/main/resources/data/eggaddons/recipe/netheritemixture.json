@@ -1,0 +1,30 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "eggaddons:raw_netherite"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "create:brass_sheet"
+    },
+    {
+      "item": "eggaddons:raw_netherite"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "create:brass_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "eggaddons:netheritemixture",
+      "count": 1
+    }
+  ]
+}

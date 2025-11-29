@@ -1,0 +1,14 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "eggaddons:netherite_dust"
+    }
+  ],
+  "results": [
+    {
+      "chance": 1,
+      "id": "eggaddons:raw_netherite"
+    }
+  ]
+}

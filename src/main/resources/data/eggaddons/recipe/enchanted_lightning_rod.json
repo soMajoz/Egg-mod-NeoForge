@@ -6,7 +6,7 @@
       "item": "createaddition:diamond_grit"
     },
     "B": {
-      "item": "minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:channeling\":1}}]"
+      "item": "createaddition:capacitor"
     },
     "C": {
       "item": "minecraft:wind_charge"
