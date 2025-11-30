@@ -10,6 +10,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,18 +32,7 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class RegionCommandHandler {
 
-    // Подсказка: Приваты, которыми владеет игрок
-    private static final SuggestionProvider<CommandSourceStack> OWNED_REGIONS =
-            (context, builder) -> {
-                if (context.getSource().getEntity() instanceof ServerPlayer player) {
-                    List<String> names = ClaimsManager.getPlayerClaims(player.getStringUUID().toLowerCase())
-                            .stream().map(c -> c.name).collect(Collectors.toList());
-                    return SharedSuggestionProvider.suggest(names, builder);
-                }
-                return builder.buildFuture();
-            };
-
-    // Подсказка: Все приваты (для info/selection)
+    // Подсказка для имен регионов (показывает все, но фильтрация прав происходит при выполнении)
     private static final SuggestionProvider<CommandSourceStack> ALL_REGIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(
                     ClaimsManager.getAllClaims().stream().map(c -> c.name).collect(Collectors.toList()),
@@ -56,8 +46,7 @@ public class RegionCommandHandler {
         dispatcher.register(Commands.literal("region")
                 .requires(source -> source.isPlayer())
 
-                // --- CLAIM ---
-                // /region claim <name>
+                // --- CLAIM (Создание) ---
                 .then(Commands.literal("claim")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
@@ -65,292 +54,293 @@ public class RegionCommandHandler {
                                     String name = StringArgumentType.getString(ctx, "name");
                                     String playerUUID = player.getStringUUID().toLowerCase();
 
+                                    // 1. Нельзя создать приват с именем, которое уже существует (у этого игрока)
                                     if (ClaimsManager.claimNameExists(name, playerUUID)) {
                                         ctx.getSource().sendSuccess(() ->
-                                                Component.literal("§cПриват с именем \"" + name + "\" уже существует!"), false);
+                                                Component.literal("§cУ вас уже есть приват с именем \"" + name + "\"!"), false);
                                         return 0;
                                     }
 
-                                    // --- ЛОГИКА ПОЛУЧЕНИЯ КООРДИНАТ ---
+                                    // Логика получения координат (WorldEdit или 5x5)
                                     int minX, minY, minZ, maxX, maxY, maxZ;
-
-                                    // Проверяем наличие WorldEdit
                                     if (ModList.get().isLoaded("worldedit")) {
                                         try {
-                                            // WorldEdit API (Используем adaptPlayer)
                                             com.sk89q.worldedit.entity.Player wePlayer = NeoForgeAdapter.adaptPlayer(player);
                                             Region selection = WorldEdit.getInstance().getSessionManager().get(wePlayer).getSelection(wePlayer.getWorld());
 
-                                            if (selection == null) {
-                                                throw new IncompleteRegionException();
-                                            }
+                                            if (selection == null) throw new IncompleteRegionException();
 
                                             BlockVector3 min = selection.getMinimumPoint();
                                             BlockVector3 max = selection.getMaximumPoint();
-
                                             minX = min.x(); minY = min.y(); minZ = min.z();
                                             maxX = max.x(); maxY = max.y(); maxZ = max.z();
-
                                         } catch (IncompleteRegionException e) {
-                                            ctx.getSource().sendSuccess(() ->
-                                                    Component.literal("§cНет выделения WorldEdit! Выделите территорию топориком."), false);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§cНет выделения WorldEdit!"), false);
                                             return 0;
                                         } catch (Exception e) {
-                                            e.printStackTrace();
-                                            ctx.getSource().sendSuccess(() ->
-                                                    Component.literal("§cОшибка WorldEdit: " + e.getMessage()), false);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§cОшибка WorldEdit: " + e.getMessage()), false);
                                             return 0;
                                         }
                                     } else {
-                                        // ФОЛЛБЕК: Если нет WorldEdit, делаем 5x5 вокруг игрока
-                                        ctx.getSource().sendSuccess(() ->
-                                                Component.literal("§eWorldEdit не найден. Создан стандартный приват 5x5."), false);
-
-                                        // Используем blockPosition() для точности
-                                        var pos = player.blockPosition();
-                                        int px = pos.getX();
-                                        int py = pos.getY();
-                                        int pz = pos.getZ();
-
-                                        minX = px - 5; minY = py - 5; minZ = pz - 5;
-                                        maxX = px + 5; maxY = py + 5; maxZ = pz + 5;
+                                        ctx.getSource().sendSuccess(() -> Component.literal("§eWorldEdit не найден. Создан стандартный приват 5x5."), false);
+                                        BlockPos pos = player.blockPosition();
+                                        minX = pos.getX() - 5; minY = pos.getY() - 5; minZ = pos.getZ() - 5;
+                                        maxX = pos.getX() + 5; maxY = pos.getY() + 5; maxZ = pos.getZ() + 5;
                                     }
-                                    // -----------------------------------
 
-                                    Claim claim = ClaimsManager.createClaim(
-                                            minX, minY, minZ,
-                                            maxX, maxY, maxZ,
+                                    Claim newClaim = ClaimsManager.createClaim(
+                                            minX, minY, minZ, maxX, maxY, maxZ,
                                             name, playerUUID, player.getName().getString()
                                     );
 
-                                    if (ClaimsManager.intersectsWithOtherClaim(claim, playerUUID)) {
+                                    // 2. Проверка пересечения с ЧУЖИМИ приватами
+                                    // Ищем любой приват, который пересекается И владелец не мы
+                                    boolean intersectsOthers = ClaimsManager.getAllClaims().stream()
+                                            .anyMatch(existing ->
+                                                    !existing.ownerId.equals(playerUUID) && // Не наш
+                                                            aabbIntersects(newClaim, existing)      // Пересекается
+                                            );
+
+                                    if (intersectsOthers) {
                                         ctx.getSource().sendSuccess(() ->
-                                                Component.literal("§cОбласть пересекается с чужим приватом!"), false);
+                                                Component.literal("§cЭта область пересекается с чужим приватом!"), false);
                                         return 0;
                                     }
 
-                                    ClaimsManager.addClaim(claim);
+                                    ClaimsManager.addClaim(newClaim);
                                     ClaimsManager.saveClaims();
 
                                     ctx.getSource().sendSuccess(() ->
-                                            Component.literal(String.format("§aПриват \"%s\" создан! (%d, %d, %d) -> (%d, %d, %d)",
-                                                    name, minX, minY, minZ, maxX, maxY, maxZ)), false);
+                                            Component.literal("§aПриват \"" + name + "\" успешно создан!"), false);
                                     return 1;
                                 })
                         )
                 )
 
-
-                // --- REMOVE ---
+                // --- REMOVE (Владелец или Админ) ---
                 .then(Commands.literal("remove")
                         .then(Commands.argument("name", StringArgumentType.word())
-                                .suggests(OWNED_REGIONS)
+                                .suggests(ALL_REGIONS)
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     String name = StringArgumentType.getString(ctx, "name");
-                                    String uuid = player.getStringUUID().toLowerCase();
 
-                                    Claim claim = ClaimsManager.findClaimByName(name, uuid);
+                                    // Ищем приват (сначала свой, если нет - ищем глобально для админа)
+                                    Claim claim = findClaimForManagement(player, name);
+
                                     if (claim == null) {
-                                        ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или вы не владелец."), false);
+                                        ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или у вас нет прав."), false);
                                         return 0;
                                     }
 
                                     ClaimsManager.removeClaim(claim);
                                     ClaimsManager.saveClaims();
-                                    ctx.getSource().sendSuccess(() -> Component.literal("§aПриват \"" + name + "\" удалён."), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("§aПриват \"" + claim.name + "\" удалён."), false);
                                     return 1;
                                 })
                         )
                 )
 
-                // --- ADD MEMBER ---
+                // --- ADDMEMBER (Владелец или Админ) ---
                 .then(Commands.literal("addmember")
                         .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(OWNED_REGIONS)
+                                .suggests(ALL_REGIONS)
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> {
-                                            ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
                                             String rName = StringArgumentType.getString(ctx, "region");
                                             ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
-                                            Claim c = ClaimsManager.findClaimByName(rName, owner.getStringUUID().toLowerCase());
-                                            if (c == null) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден."), false);
+                                            Claim claim = findClaimForManagement(player, rName);
+                                            if (claim == null) {
+                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или у вас нет прав."), false);
                                                 return 0;
                                             }
 
-                                            String targetUUID = target.getStringUUID().toLowerCase();
-                                            if (c.ownerId.equals(targetUUID)) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§eВы не можете добавить себя."), false);
-                                                return 0;
-                                            }
-
-                                            if (c.isMember(targetUUID)) {
+                                            if (claim.isMember(target.getStringUUID().toLowerCase())) {
                                                 ctx.getSource().sendSuccess(() -> Component.literal("§eИгрок уже участник."), false);
                                                 return 0;
                                             }
 
-                                            c.addMember(targetUUID, target.getName().getString());
+                                            claim.addMember(target.getStringUUID().toLowerCase(), target.getName().getString());
                                             ClaimsManager.saveClaims();
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§aИгрок " + target.getName().getString() + " добавлен в " + rName), false);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§aИгрок " + target.getName().getString() + " добавлен."), false);
                                             return 1;
                                         })
                                 )
                         )
                 )
 
-                // --- REMOVE MEMBER ---
+                // --- REMOVEMEMBER (Владелец или Админ) ---
                 .then(Commands.literal("removemember")
                         .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(OWNED_REGIONS)
-                                .then(Commands.argument("player", EntityArgument.player()) // Или string, если игрок оффлайн
+                                .suggests(ALL_REGIONS)
+                                .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> {
-                                            ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
                                             String rName = StringArgumentType.getString(ctx, "region");
                                             ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
-                                            Claim c = ClaimsManager.findClaimByName(rName, owner.getStringUUID().toLowerCase());
-                                            if (c == null) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден."), false);
+                                            Claim claim = findClaimForManagement(player, rName);
+                                            if (claim == null) {
+                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или у вас нет прав."), false);
                                                 return 0;
                                             }
 
-                                            String targetUUID = target.getStringUUID().toLowerCase();
-                                            if (!c.isMember(targetUUID)) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§eИгрок не является участником."), false);
+                                            if (!claim.removeMember(target.getStringUUID().toLowerCase())) {
+                                                ctx.getSource().sendSuccess(() -> Component.literal("§eЭтот игрок не участник."), false);
                                                 return 0;
                                             }
 
-                                            c.removeMember(targetUUID);
                                             ClaimsManager.saveClaims();
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§aИгрок " + target.getName().getString() + " удален из " + rName), false);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§aИгрок " + target.getName().getString() + " удален."), false);
                                             return 1;
                                         })
                                 )
                         )
                 )
 
-                // --- TRANSFER ---
+                // --- TRANSFER (Владелец или Админ) ---
                 .then(Commands.literal("transfer")
                         .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(OWNED_REGIONS)
+                                .suggests(ALL_REGIONS)
                                 .then(Commands.argument("new_owner", EntityArgument.player())
                                         .executes(ctx -> {
-                                            ServerPlayer currentOwner = ctx.getSource().getPlayerOrException();
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
                                             String rName = StringArgumentType.getString(ctx, "region");
                                             ServerPlayer newOwner = EntityArgument.getPlayer(ctx, "new_owner");
 
-                                            Claim c = ClaimsManager.findClaimByName(rName, currentOwner.getStringUUID().toLowerCase());
-                                            if (c == null) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден."), false);
+                                            Claim claim = findClaimForManagement(player, rName);
+                                            if (claim == null) {
+                                                ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или у вас нет прав."), false);
                                                 return 0;
                                             }
 
-                                            if (currentOwner.getUUID().equals(newOwner.getUUID())) {
-                                                ctx.getSource().sendSuccess(() -> Component.literal("§eВы уже владелец."), false);
-                                                return 0;
-                                            }
-
-                                            // Передача прав
-                                            String oldOwnerUUID = c.ownerId;
-                                            String oldOwnerName = c.ownerName;
-
-                                            c.ownerId = newOwner.getStringUUID().toLowerCase();
-                                            c.ownerName = newOwner.getName().getString();
-
-                                            // Добавляем старого владельца в мемберы (опционально)
-                                            // c.addMember(oldOwnerUUID, oldOwnerName);
-                                            // Удаляем нового владельца из мемберов, если он там был
-                                            c.removeMember(c.ownerId);
+                                            claim.ownerId = newOwner.getStringUUID().toLowerCase();
+                                            claim.ownerName = newOwner.getName().getString();
+                                            claim.removeMember(claim.ownerId); // Удаляем нового владельца из участников
 
                                             ClaimsManager.saveClaims();
-
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§aПриват \"" + rName + "\" передан игроку " + newOwner.getName().getString()), false);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§aПриват передан игроку " + newOwner.getName().getString()), false);
                                             return 1;
                                         })
                                 )
                         )
                 )
 
-                // --- SELECTION ---
-                .then(Commands.literal("selection")
-                        .then(Commands.argument("region", StringArgumentType.word())
-                                .suggests(ALL_REGIONS)
+                // --- INFO (Умная проверка) ---
+                .then(Commands.literal("info")
+                        // Без аргумента: о регионе, где стоишь
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            boolean isOp = player.hasPermissions(2);
+                            BlockPos pos = player.blockPosition();
+
+                            // 4. Получаем все приваты в точке
+                            List<Claim> claimsAtPos = ClaimsManager.getClaimsAt(pos.getX(), pos.getY(), pos.getZ());
+
+                            // Если не админ, фильтруем: оставляем только СВОИ
+                            if (!isOp) {
+                                String uuid = player.getStringUUID().toLowerCase();
+                                claimsAtPos.removeIf(c -> !c.ownerId.equals(uuid));
+                            }
+
+                            if (claimsAtPos.isEmpty()) {
+                                ctx.getSource().sendSuccess(() -> Component.literal("§eЗдесь нет доступных вам приватов."), false);
+                                return 0;
+                            }
+
+                            // 5. Если больше одного — просим уточнить
+                            if (claimsAtPos.size() > 1) {
+                                String names = claimsAtPos.stream().map(c -> c.name).collect(Collectors.joining(", "));
+                                ctx.getSource().sendSuccess(() -> Component.literal("§eВы находитесь в нескольких приватах (" + names + "). Используйте /region info <name>"), false);
+                                return 0;
+                            }
+
+                            // Если один — показываем
+                            sendClaimInfo(ctx.getSource(), claimsAtPos.get(0));
+                            return 1;
+                        })
+                        // С аргументом: конкретный регион
+                        .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                                    String rName = StringArgumentType.getString(ctx, "region");
+                                    String name = StringArgumentType.getString(ctx, "name");
 
-                                    // Ищем приват (сначала свой, потом любой)
-                                    Claim c = ClaimsManager.getAllClaims().stream()
-                                            .filter(cl -> cl.name.equalsIgnoreCase(rName))
-                                            .findFirst().orElse(null);
+                                    // Ищем приват. Если не админ — ищем только среди своих.
+                                    Claim claim = findClaimForManagement(player, name); // Используем ту же логику прав
 
-                                    if (c == null) {
-                                        ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден."), false);
+                                    if (claim == null) {
+                                        ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден или у вас нет прав на просмотр."), false);
                                         return 0;
                                     }
 
-                                    // Если есть WorldEdit - ставим выделение
-                                    // Если есть WorldEdit - ставим выделение
-                                    if (ModList.get().isLoaded("worldedit")) {
-                                        try {
-                                            com.sk89q.worldedit.entity.Player wePlayer = NeoForgeAdapter.adaptPlayer(player);
-
-                                            BlockVector3 min = BlockVector3.at(c.minX, c.minY, c.minZ);
-                                            BlockVector3 max = BlockVector3.at(c.maxX, c.maxY, c.maxZ);
-
-                                            // Создаем регион
-                                            CuboidRegion region = new CuboidRegion(wePlayer.getWorld(), min, max);
-
-                                            // Создаем селектор для этого региона
-                                            com.sk89q.worldedit.regions.selector.CuboidRegionSelector selector =
-                                                    new com.sk89q.worldedit.regions.selector.CuboidRegionSelector(wePlayer.getWorld(), min, max);
-
-                                            // Устанавливаем селектор в сессию
-                                            WorldEdit.getInstance().getSessionManager().get(wePlayer).setRegionSelector(wePlayer.getWorld(), selector);
-
-                                            // Отправляем сообщение CUI (чтобы сетка обновилась на клиенте)
-                                            WorldEdit.getInstance().getSessionManager().get(wePlayer).dispatchCUISelection(wePlayer);
-
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§aПриват \"" + c.name + "\" выделен в WorldEdit!"), false);
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§cОшибка WorldEdit выделения."), false);
-                                        }
-                                    } else {
-                                        // Если нет WE - просто пишем координаты
-                                        ctx.getSource().sendSuccess(() -> Component.literal(String.format("§eКоординаты привата: [%d,%d,%d] -> [%d,%d,%d]", c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ)), false);
-                                    }
-
+                                    sendClaimInfo(ctx.getSource(), claim);
                                     return 1;
                                 })
                         )
                 )
 
-                // --- LIST & INFO (уже были) ---
-                .then(Commands.literal("info")
+                // --- SELECTION (Только OP) ---
+                .then(Commands.literal("selection")
+                        .requires(source -> source.hasPermission(2)) // 6. Только оператор
+                        // Без аргумента
                         .executes(ctx -> {
-                            ServerPlayer p = ctx.getSource().getPlayerOrException();
-                            // ИСПРАВЛЕНИЕ: Используем blockPosition() вместо (int)cast для корректного округления
-                            net.minecraft.core.BlockPos pos = p.blockPosition();
-                            Claim c = ClaimsManager.getClaimAt(pos.getX(), pos.getY(), pos.getZ());
-
-                            if (c == null) {
-                                ctx.getSource().sendSuccess(() -> Component.literal("§eЗдесь чисто."), false);
-                            } else {
-                                ctx.getSource().sendSuccess(() -> Component.literal("§bПриват: " + c.name + " (Владелец: " + c.ownerName + ")"), false);
+                            if (!ModList.get().isLoaded("worldedit")) {
+                                ctx.getSource().sendSuccess(() -> Component.literal("§cWorldEdit не установлен."), false);
+                                return 0;
                             }
+
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            BlockPos pos = player.blockPosition();
+                            List<Claim> claimsAtPos = ClaimsManager.getClaimsAt(pos.getX(), pos.getY(), pos.getZ());
+
+                            if (claimsAtPos.isEmpty()) {
+                                ctx.getSource().sendSuccess(() -> Component.literal("§eЗдесь нет приватов."), false);
+                                return 0;
+                            }
+
+                            // 6. Если приватов несколько
+                            if (claimsAtPos.size() > 1) {
+                                String names = claimsAtPos.stream().map(c -> c.name).collect(Collectors.joining(", "));
+                                ctx.getSource().sendSuccess(() -> Component.literal("§eЗдесь несколько приватов (" + names + "). Укажите имя: /region selection <name>"), false);
+                                return 0;
+                            }
+
+                            selectClaim(ctx.getSource(), player, claimsAtPos.get(0));
                             return 1;
                         })
+                        // С аргументом
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(ALL_REGIONS)
+                                .executes(ctx -> {
+                                    if (!ModList.get().isLoaded("worldedit")) return 0;
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    String name = StringArgumentType.getString(ctx, "name");
+
+                                    // Админ может выделять любой приват
+                                    Claim claim = ClaimsManager.getAllClaims().stream()
+                                            .filter(c -> c.name.equalsIgnoreCase(name))
+                                            .findFirst().orElse(null);
+
+                                    if (claim == null) {
+                                        ctx.getSource().sendSuccess(() -> Component.literal("§cПриват не найден."), false);
+                                        return 0;
+                                    }
+
+                                    selectClaim(ctx.getSource(), player, claim);
+                                    return 1;
+                                })
+                        )
                 )
+
+                // --- LIST ---
                 .then(Commands.literal("list")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             List<Claim> claims = ClaimsManager.getPlayerClaims(player.getStringUUID().toLowerCase());
-                            if (claims.isEmpty()) {
-                                ctx.getSource().sendSuccess(() -> Component.literal("§eНет приватов."), false);
-                            } else {
+                            if (claims.isEmpty()) ctx.getSource().sendSuccess(() -> Component.literal("§eУ вас нет приватов."), false);
+                            else {
                                 ctx.getSource().sendSuccess(() -> Component.literal("§bВаши приваты:"), false);
                                 claims.forEach(c -> ctx.getSource().sendSuccess(() -> Component.literal("§6- " + c.name), false));
                             }
@@ -359,5 +349,64 @@ public class RegionCommandHandler {
                 )
         );
     }
-}
 
+    // --- ХЕЛПЕРЫ ---
+
+    /**
+     * Ищет приват, которым игрок имеет право управлять (удалять, передавать, менять участников).
+     * Правило: Или ты Владелец, или ты Оператор (level 2+).
+     */
+    private static Claim findClaimForManagement(ServerPlayer player, String claimName) {
+        String uuid = player.getStringUUID().toLowerCase();
+        boolean isOp = player.hasPermissions(2);
+
+        // Ищем среди всех приватов
+        for (Claim claim : ClaimsManager.getAllClaims()) {
+            if (claim.name.equalsIgnoreCase(claimName)) {
+                // Если нашли по имени, проверяем права
+                if (claim.ownerId.equals(uuid) || isOp) {
+                    return claim;
+                }
+            }
+        }
+        return null; // Либо не нашли, либо нет прав
+    }
+
+    private static boolean aabbIntersects(Claim c1, Claim c2) {
+        return Math.max(c1.minX, c2.minX) <= Math.min(c1.maxX, c2.maxX) &&
+                Math.max(c1.minY, c2.minY) <= Math.min(c1.maxY, c2.maxY) &&
+                Math.max(c1.minZ, c2.minZ) <= Math.min(c1.maxZ, c2.maxZ);
+    }
+
+    private static void sendClaimInfo(CommandSourceStack source, Claim claim) {
+        source.sendSuccess(() -> Component.literal("§8========================="), false);
+        source.sendSuccess(() -> Component.literal("§b Регион: §f" + claim.name), false);
+        source.sendSuccess(() -> Component.literal("§b Владелец: §f" + claim.ownerName), false);
+        source.sendSuccess(() -> Component.literal(String.format("§b Координаты: §7[%d, %d, %d] -> [%d, %d, %d]",
+                claim.minX, claim.minY, claim.minZ, claim.maxX, claim.maxY, claim.maxZ)), false);
+
+        if (!claim.members.isEmpty()) {
+            String members = claim.members.stream().map(m -> m.name).collect(Collectors.joining(", "));
+            source.sendSuccess(() -> Component.literal("§b Участники: §f" + members), false);
+        }
+        source.sendSuccess(() -> Component.literal("§8========================="), false);
+    }
+
+    private static void selectClaim(CommandSourceStack source, ServerPlayer player, Claim c) {
+        try {
+            com.sk89q.worldedit.entity.Player wePlayer = NeoForgeAdapter.adaptPlayer(player);
+            BlockVector3 min = BlockVector3.at(c.minX, c.minY, c.minZ);
+            BlockVector3 max = BlockVector3.at(c.maxX, c.maxY, c.maxZ);
+            CuboidRegion region = new CuboidRegion(wePlayer.getWorld(), min, max);
+            com.sk89q.worldedit.regions.selector.CuboidRegionSelector selector =
+                    new com.sk89q.worldedit.regions.selector.CuboidRegionSelector(wePlayer.getWorld(), min, max);
+
+            WorldEdit.getInstance().getSessionManager().get(wePlayer).setRegionSelector(wePlayer.getWorld(), selector);
+            WorldEdit.getInstance().getSessionManager().get(wePlayer).dispatchCUISelection(wePlayer);
+
+            source.sendSuccess(() -> Component.literal("§aПриват \"" + c.name + "\" выделен в WorldEdit!"), false);
+        } catch (Exception e) {
+            source.sendSuccess(() -> Component.literal("§cОшибка выделения: " + e.getMessage()), false);
+        }
+    }
+}
