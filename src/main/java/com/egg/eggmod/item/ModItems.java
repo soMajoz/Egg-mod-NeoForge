@@ -2,7 +2,9 @@ package com.egg.eggmod.item;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.block.ModBlocks;
-import com.egg.eggmod.item.custom.staffs.StaffItem;
+import com.egg.eggmod.item.custom.CodexBook;
+import com.egg.eggmod.item.custom.mjolnir.Broken_mace;
+import com.egg.eggmod.item.custom.mjolnir.Custom_mace;
 import com.egg.eggmod.item.custom.TrueTotem;
 import com.egg.eggmod.item.custom.staffs.TimeStaffItem;
 import com.egg.eggmod.item.custom.staffs.WeatherStaffItem;
@@ -92,9 +94,7 @@ public class ModItems {
                     .stacksTo(1)));
 
     public static final DeferredItem<Item> EGG_CODEX = ITEMS.register("egg_codex",
-            () -> new Item(new Item.Properties()
-                    .rarity(Rarity.EPIC)
-                    .stacksTo(1)));
+            () -> new CodexBook(new Item.Properties()));
 
     public static final DeferredItem<Item> SUPER_ALLOY = ITEMS.register("super_alloy",
             () -> new Item(new Item.Properties()
@@ -104,14 +104,14 @@ public class ModItems {
     public static final DeferredItem<Item> WEATHER_STAFF = ITEMS.register("weather_staff",
             () -> new WeatherStaffItem(new Item.Properties()
                     .rarity(Rarity.EPIC)
-                    .durability(30)
+                    .durability(20)
                     .setNoRepair()
                     .stacksTo(1)));
 
     public static final DeferredItem<Item> TIME_STAFF = ITEMS.register("time_staff",
             () -> new TimeStaffItem(new Item.Properties()
                     .rarity(Rarity.EPIC)
-                    .durability(4)
+                    .durability(20)
                     .setNoRepair()
                     .stacksTo(1)));
 
@@ -138,6 +138,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> ENCHANTED_LIGHTNING_ROD = ITEMS.register("enchanted_lightning_rod",
             () -> new BlockItem(ModBlocks.ENCHANTED_LIGHTNING_ROD.get(),
                     new Item.Properties()));
+
+    public static final DeferredItem<Item> CUSTOM_MACE = ITEMS.register("custom_mace",
+            () -> new Custom_mace(new Item.Properties()));
+
+    public static final DeferredItem<Item> BROKEN_MACE = ITEMS.register("broken_mace",
+            () -> new Broken_mace(new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

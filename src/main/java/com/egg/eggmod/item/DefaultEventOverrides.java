@@ -30,7 +30,7 @@ public class DefaultEventOverrides {
             ply.connection.send(new ClientboundSetTitleTextPacket(chatComponent));
         } else {
             event.setCanceled(true);
-            Component chatComponent = Component.literal("title.eggaddons.totem_of_undying.didntwork");
+            Component chatComponent = Component.translatable("title.eggaddons.totem_of_undying.didntwork");
             ply.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
             ply.connection.send(new ClientboundSetTitleTextPacket(chatComponent));
         }

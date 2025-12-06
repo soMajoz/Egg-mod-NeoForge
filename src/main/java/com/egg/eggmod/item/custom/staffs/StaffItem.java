@@ -41,8 +41,8 @@ public class StaffItem extends ModItems.GlowingItem {
         }
 
         ItemStack itemStack = hand == InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
-        itemStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        player.getData(COOLDOWNS).setValue(getName(itemStack).getString() + "_cooldown", level.getGameTime() + 200);
+        itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+        player.getData(COOLDOWNS).setValue(getName(itemStack).getString() + "_cooldown", level.getGameTime() + 18000);
 
         usefulAction(level, player, hand);
 

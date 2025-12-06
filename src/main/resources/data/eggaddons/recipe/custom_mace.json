@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EFG"
+  ],
+  "key": {
+    "A": {
+      "item": "advancednetherite:netherite_diamond_ingot"
+    },
+    "B": {
+      "item": "minecraft:dragon_head"
+    },
+    "C": {
+      "item": "minecraft:nether_star"
+    },
+    "D": {
+      "item": "minecraft:mace"
+    },
+    "E": {
+      "item": "minecraft:flow_armor_trim_smithing_template"
+    },
+    "F": {
+      "item": "eggaddons:superalloy"
+    },
+    "G": {
+      "item": "eggaddons:netherite_sample"
+    }
+  },
+  "result": {
+    "id": "eggaddons:custom_mace",
+    "count": 1
+  }
+}
