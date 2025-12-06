@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": {
+    "type": "neoforge:not",
+    "value": "#eggaddons:diamond_biomes"
+  },
+  "features": [
+    "minecraft:ore_diamond_buried",
+    "minecraft:ore_diamond_large",
+    "minecraft:ore_diamond_medium",
+    "minecraft:ore_diamond"
+  ],
+  "step": "underground_ores"
+}

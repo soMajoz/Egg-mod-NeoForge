@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:not",
+    "value": "#eggaddons:diamond_biomes"
+  },
+  "features": [
+    "eggaddons:ore_low_grade_diamond_buried",
+    "eggaddons:ore_low_grade_diamond_large",
+    "eggaddons:ore_low_grade_diamond_medium",
+    "eggaddons:ore_low_grade_diamond"
+  ],
+  "step": "underground_ores"
+}

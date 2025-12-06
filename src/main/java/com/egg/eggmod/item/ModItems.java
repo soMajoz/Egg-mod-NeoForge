@@ -127,6 +127,14 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.SPRESSED_EMERALD_BLOCK.get(),
                     new Item.Properties()));
 
+    public static final DeferredItem<BlockItem> LOW_GRADE_DIAMOND_ORE = ITEMS.register("low_grade_diamond_ore",
+            () -> new BlockItem(ModBlocks.LOW_GRADE_DIAMOND_ORE.get(),
+                    new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> LOW_GRADE_DEEPSLATE_DIAMOND_ORE = ITEMS.register("low_grade_deepslate_diamond_ore",
+            () -> new BlockItem(ModBlocks.LOW_GRADE_DEEPSLATE_DIAMOND_ORE.get(),
+                    new Item.Properties()));
+
     public static final DeferredItem<BlockItem> ENCHANTED_LIGHTNING_ROD = ITEMS.register("enchanted_lightning_rod",
             () -> new BlockItem(ModBlocks.ENCHANTED_LIGHTNING_ROD.get(),
                     new Item.Properties()));

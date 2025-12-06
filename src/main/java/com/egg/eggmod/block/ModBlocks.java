@@ -39,6 +39,18 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
             ));
 
+    public static final DeferredBlock<Block> LOW_GRADE_DIAMOND_ORE = BLOCKS.register("low_grade_diamond_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredBlock<Block> LOW_GRADE_DEEPSLATE_DIAMOND_ORE = BLOCKS.register("low_grade_deepslate_diamond_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
     public static final DeferredBlock<Block> ENCHANTED_LIGHTNING_ROD = BLOCKS.register("enchanted_lightning_rod",
             () -> new enchanted_lightning_rod(BlockBehaviour.Properties.of()));
 

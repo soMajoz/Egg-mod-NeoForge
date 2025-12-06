@@ -4,6 +4,8 @@
     "eggaddons:enchanted_lightning_rod",
     "eggaddons:spressed_diamond_block",
     "eggaddons:spressed_gold_block",
-    "eggaddons:spressed_emerald_block"
+    "eggaddons:spressed_emerald_block",
+    "eggaddons:low_grade_diamond_ore",
+    "eggaddons:low_grade_deepslate_diamond_ore"
   ]
 }
