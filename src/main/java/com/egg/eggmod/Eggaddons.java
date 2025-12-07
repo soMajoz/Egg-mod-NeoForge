@@ -5,6 +5,7 @@ import com.egg.eggmod.block.ModBlocksEntity;
 import com.egg.eggmod.commands.dimension_lock.DimensionLockCommands;
 import com.egg.eggmod.commands.dimension_lock.DimensionLockEvents;
 import com.egg.eggmod.commands.privates.config.ClaimsManager;
+import com.egg.eggmod.commands.shop.config.ShopManager;
 import com.egg.eggmod.creativetab.ModCreativeTabs;
 import com.egg.eggmod.damage.ModDamageTypes;
 import com.egg.eggmod.enchantment.AnvilEnchantmentLimitHandler;
@@ -60,7 +61,9 @@ public class Eggaddons {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("HELLO FROM COMMON SETUP");
+        event.enqueueWork(() -> {
+            ShopManager.load();
+        });
 
     }
 

@@ -2,7 +2,9 @@ package com.egg.eggmod.commands.shop;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.commands.shop.config.ShopConfigData;
-import com.egg.eggmod.networking.OpenShopScreenPacket;
+import com.egg.eggmod.commands.shop.config.ShopManager;
+import com.egg.eggmod.commands.shop.config.ShopTrade;
+import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +15,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
 
 // ВАЖНО: Этот класс должен быть зарегистрирован в шине событий.
 // Либо добавьте сюда @net.neoforged.fml.common.EventBusSubscriber,
@@ -72,21 +76,25 @@ public class ShopCommands {
 
                     // Проверяем, находится ли игрок внутри кубоида
                     if (shopData.isInCuboid(player.blockPosition())) {
-                        // Игрок в зоне магазина!
+                        // Получаем список товаров с сервера
+                        List<ShopTrade> trades = ShopManager.getTrades();
 
-                        // Вариант 1: Если вы используете меню (MenuType/Container), вызываем openMenu
-                        // player.openMenu(...)
-
-                        // Вариант 2: Так как у нас Screen без контейнера, отправляем кастомный пакет открытия
-                        // Вам нужно создать простой пакет OpenShopScreenPacket (см. ниже)
-                        PacketDistributor.sendToPlayer(player, new OpenShopScreenPacket());
+                        // Отправляем пакет С СПИСКОМ ТОВАРОВ
+                        PacketDistributor.sendToPlayer(player, new OpenShopScreenPacket(trades));
 
                         return 1;
-                    } else {
+                    }  else {
                         // Игрок вне зоны
                         ctx.getSource().sendFailure(Component.literal("§cВы должны находиться в торговой зоне, чтобы открыть магазин!"));
                         return 0;
                     }
-                }));
+                }).then(Commands.literal("reload")
+                        .requires(s -> s.hasPermission(2)) // Только для админов
+                        .executes(ctx -> {
+                            ShopManager.load(); // Перезагружаем JSON
+                            ctx.getSource().sendSuccess(() -> Component.literal("Конфиг магазина перезагружен!"), true);
+                            return 1;
+                        })
+                ));
     }
 }
