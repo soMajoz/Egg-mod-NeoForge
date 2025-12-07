@@ -19,20 +19,15 @@ public class ShopScreen extends Screen {
     private static final int COLS = 5;
     private static final int ROWS = 5;
 
-    // Статический список товаров и владелец
     private static List<ShopTrade> clientTrades = new ArrayList<>();
     private static String currentShopOwner = ""; // "" = Админский магазин
 
-    /**
-     * Метод открытия магазина. Вызывается из пакета OpenShopScreenPacket.
-     */
     public static void open(List<ShopTrade> trades, String owner) {
         clientTrades = trades;
         currentShopOwner = owner == null ? "" : owner;
         Minecraft.getInstance().setScreen(new ShopScreen());
     }
 
-    // Для совместимости со старым кодом
     public static void setClientTrades(List<ShopTrade> trades) {
         open(trades, "");
     }
@@ -70,10 +65,7 @@ public class ShopScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Полупрозрачный фон
         graphics.fill(0, 0, this.width, this.height, 0x80000000);
-
-        // Заголовок
         graphics.drawCenteredString(font, title, this.width / 2, 20, 0xFFFFFF);
 
         int startX = (this.width - (COLS * SLOT_SIZE + (COLS - 1) * GAP)) / 2;
@@ -118,13 +110,23 @@ public class ShopScreen extends Screen {
             // 4. Тултип
             if (isHovering(x, y, mouseX, mouseY)) {
                 graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0x80FFFFFF);
+
                 List<Component> tooltip = new ArrayList<>();
+                // 1. Название предмета (автоматически добавляется игрой, но здесь мы собираем список вручную)
                 tooltip.add(trade.item.getHoverName());
+
+                // 2. Описание (Тут уже лежат: Наличие, Лот, Цена, Пусто, Зачарования)
                 if (trade.description != null && !trade.description.isEmpty()) {
                     tooltip.addAll(trade.description);
                 }
-                String currencyName = trade.isEventCurrency ? "§dИвент. монет" : "§fсеребра";
-                tooltip.add(Component.literal("§7Цена: §f" + trade.cost + " " + currencyName));
+
+                // Добавляем цену автоматически ТОЛЬКО для Админского магазина.
+                // Для магазина игрока цена уже добавлена в description внутри ShopCommands.
+                if (currentShopOwner.isEmpty()) {
+                    String currencyName = trade.isEventCurrency ? "§dИвент. монет" : "§fсеребра";
+                    tooltip.add(Component.literal("§7Цена: §f" + trade.cost + " " + currencyName));
+                }
+
                 graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
             }
         }
@@ -174,14 +176,11 @@ public class ShopScreen extends Screen {
             int y = startY + row * (SLOT_SIZE + GAP);
 
             if (isHovering(x, y, (int)mouseX, (int)mouseY)) {
-                // ЛОГИКА ПОКУПКИ
                 Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f);
 
                 if (currentShopOwner.isEmpty()) {
-                    // 1. Админский магазин -> Отправляем ID (индекс)
                     PacketDistributor.sendToServer(new ShopBuyPacket(i));
                 } else {
-                    // 2. Магазин игрока -> Отправляем Владельца и ID лота
                     ShopTrade trade = clientTrades.get(i);
                     if (trade.lotId != null) {
                         PacketDistributor.sendToServer(new ShopBuyPlayerPacket(currentShopOwner, trade.lotId));
