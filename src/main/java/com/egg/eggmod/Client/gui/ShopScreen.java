@@ -1,0 +1,169 @@
+package com.egg.eggmod.Client.gui;
+
+import com.egg.eggmod.networking.ShopBuyPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ShopScreen extends Screen {
+    private static final int SLOT_SIZE = 30;
+    private static final int GAP = 5;
+    private static final int COLS = 5;
+    private static final int ROWS = 5;
+
+    private int currentPage = 0;
+    private final List<ShopEntry> allTrades = new ArrayList<>();
+
+    private Button btnNext;
+    private Button btnPrev;
+
+    public ShopScreen() {
+        super(Component.literal("Магазин"));
+        // Тестовые данные
+        for (int i = 0; i < 45; i++) {
+            allTrades.add(new ShopEntry(new ItemStack(Items.DIAMOND, i + 1), (i + 1) * 5));
+        }
+    }
+
+    @Override
+    protected void init() {
+        int centerX = this.width / 2;
+        int centerY = this.height / 2;
+
+        this.btnPrev = this.addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+            if (currentPage > 0) currentPage--;
+            updateButtons();
+        }).bounds(centerX - 60, centerY + 90, 20, 20).build());
+
+        this.btnNext = this.addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+            if ((currentPage + 1) * (COLS * ROWS) < allTrades.size()) currentPage++;
+            updateButtons();
+        }).bounds(centerX + 40, centerY + 90, 20, 20).build());
+
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        btnPrev.active = currentPage > 0;
+        btnNext.active = (currentPage + 1) * (COLS * ROWS) < allTrades.size();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // ВАЖНО: Убрали renderBackground и super.render
+
+        // 1. Рисуем затемнение фона вручную (если нужно), но без блюра.
+        // Если хотите видеть игровой мир четко, закомментируйте эту строку.
+        // this.renderTransparentBackground(graphics);
+
+        // Если нужно просто затемнить мир черным цветом без блюра:
+        graphics.fill(0, 0, this.width, this.height, 0x80000000);
+
+        // 2. Заголовок
+        graphics.drawCenteredString(font, title, this.width / 2, 20, 0xFFFFFF);
+
+        int startX = (this.width - (COLS * SLOT_SIZE + (COLS - 1) * GAP)) / 2;
+        int startY = (this.height - (ROWS * SLOT_SIZE + (ROWS - 1) * GAP)) / 2;
+
+        int startIndex = currentPage * (COLS * ROWS);
+        int endIndex = Math.min(startIndex + (COLS * ROWS), allTrades.size());
+
+        for (int i = startIndex; i < endIndex; i++) {
+            ShopEntry trade = allTrades.get(i);
+            int relativeIndex = i - startIndex;
+            int col = relativeIndex % COLS;
+            int row = relativeIndex / COLS;
+
+            int x = startX + col * (SLOT_SIZE + GAP);
+            int y = startY + row * (SLOT_SIZE + GAP);
+
+            // 1. Рисуем слот
+            renderRoundedSlot(graphics, x, y, SLOT_SIZE, SLOT_SIZE, 0xFF404040);
+
+            // 2. Рисуем предмет
+            graphics.renderItem(trade.item, x + (SLOT_SIZE - 16) / 2, y + (SLOT_SIZE - 16) / 2);
+
+            // 3. Количество предмета (в ПРАВОМ нижнем углу)
+            int count = trade.item.getCount();
+            // Убираем if (count > 1), если хотите видеть цифру "1"
+            // if (count > 1) {
+            graphics.pose().pushPose();
+            float scale = 0.7f;
+            String countText = String.valueOf(count);
+            int textWidth = font.width(countText);
+
+            // Сдвигаем позицию: (Правый край слота) - (Ширина текста) - (Отступ 2px)
+            float textX = x + SLOT_SIZE - (textWidth * scale) - 2;
+            float textY = y + SLOT_SIZE - 8; // Чуть выше нижнего края
+
+            graphics.pose().translate(textX, textY, 200);
+            graphics.pose().scale(scale, scale, 1.0f);
+            graphics.drawString(font, countText, 0, 0, 0xFFFFFF, true); // С тенью
+            graphics.pose().popPose();
+            // }
+
+            // 4. Подсветка и тултип
+            if (isHovering(x, y, mouseX, mouseY)) {
+                graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0x80FFFFFF);
+                List<Component> tooltip = new ArrayList<>();
+                tooltip.add(trade.item.getHoverName());
+                tooltip.add(Component.literal("§7Цена: §f" + trade.cost + " серебра"));
+                graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+            }
+        }
+
+
+        // 3. Вручную рисуем кнопки, так как super.render отключен
+        this.btnPrev.render(graphics, mouseX, mouseY, partialTick);
+        this.btnNext.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void renderRoundedSlot(GuiGraphics graphics, int x, int y, int w, int h, int color) {
+        graphics.fill(x + 2, y + 2, x + w - 2, y + h - 2, color);
+        graphics.fill(x + 1, y + 2, x + 2, y + h - 2, color);
+        graphics.fill(x + w - 2, y + 2, x + w - 1, y + h - 2, color);
+        graphics.fill(x + 2, y + 1, x + w - 2, y + 2, color);
+        graphics.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
+    }
+
+    private boolean isHovering(int x, int y, int mouseX, int mouseY) {
+        return mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Сначала проверяем кнопки
+        if (btnPrev.mouseClicked(mouseX, mouseY, button)) return true;
+        if (btnNext.mouseClicked(mouseX, mouseY, button)) return true;
+
+        int startX = (this.width - (COLS * SLOT_SIZE + (COLS - 1) * GAP)) / 2;
+        int startY = (this.height - (ROWS * SLOT_SIZE + (ROWS - 1) * GAP)) / 2;
+        int startIndex = currentPage * (COLS * ROWS);
+        int endIndex = Math.min(startIndex + (COLS * ROWS), allTrades.size());
+
+        for (int i = startIndex; i < endIndex; i++) {
+            int relativeIndex = i - startIndex;
+            int col = relativeIndex % COLS;
+            int row = relativeIndex / COLS;
+            int x = startX + col * (SLOT_SIZE + GAP);
+            int y = startY + row * (SLOT_SIZE + GAP);
+
+            if (isHovering(x, y, (int)mouseX, (int)mouseY)) {
+                PacketDistributor.sendToServer(new ShopBuyPacket(i));
+                Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public record ShopEntry(ItemStack item, int cost) {}
+}

@@ -24,5 +24,15 @@ public class CustomPayloadRegister {
                         ServerTotemAnimPayloadHandler::handleDataOnMain
                 )
         );
+        registrar.playBidirectional(
+                ShopBuyPacket.TYPE,
+                ShopBuyPacket.STREAM_CODEC,
+                ShopBuyPacket::handle
+        );
+        registrar.playToClient(
+                OpenShopScreenPacket.TYPE,
+                OpenShopScreenPacket.STREAM_CODEC,
+                OpenShopScreenPacket::handle
+        );
     }
 }
