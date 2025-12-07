@@ -2,6 +2,7 @@ package com.egg.eggmod.Client.gui;
 
 import com.egg.eggmod.commands.shop.config.ShopTrade;
 import com.egg.eggmod.networking.shop.ShopBuyPacket;
+import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -18,11 +19,22 @@ public class ShopScreen extends Screen {
     private static final int COLS = 5;
     private static final int ROWS = 5;
 
-    // Статический список товаров, обновляется пакетом с сервера
+    // Статический список товаров и владелец
     private static List<ShopTrade> clientTrades = new ArrayList<>();
+    private static String currentShopOwner = ""; // "" = Админский магазин
 
-    public static void setClientTrades(List<ShopTrade> trades) {
+    /**
+     * Метод открытия магазина. Вызывается из пакета OpenShopScreenPacket.
+     */
+    public static void open(List<ShopTrade> trades, String owner) {
         clientTrades = trades;
+        currentShopOwner = owner == null ? "" : owner;
+        Minecraft.getInstance().setScreen(new ShopScreen());
+    }
+
+    // Для совместимости со старым кодом
+    public static void setClientTrades(List<ShopTrade> trades) {
+        open(trades, "");
     }
 
     private int currentPage = 0;
@@ -30,7 +42,7 @@ public class ShopScreen extends Screen {
     private Button btnPrev;
 
     public ShopScreen() {
-        super(Component.literal("Магазин"));
+        super(Component.literal(currentShopOwner.isEmpty() ? "Магазин Сервера" : "Магазин " + currentShopOwner));
     }
 
     @Override
@@ -58,7 +70,7 @@ public class ShopScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Полупрозрачный фон (затемнение мира)
+        // Полупрозрачный фон
         graphics.fill(0, 0, this.width, this.height, 0x80000000);
 
         // Заголовок
@@ -79,50 +91,44 @@ public class ShopScreen extends Screen {
             int x = startX + col * (SLOT_SIZE + GAP);
             int y = startY + row * (SLOT_SIZE + GAP);
 
-            // 1. Рисуем слот
-            // Фон слота всегда темно-серый
+            // 1. Слот
             renderRoundedSlot(graphics, x, y, SLOT_SIZE, SLOT_SIZE, 0xFF404040);
-
-            // Если ивентовая валюта — рисуем фиолетовую рамку поверх
             if (trade.isEventCurrency) {
-                renderHollowFrame(graphics, x, y, SLOT_SIZE, SLOT_SIZE, 0xFFFF55FF); // Светло-фиолетовый
+                renderHollowFrame(graphics, x, y, SLOT_SIZE, SLOT_SIZE, 0xFFFF55FF);
             }
 
-            // 2. Рисуем предмет
+            // 2. Предмет
             graphics.renderItem(trade.item, x + (SLOT_SIZE - 16) / 2, y + (SLOT_SIZE - 16) / 2);
 
-            // 3. Количество предмета (в ПРАВОМ нижнем углу)
+            // 3. Количество
             int count = trade.item.getCount();
-            if (count > 0) { // Можно поставить > 1, если не хотим видеть единичку
+            if (count > 0) {
                 graphics.pose().pushPose();
                 float scale = 0.7f;
                 String countText = String.valueOf(count);
                 int textWidth = font.width(countText);
-
                 float textX = x + SLOT_SIZE - (textWidth * scale) - 2;
                 float textY = y + SLOT_SIZE - 8;
-
                 graphics.pose().translate(textX, textY, 200);
                 graphics.pose().scale(scale, scale, 1.0f);
                 graphics.drawString(font, countText, 0, 0, 0xFFFFFF, true);
                 graphics.pose().popPose();
             }
 
-            // 4. Подсветка и тултип
+            // 4. Тултип
             if (isHovering(x, y, mouseX, mouseY)) {
-                graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0x80FFFFFF); // Подсветка при наведении
-
+                graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0x80FFFFFF);
                 List<Component> tooltip = new ArrayList<>();
                 tooltip.add(trade.item.getHoverName());
-
+                if (trade.description != null && !trade.description.isEmpty()) {
+                    tooltip.addAll(trade.description);
+                }
                 String currencyName = trade.isEventCurrency ? "§dИвент. монет" : "§fсеребра";
                 tooltip.add(Component.literal("§7Цена: §f" + trade.cost + " " + currencyName));
-
                 graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
             }
         }
 
-        // Кнопки
         this.btnPrev.render(graphics, mouseX, mouseY, partialTick);
         this.btnNext.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -135,15 +141,11 @@ public class ShopScreen extends Screen {
         graphics.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
     }
 
-    // Метод для рисования полой рамки (обводки)
     private void renderHollowFrame(GuiGraphics graphics, int x, int y, int w, int h, int color) {
-        // Линии (верх, низ, лево, право)
         graphics.fill(x + 2, y, x + w - 2, y + 1, color);
         graphics.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
         graphics.fill(x, y + 2, x + 1, y + h - 2, color);
         graphics.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
-
-        // Уголки (для имитации скругления, чтобы совпало с формой слота)
         graphics.fill(x + 1, y + 1, x + 2, y + 2, color);
         graphics.fill(x + w - 2, y + 1, x + w - 1, y + 2, color);
         graphics.fill(x + 1, y + h - 2, x + 2, y + h - 1, color);
@@ -172,8 +174,19 @@ public class ShopScreen extends Screen {
             int y = startY + row * (SLOT_SIZE + GAP);
 
             if (isHovering(x, y, (int)mouseX, (int)mouseY)) {
-                PacketDistributor.sendToServer(new ShopBuyPacket(i));
+                // ЛОГИКА ПОКУПКИ
                 Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f);
+
+                if (currentShopOwner.isEmpty()) {
+                    // 1. Админский магазин -> Отправляем ID (индекс)
+                    PacketDistributor.sendToServer(new ShopBuyPacket(i));
+                } else {
+                    // 2. Магазин игрока -> Отправляем Владельца и ID лота
+                    ShopTrade trade = clientTrades.get(i);
+                    if (trade.lotId != null) {
+                        PacketDistributor.sendToServer(new ShopBuyPlayerPacket(currentShopOwner, trade.lotId));
+                    }
+                }
                 return true;
             }
         }

@@ -2,20 +2,21 @@ package com.egg.eggmod.networking.shop;
 
 import com.egg.eggmod.Client.gui.ShopScreen;
 import com.egg.eggmod.commands.shop.config.ShopTrade;
-import net.minecraft.network.RegistryFriendlyByteBuf; // Важный импорт!
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public record SyncShopPacket(List<ShopTrade> trades) implements CustomPacketPayload {
     public static final Type<SyncShopPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("eggaddons", "sync_shop"));
 
-    // Кодек для списка товаров (ItemStack + int cost)
-    // ИСПОЛЬЗУЕМ RegistryFriendlyByteBuf ВМЕСТО ByteBuf
     public static final StreamCodec<RegistryFriendlyByteBuf, SyncShopPacket> STREAM_CODEC = StreamCodec.composite(
             new StreamCodec<RegistryFriendlyByteBuf, List<ShopTrade>>() {
                 @Override
@@ -23,10 +24,20 @@ public record SyncShopPacket(List<ShopTrade> trades) implements CustomPacketPayl
                     int size = buf.readInt();
                     List<ShopTrade> list = new ArrayList<>(size);
                     for (int i = 0; i < size; i++) {
-                        // Теперь это работает, так как buf имеет правильный тип
                         ItemStack item = ItemStack.STREAM_CODEC.decode(buf);
                         int cost = buf.readInt();
-                        list.add(new ShopTrade(item, cost));
+                        // Читаем новые поля
+                        boolean isEvent = buf.readBoolean();
+
+                        // Читаем список описания
+                        int descSize = buf.readInt();
+                        List<Component> description = new ArrayList<>(descSize);
+                        for (int j = 0; j < descSize; j++) {
+                            description.add(ComponentSerialization.STREAM_CODEC.decode(buf));
+                        }
+
+                        // Используем полный конструктор
+                        list.add(new ShopTrade(item, cost, isEvent, description));
                     }
                     return list;
                 }
@@ -37,6 +48,18 @@ public record SyncShopPacket(List<ShopTrade> trades) implements CustomPacketPayl
                     for (ShopTrade trade : val) {
                         ItemStack.STREAM_CODEC.encode(buf, trade.item);
                         buf.writeInt(trade.cost);
+                        // Пишем новые поля
+                        buf.writeBoolean(trade.isEventCurrency);
+
+                        // Пишем список описания
+                        if (trade.description == null) {
+                            buf.writeInt(0);
+                        } else {
+                            buf.writeInt(trade.description.size());
+                            for (Component line : trade.description) {
+                                ComponentSerialization.STREAM_CODEC.encode(buf, line);
+                            }
+                        }
                     }
                 }
             },
