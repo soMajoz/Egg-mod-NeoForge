@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" },
+    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" },
+    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }
+  ],
+  "results": [
+    {
+      "chance" : 1,
+      "id": "minecraft:diamond"
+    }
+  ]
+}

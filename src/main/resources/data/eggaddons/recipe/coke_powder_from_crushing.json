@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "eggaddons:coke"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "chance": 1,
+      "id": "eggaddons:coke_powder"
+    }
+  ]
+}

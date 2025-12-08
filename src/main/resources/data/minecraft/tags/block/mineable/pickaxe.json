@@ -6,6 +6,10 @@
     "eggaddons:spressed_gold_block",
     "eggaddons:spressed_emerald_block",
     "eggaddons:low_grade_diamond_ore",
-    "eggaddons:low_grade_deepslate_diamond_ore"
+    "eggaddons:low_grade_deepslate_diamond_ore",
+    "eggaddons:low_grade_gold_ore",
+    "eggaddons:low_grade_deepslate_gold_ore",
+    "eggaddons:low_grade_iron_ore",
+    "eggaddons:low_grade_deepslate_iron_ore"
   ]
 }

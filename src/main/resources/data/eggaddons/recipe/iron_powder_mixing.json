@@ -1,0 +1,18 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "eggaddons:coke_powder"
+    },
+    {
+      "item": "eggaddons:hematite_powder"
+    }
+  ],
+  "results": [
+    {
+      "id": "eggaddons:iron_powder",
+      "count": 1
+    }
+  ]
+}

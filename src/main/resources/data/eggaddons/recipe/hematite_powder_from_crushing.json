@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "eggaddons:raw_hematite"
+    }
+  ],
+  "processing_time": 100,
+  "results": [
+    {
+      "chance": 1,
+      "id": "eggaddons:hematite_powder"
+    }
+  ]
+}

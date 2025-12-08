@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "eggaddons:enchanted_lightning_rod"
+    "eggaddons:enchanted_lightning_rod",
+    "eggaddons:low_grade_iron_ore",
+    "eggaddons:low_grade_deepslate_iron_ore"
   ]
 }

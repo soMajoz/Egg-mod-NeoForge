@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": {
+    "type": "neoforge:not",
+    "value": "#eggaddons:gold_biomes"
+  },
+  "features": [
+    "minecraft:ore_gold",
+    "minecraft:ore_gold_extra",
+    "minecraft:ore_gold_lower"
+  ],
+  "step": "underground_ores"
+}

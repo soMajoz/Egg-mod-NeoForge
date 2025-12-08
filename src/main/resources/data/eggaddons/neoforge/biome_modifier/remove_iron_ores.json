@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": {
+    "type": "neoforge:not",
+    "value": "#eggaddons:iron_biomes"
+  },
+  "features": [
+    "minecraft:ore_iron_middle",
+    "minecraft:ore_iron_small",
+    "minecraft:ore_iron_upper"
+  ],
+  "step": "underground_ores"
+}

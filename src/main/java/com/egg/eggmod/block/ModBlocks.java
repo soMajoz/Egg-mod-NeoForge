@@ -41,13 +41,43 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> LOW_GRADE_DIAMOND_ORE = BLOCKS.register("low_grade_diamond_ore",
             () -> new Block(BlockBehaviour.Properties.of()
-                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .strength(3.0F, 3.0F)
                     .requiresCorrectToolForDrops()
             ));
 
     public static final DeferredBlock<Block> LOW_GRADE_DEEPSLATE_DIAMOND_ORE = BLOCKS.register("low_grade_deepslate_diamond_ore",
             () -> new Block(BlockBehaviour.Properties.of()
-                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .strength(4.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredBlock<Block> LOW_GRADE_IRON_ORE = BLOCKS.register("low_grade_iron_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .sound(SoundType.STONE)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredBlock<Block> LOW_GRADE_DEEPSLATE_IRON_ORE = BLOCKS.register("low_grade_deepslate_iron_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .sound(SoundType.STONE)
+                    .strength(4.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredBlock<Block> LOW_GRADE_GOLD_ORE = BLOCKS.register("low_grade_gold_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .sound(SoundType.STONE)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredBlock<Block> LOW_GRADE_DEEPSLATE_GOLD_ORE = BLOCKS.register("low_grade_deepslate_gold_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .sound(SoundType.STONE)
+                    .strength(4.5F, 3.0F)
                     .requiresCorrectToolForDrops()
             ));
 

@@ -34,5 +34,16 @@
   "tooltip.minecraft.totem_of_undying.1": "§7The item looks unreliable...§r",
   "tooltip.minecraft.totem_of_undying.2": "§7Approximately 60% activation chance...§r",
   "title.eggaddons.totem_of_undying.worked": "TOTEM WORKED! :)",
-  "title.eggaddons.totem_of_undying.didntwork": "TOTEM DIDN'T WORK! :("
+  "title.eggaddons.totem_of_undying.didntwork": "TOTEM DIDN'T WORK! :(",
+  "block.eggaddons.low_grade_diamond_ore": "Low grade diamond ore",
+  "block.eggaddons.low_grade_deepslate_diamond_ore": "Low grade deepslate diamond ore",
+  "block.eggaddons.low_grade_iron_ore": "Low grade iron ore",
+  "block.eggaddons.low_grade_deepslate_iron_ore": "Low grade deepslate iron ore",
+  "block.eggaddons.low_grade_gold_ore": "Low grade gold ore",
+  "block.eggaddons.low_grade_deepslate_gold_ore": "Low grade deepslate diamond ore",
+  "item.eggaddons.raw_hematite": "Raw hematite",
+  "item.eggaddons.hematite_powder": "Hematite powder",
+  "item.eggaddons.coke": "Coke",
+  "item.eggaddons.coke_powder": "Coke powder",
+  "item.eggaddons.iron_powder": "Iron powder"
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "eggaddons:block/low_grade_gold_ore"
+    }
+  }
+}
