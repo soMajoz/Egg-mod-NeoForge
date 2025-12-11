@@ -6,7 +6,6 @@
   },
   "features": [
     "eggaddons:ore_low_grade_gold",
-    "eggaddons:ore_low_grade_gold_extra",
     "eggaddons:ore_low_grade_gold_lower"
   ],
   "step": "underground_ores"
