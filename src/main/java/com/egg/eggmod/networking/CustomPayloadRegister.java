@@ -3,6 +3,10 @@ package com.egg.eggmod.networking;
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.networking.items.true_totem.ClientTotemAnimPayloadHandler;
 import com.egg.eggmod.networking.items.true_totem.ServerTotemAnimPayloadHandler;
+import com.egg.eggmod.networking.rpg_system.ClientPayloadHandler;
+import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
+import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
+import com.egg.eggmod.networking.rpg_system.XpGainPayload;
 import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket; // Не забудьте импорт!
@@ -13,12 +17,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-// ВАЖНО: Добавлено bus = EventBusSubscriber.Bus.MOD
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class CustomPayloadRegister {
 
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
+        System.out.println("!!! EGGMOD DEBUG: REGISTER METHOD CALLED !!!");
         final PayloadRegistrar registrar = event.registrar("1"); // Версия протокола
 
         // --- ТОТЕМ ---
@@ -60,5 +64,27 @@ public class CustomPayloadRegister {
                 SyncShopPacket.STREAM_CODEC,
                 SyncShopPacket::handle
         );
+
+        // 1. Визуал получения опыта
+        registrar.playToClient(
+                XpGainPayload.TYPE,
+                XpGainPayload.STREAM_CODEC,
+                ClientPayloadHandler::handleXpGain
+        );
+
+        // 2. Синхронизация (Уровень, Скиллы, Бестиарий)
+        registrar.playToClient(
+                SyncDataPayload.TYPE,
+                SyncDataPayload.STREAM_CODEC,
+                ClientPayloadHandler::handleSyncData
+        );
+
+        // 3. Повышение уровня (Тосты) - ТЫ ЕГО ЗАБЫЛ В ПРОШЛЫЙ РАЗ
+        registrar.playToClient(
+                LevelUpPayload.TYPE,
+                LevelUpPayload.STREAM_CODEC,
+                ClientPayloadHandler::handleLevelUp
+        );
+
     }
 }

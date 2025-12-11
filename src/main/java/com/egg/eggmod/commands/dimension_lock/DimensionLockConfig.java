@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class DimensionLockConfig {
-    private static final String CONFIG_FILE = "dimension_locks.json";
+    private static final String CONFIG_FILE = "eggaddons/dimension_locks.json";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

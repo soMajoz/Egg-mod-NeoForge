@@ -57,7 +57,8 @@ public class Eggaddons {
 
         modEventBus.addListener(this::addCreative);
 
-        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, "eggaddons-server.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, "eggaddons/eggaddons-server.toml");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC, "eggaddons/eggaddons-client.toml");
         modEventBus.addListener(ServerConfig::onLoad);
         modEventBus.addListener(ServerConfig::onReload);
     }
