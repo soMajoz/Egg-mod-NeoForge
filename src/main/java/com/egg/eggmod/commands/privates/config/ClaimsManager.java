@@ -22,7 +22,7 @@ public class ClaimsManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_DIR = FMLPaths.CONFIGDIR.get();
-    private static final Path CLAIMS_FILE = CONFIG_DIR.resolve("privates_claims.json");
+    private static final Path CLAIMS_FILE = CONFIG_DIR.resolve("eggaddons/privates_claims.json");
 
     private static List<Claim> claims = new ArrayList<>();
 

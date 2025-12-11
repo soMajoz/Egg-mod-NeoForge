@@ -1,6 +1,7 @@
 package com.egg.eggmod.loot_table;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.loot_table.rpg_system.BestiaryLootModifier;
 import com.mojang.serialization.MapCodec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
@@ -21,6 +22,9 @@ public class ModLootModifiers {
 
     public static final Supplier<MapCodec<? extends IGlobalLootModifier>> EVOKER_TOTEM =
             LOOT_MODIFIER_SERIALIZERS.register("evoker_totem_chance", EvokerTotemModifier.CODEC);
+
+    public static final Supplier<MapCodec<BestiaryLootModifier>> BESTIARY_LOOT_MODIFIER =
+            LOOT_MODIFIER_SERIALIZERS.register("bestiary_loot", BestiaryLootModifier.CODEC);
 
     public static void register(IEventBus eventBus) {
         LOOT_MODIFIER_SERIALIZERS.register(eventBus);
