@@ -13,7 +13,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
 
-// ВАЖНО: MODID должен быть точным!
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class SkillEvents {
 
@@ -21,13 +20,12 @@ public class SkillEvents {
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player) {
 
-            // DEBUG: Проверяем, работает ли ивент вообще
-            // System.out.println("EGGMOD DEBUG: Block broken by " + player.getName().getString());
+            // 2. ЗАПРЕТ В КРЕАТИВЕ
+            if (player.isCreative()) return;
 
             PlayerProgression progression = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
             int xpAmount = 0;
 
-            // Логика начисления
             if (event.getState().is(BlockTags.COAL_ORES)) xpAmount = 5;
             else if (event.getState().is(BlockTags.IRON_ORES)) xpAmount = 10;
             else if (event.getState().is(BlockTags.DIAMOND_ORES)) xpAmount = 50;
@@ -35,35 +33,24 @@ public class SkillEvents {
             else if (event.getState().is(BlockTags.LAPIS_ORES)) xpAmount = 15;
             else if (event.getState().is(BlockTags.REDSTONE_ORES)) xpAmount = 15;
             else if (event.getState().is(BlockTags.EMERALD_ORES)) xpAmount = 100;
-            else if (event.getState().is(BlockTags.MINEABLE_WITH_PICKAXE)) xpAmount = 1; // Любой камень/руда
+            else if (event.getState().is(BlockTags.MINEABLE_WITH_PICKAXE)) xpAmount = 1;
 
             if (xpAmount > 0) {
-                // 1. Начисляем опыт навыка
                 progression.addSkillXp("mining", xpAmount);
-
-                // 2. Начисляем глобальный опыт (опционально, 50% от навыка)
-                progression.addEggXp(xpAmount / 2);
-
-                // 3. СИНХРОНИЗАЦИЯ (Критически важно!)
-                // Без этого клиент не узнает об изменении до перезахода
-                var skills = progression.getSkillXpMap();
-                if (skills == null) skills = new HashMap<>();
-
-                var kills = progression.getMobKillsMap();
-                if (kills == null) kills = new HashMap<>();
-
-                PacketDistributor.sendToPlayer(player, new SyncDataPayload(
-                        progression.getEggXp(),
-                        skills,
-                        kills
-                ));
-
-                // Визуальный эффект (Action Bar)
+                syncData(player, progression);
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.literal("§b+ " + xpAmount + " Mining XP"),
                         true
                 );
             }
         }
+    }
+
+    private static void syncData(ServerPlayer player, PlayerProgression p) {
+        PacketDistributor.sendToPlayer(player, new SyncDataPayload(
+                p.getEggXp(),
+                p.getSkillXpMap() != null ? p.getSkillXpMap() : new HashMap<>(),
+                p.getMobKillsMap() != null ? p.getMobKillsMap() : new HashMap<>()
+        ));
     }
 }
