@@ -15,10 +15,11 @@ public class ClientPayloadHandler {
         context.enqueueWork(() -> {
             Minecraft mc = Minecraft.getInstance();
 
-            Component title = Component.literal("EGG LEVEL UP! " + payload.level())
+            // ИСПРАВЛЕНИЕ: Убрал слово "EGG", теперь универсальный заголовок
+            Component title = Component.literal("LEVEL UP! " + payload.level())
                     .withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD);
 
-            // ИСПОЛЬЗУЕМ ТЕКСТ ИЗ ПАКЕТА
+            // В subtitle будет приходить название навыка или "Общий уровень"
             Component subtitle = Component.literal(payload.message());
 
             SystemToast toast = new SystemToast(
@@ -32,11 +33,7 @@ public class ClientPayloadHandler {
 
     // 2. Обработчик получения опыта (Action Bar - Визуал)
     public static void handleXpGain(final XpGainPayload payload, final IPayloadContext context) {
-        // --- DEBUG (можно отключить, если спамит) ---
-        // System.out.println("!!! EGGMOD DEBUG: handleXpGain received: " + payload.amount());
-
         context.enqueueWork(() -> {
-            // Проверяем конфиг
             if (ClientConfig.INSTANCE.showActionBarXp.get()) {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.player == null) return;
@@ -51,35 +48,22 @@ public class ClientPayloadHandler {
         });
     }
 
-    // 3. Полная синхронизация данных (Для меню и сохранения)
+    // 3. Полная синхронизация данных
     public static void handleSyncData(final SyncDataPayload payload, final IPayloadContext context) {
-        // --- DEBUG: Проверка синхронизации ---
-        System.out.println("!!! EGGMOD DEBUG: handleSyncData received. TotalXP: " + payload.totalEggXp());
-
         context.enqueueWork(() -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) {
-                System.out.println("!!! EGGMOD WARN: Player is null during SyncData handling");
-                return;
-            }
+            if (mc.player == null) return;
 
             var progression = mc.player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
 
-            // 1. Обновляем общий опыт
             progression.setEggXp(payload.totalEggXp());
 
-            // 2. Обновляем навыки
-            // ВАЖНО: Убедись, что getSkillXpMap() возвращает изменяемую (Mutable) карту.
-            // Если там Map.of() или ImmutableMap, здесь будет краш.
             try {
                 progression.getSkillXpMap().clear();
                 progression.getSkillXpMap().putAll(payload.skillXp());
 
-                // 3. Обновляем бестиарий
                 progression.getMobKillsMap().clear();
                 progression.getMobKillsMap().putAll(payload.mobKills());
-
-                System.out.println("!!! EGGMOD DEBUG: Data synced successfully");
             } catch (UnsupportedOperationException e) {
                 System.err.println("!!! EGGMOD ERROR: Cannot update Maps in PlayerProgression. Are they immutable?");
                 e.printStackTrace();
