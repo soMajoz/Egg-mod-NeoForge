@@ -3,48 +3,50 @@ package com.egg.eggmod.commands.rpg_system.utils;
 public class ProgressionMath {
 
     // --- EGG LEVEL (Глобальный Уровень) ---
-    // Формула: Экспоненциальная (как раньше)
+    // НОВАЯ ФОРМУЛА: Линейная (100 XP за уровень)
+    // 0 XP -> Lvl 1
+    // 100 XP -> Lvl 2
+    // 200 XP -> Lvl 3
     public static int getEggLevel(long xp) {
-        if (xp < 100) return 1;
-        // Level = log_1.5(XP / 100) + 2
-        return (int) (Math.log(xp / 100.0) / Math.log(1.5)) + 2;
-    }
-
-    public static long getXpForEggLevel(int level) {
-        if (level <= 1) return 0;
-        return (long) (100 * Math.pow(1.5, level - 2));
-    }
-
-    // --- SKILL LEVEL (Навыки: Mining, Combat...) ---
-    // Hypixel-style упрощенная кривая (до 50 уровня)
-    // Формула: XP = 100 * Level^2
-    // Обратная: Level = sqrt(XP / 100)
-    public static int getSkillLevel(long xp) {
-        if (xp <= 0) return 0;
-        int level = (int) Math.sqrt(xp / 100.0);
-        return Math.min(level, 50); // Максимум 50 уровней
+        if (xp < 0) return 1;
+        return (int) (xp / 100) + 1;
     }
 
     // Сколько всего XP нужно для достижения уровня N
+    // Lvl 2 -> 100 XP
+    // Lvl 3 -> 200 XP
+    public static long getXpForEggLevel(int level) {
+        if (level <= 1) return 0;
+        return (long) ((level - 1) * 100);
+    }
+
+    // --- SKILL LEVEL (Навыки) ---
+    // Максимум: 50 уровень = 1,000,000 XP
+    // Формула: XP = 400 * Level^2
+    public static int getSkillLevel(long xp) {
+        if (xp <= 0) return 0;
+        // Обратная формула: Level = sqrt(XP / 400)
+        int level = (int) Math.sqrt(xp / 400.0);
+        return Math.min(level, 50); // Кап 50
+    }
+
     public static long getXpForSkillLevel(int level) {
-        return 100L * level * level;
+        // 400 * 50 * 50 = 1,000,000
+        return 400L * level * level;
     }
 
     // --- BESTIARY LEVEL (Бестиарий) ---
-    // Макс уровень 25.
-    // Формула: Kills = 10 * Level^1.5
-    // Ур 1 = 10 киллов
-    // Ур 5 = ~110 киллов
-    // Ур 25 = ~1250 киллов
+    // Максимум: 25 уровень = 11,000 Убийств
+    // Формула: Kills = 17.6 * Level^2
     public static int getBestiaryLevel(int kills) {
         if (kills <= 0) return 0;
-        // Level = (Kills / 10)^(1/1.5) -> (Kills/10)^(0.666)
-        int level = (int) Math.pow(kills / 10.0, 1.0 / 1.5);
-        return Math.min(level, 25); // Кап 25 уровней
+        // Обратная формула: Level = sqrt(Kills / 17.6)
+        int level = (int) Math.sqrt(kills / 17.6);
+        return Math.min(level, 25); // Кап 25
     }
 
-    // Сколько всего киллов нужно для уровня N
     public static int getKillsForLevel(int level) {
-        return (int) (10 * Math.pow(level, 1.5));
+        // 17.6 * 25 * 25 = 11,000
+        return (int) (17.6 * level * level);
     }
 }

@@ -16,14 +16,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class EggMenuScreen extends Screen {
 
     private static final int MENU_WIDTH = 220;
     private static final int MENU_HEIGHT = 180;
 
-    private int currentTab = 0; // 0=Profile, 1=Skills, 2=Bestiary
+    // Текстура кнопки Назад (20x20)
+    private static final ResourceLocation BACK_BUTTON_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("eggaddons", "textures/gui/back_button.png");
+
+    private int currentTab = 0;
     private Button btnProfile;
     private Button btnSkills;
     private Button btnBestiary;
@@ -31,9 +38,8 @@ public class EggMenuScreen extends Screen {
     private String selectedMobId = null;
     private String selectedSkillId = null;
 
-    // Пагинация
     private int selectedSkillPage = 0;
-    private int bestiaryPage = 0; // Новая страница для списка мобов
+    private int selectedMobPage = 0;
 
     public EggMenuScreen() {
         super(Component.literal("Egg Menu"));
@@ -68,7 +74,7 @@ public class EggMenuScreen extends Screen {
         this.selectedMobId = null;
         this.selectedSkillId = null;
         this.selectedSkillPage = 0;
-        this.bestiaryPage = 0;
+        this.selectedMobPage = 0;
     }
 
     private void updateButtonStates() {
@@ -78,7 +84,6 @@ public class EggMenuScreen extends Screen {
         btnSkills.visible = !inDetails;
         btnBestiary.visible = !inDetails;
 
-        // 3. ФИКС: Делаем кнопку неактивной (серой), если вкладка выбрана
         if (!inDetails) {
             btnProfile.active = (currentTab != 0);
             btnSkills.active = (currentTab != 1);
@@ -93,6 +98,7 @@ public class EggMenuScreen extends Screen {
         int centerY = this.height / 2;
         if (centerX % 2 != 0) centerX--;
         if (centerY % 2 != 0) centerY--;
+
         int startX = centerX - (MENU_WIDTH / 2);
         int startY = centerY - (MENU_HEIGHT / 2);
 
@@ -108,7 +114,6 @@ public class EggMenuScreen extends Screen {
         if (this.btnSkills.visible) this.btnSkills.render(graphics, mouseX, mouseY, partialTick);
         if (this.btnBestiary.visible) this.btnBestiary.render(graphics, mouseX, mouseY, partialTick);
 
-        // Кнопка НАЗАД
         if (selectedMobId != null || selectedSkillId != null) {
             renderBackButton(graphics, startX + 10, startY + 10, mouseX, mouseY);
         }
@@ -116,11 +121,19 @@ public class EggMenuScreen extends Screen {
 
     private void renderBackButton(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         boolean hovered = isHovering(x, y, 20, 20, mouseX, mouseY);
-        int color = hovered ? 0xFFFFAA00 : 0xFFFFFFFF;
-        graphics.fill(x + 8, y + 8, x + 18, y + 12, color);
-        graphics.fill(x + 4, y + 10, x + 8, y + 14, color);
-        graphics.fill(x + 4, y + 6, x + 8, y + 10, color);
-        if (hovered) graphics.renderTooltip(font, Component.literal("Назад"), mouseX, mouseY);
+
+        if (hovered) {
+            graphics.setColor(0.9F, 0.9F, 1.0F, 1.0F); // Легкая подсветка
+        }
+
+        // Рисуем текстуру 20x20
+        graphics.blit(BACK_BUTTON_TEXTURE, x, y, 0, 0, 20, 20, 20, 20);
+
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F); // Сброс цвета
+
+        if (hovered) {
+            graphics.renderTooltip(font, Component.literal("Назад"), mouseX, mouseY);
+        }
     }
 
     private PlayerProgression getProgression() {
@@ -130,18 +143,12 @@ public class EggMenuScreen extends Screen {
         return new PlayerProgression();
     }
 
-    // --- 0. ПРОФИЛЬ ---
+    // --- ПРОФИЛЬ ---
     private void renderProfileTab(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         var p = getProgression();
         long xp = p.getEggXp();
         int currentLevel = ProgressionMath.getEggLevel(xp);
-
-        // 4. ФИКС: Показываем "Текущий / До следующего"
-        long currentLevelXp = ProgressionMath.getXpForEggLevel(currentLevel); // XP для старта этого уровня
-        long nextLevelXp = ProgressionMath.getXpForEggLevel(currentLevel + 1); // XP для старта след.
-        // Корректнее показывать сколько осталось до следующего
-        // Но обычно в RPG пишут TotalXP или (Current - Prev) / (Next - Prev)
-        // Сделаем просто Total / NextTotal для ясности
+        long nextLevelXp = ProgressionMath.getXpForEggLevel(currentLevel + 1);
 
         graphics.drawCenteredString(font, "§6§lПРОФИЛЬ", x + MENU_WIDTH / 2, y + 10, 0xFFFFFF);
         graphics.fill(x + 10, y + 25, x + MENU_WIDTH - 10, y + 26, 0xFF555555);
@@ -166,7 +173,7 @@ public class EggMenuScreen extends Screen {
         }
     }
 
-    // --- 1. НАВЫКИ ---
+    // --- НАВЫКИ ---
     private void renderSkillsTab(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         if (selectedSkillId != null) {
             renderSkillDetails(graphics, x, y, mouseX, mouseY);
@@ -263,7 +270,7 @@ public class EggMenuScreen extends Screen {
         graphics.drawString(font, ">", x + MENU_WIDTH - 20, infoY, 0xFFFFFF, false);
     }
 
-    // --- 2. БЕСТИАРИЙ ---
+    // --- БЕСТИАРИЙ ---
     private void renderBestiaryTab(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         if (selectedMobId != null) {
             renderBestiaryDetails(graphics, x, y, mouseX, mouseY);
@@ -279,53 +286,48 @@ public class EggMenuScreen extends Screen {
             return;
         }
 
-        // 5. ФИКС: Сортировка по алфавиту
-        List<String> sortedMobs = new ArrayList<>(killsMap.keySet());
-        Collections.sort(sortedMobs);
+        List<String> mobIds = new ArrayList<>(killsMap.keySet());
+        int totalMobs = mobIds.size();
+        int mobsPerPage = 24; // 6x4
+        int totalPages = (int) Math.ceil((double)totalMobs / mobsPerPage);
 
-        // 1. ФИКС: Пагинация списка мобов
-        int itemsPerPage = 6 * 4; // 24 моба на страницу
-        int totalItems = sortedMobs.size();
-        int totalPages = (int) Math.ceil((double) totalItems / itemsPerPage);
+        if (selectedMobPage < 0) selectedMobPage = 0;
+        if (selectedMobPage >= totalPages && totalPages > 0) selectedMobPage = totalPages - 1;
 
-        if (bestiaryPage < 0) bestiaryPage = 0;
-        if (bestiaryPage >= totalPages) bestiaryPage = (totalPages > 0 ? totalPages - 1 : 0);
-
-        int startIndex = bestiaryPage * itemsPerPage;
-        int endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+        int startIndex = selectedMobPage * mobsPerPage;
+        int endIndex = Math.min(startIndex + mobsPerPage, totalMobs);
 
         int startGridX = x + 15;
         int startGridY = y + 25;
         int cols = 6;
 
-        int gridIndex = 0;
         for (int i = startIndex; i < endIndex; i++) {
-            String mobId = sortedMobs.get(i);
+            String mobId = mobIds.get(i);
             int kills = killsMap.get(mobId);
-
-            int col = gridIndex % cols;
-            int row = gridIndex / cols;
+            int pageIndex = i - startIndex;
+            int col = pageIndex % cols;
+            int row = pageIndex / cols;
             int slotX = startGridX + (col * 32);
             int slotY = startGridY + (row * 32);
 
             boolean hovered = isHovering(slotX, slotY, 28, 28, mouseX, mouseY);
             renderRoundedSlot(graphics, slotX, slotY, 28, 28, hovered ? 0xFF505050 : 0xFF303030);
 
-            // 2. ФИКС: Правильное отображение иконок (Спавн-яйца)
-            ItemStack displayStack = new ItemStack(Items.BARRIER);
-            // Пытаемся найти Spawn Egg: "minecraft:zombie" -> "minecraft:zombie_spawn_egg"
             ResourceLocation eggLoc = ResourceLocation.tryParse(mobId + "_spawn_egg");
-            if (eggLoc != null && BuiltInRegistries.ITEM.containsKey(eggLoc)) {
-                displayStack = new ItemStack(BuiltInRegistries.ITEM.get(eggLoc));
-            } else {
-                // Если нет яйца, пробуем голову (редко работает для модов, но для ванилы ок)
-                // Или просто ставим заглушку (можно потом доработать рендер Entity)
-                if (mobId.contains("skeleton")) displayStack = new ItemStack(Items.SKELETON_SKULL);
-                else if (mobId.contains("zombie")) displayStack = new ItemStack(Items.ZOMBIE_HEAD);
-                else if (mobId.contains("creeper")) displayStack = new ItemStack(Items.CREEPER_HEAD);
-                else displayStack = new ItemStack(Items.GHAST_TEAR); // Дефолт иконка
+            ItemStack eggStack = ItemStack.EMPTY;
+            if (eggLoc != null) {
+                Item eggItem = BuiltInRegistries.ITEM.get(eggLoc);
+                if (eggItem != Items.AIR) eggStack = new ItemStack(eggItem);
             }
-            graphics.renderItem(displayStack, slotX + 6, slotY + 6);
+
+            if (!eggStack.isEmpty()) {
+                graphics.renderItem(eggStack, slotX + 6, slotY + 6);
+            } else {
+                if (mobId.contains("zombie")) graphics.renderItem(new ItemStack(Items.ZOMBIE_HEAD), slotX + 6, slotY + 6);
+                else if (mobId.contains("skeleton")) graphics.renderItem(new ItemStack(Items.SKELETON_SKULL), slotX + 6, slotY + 6);
+                else if (mobId.contains("creeper")) graphics.renderItem(new ItemStack(Items.CREEPER_HEAD), slotX + 6, slotY + 6);
+                else graphics.renderItem(new ItemStack(Items.BARRIER), slotX + 6, slotY + 6);
+            }
 
             if (hovered) {
                 Optional<EntityType<?>> typeOpt = EntityType.byString(mobId);
@@ -336,13 +338,11 @@ public class EggMenuScreen extends Screen {
                                 Component.literal("§7Убийств: " + kills)),
                         Optional.empty(), mouseX, mouseY);
             }
-            gridIndex++;
         }
 
-        // Кнопки пагинации списка
         if (totalPages > 1) {
             int infoY = y + 160;
-            graphics.drawCenteredString(font, (bestiaryPage + 1) + " / " + totalPages, x + MENU_WIDTH / 2, infoY, 0xAAAAAA);
+            graphics.drawCenteredString(font, (selectedMobPage + 1) + " / " + totalPages, x + MENU_WIDTH / 2, infoY, 0xAAAAAA);
             graphics.drawString(font, "<", x + 15, infoY, 0xFFFFFF, false);
             graphics.drawString(font, ">", x + MENU_WIDTH - 20, infoY, 0xFFFFFF, false);
         }
@@ -358,7 +358,7 @@ public class EggMenuScreen extends Screen {
         int currentLevel = ProgressionMath.getBestiaryLevel(kills);
 
         int startGridX = x + 23;
-        int startGridY = y + 25;
+        int startGridY = y + 35;
 
         for (int i = 0; i < 25; i++) {
             int level = i + 1;
@@ -425,23 +425,22 @@ public class EggMenuScreen extends Screen {
         int startX = centerX - (MENU_WIDTH / 2);
         int startY = centerY - (MENU_HEIGHT / 2);
 
-        // Кнопка НАЗАД
         if (selectedMobId != null || selectedSkillId != null) {
             if (isHovering(startX + 10, startY + 10, 20, 20, (int)mouseX, (int)mouseY)) {
                 resetSelections(); playClickSound(); updateButtonStates(); return true;
             }
         }
 
-        // Вкладка НАВЫКИ
         if (currentTab == 1) {
             if (selectedSkillId != null) {
                 int infoY = startY + 160;
-                // Пагинация деталей
                 if (isHovering(startX + 15, infoY, 10, 10, (int) mouseX, (int) mouseY)) {
-                    if (selectedSkillPage > 0) { selectedSkillPage--; playClickSound(); } return true;
+                    if (selectedSkillPage > 0) { selectedSkillPage--; playClickSound(); }
+                    return true;
                 }
                 if (isHovering(startX + MENU_WIDTH - 20, infoY, 10, 10, (int) mouseX, (int) mouseY)) {
-                    if (selectedSkillPage < 1) { selectedSkillPage++; playClickSound(); } return true;
+                    if (selectedSkillPage < 1) { selectedSkillPage++; playClickSound(); }
+                    return true;
                 }
             } else {
                 int startIconX = startX + 10;
@@ -458,54 +457,50 @@ public class EggMenuScreen extends Screen {
             }
         }
 
-        // Вкладка БЕСТИАРИЙ
         if (currentTab == 2) {
             if (selectedMobId == null) {
                 var killsMap = getProgression().getMobKillsMap();
-                List<String> sortedMobs = new ArrayList<>(killsMap.keySet());
-                Collections.sort(sortedMobs);
+                List<String> mobIds = new ArrayList<>(killsMap.keySet());
+                int mobsPerPage = 24;
+                int totalPages = (int) Math.ceil((double)mobIds.size() / mobsPerPage);
 
-                int itemsPerPage = 6 * 4;
-                int totalItems = sortedMobs.size();
-                int totalPages = (int) Math.ceil((double) totalItems / itemsPerPage);
-
-                // Обработка клика по пагинации СПИСКА
                 if (totalPages > 1) {
                     int infoY = startY + 160;
                     if (isHovering(startX + 15, infoY, 10, 10, (int) mouseX, (int) mouseY)) {
-                        if (bestiaryPage > 0) { bestiaryPage--; playClickSound(); } return true;
+                        if (selectedMobPage > 0) { selectedMobPage--; playClickSound(); }
+                        return true;
                     }
                     if (isHovering(startX + MENU_WIDTH - 20, infoY, 10, 10, (int) mouseX, (int) mouseY)) {
-                        if (bestiaryPage < totalPages - 1) { bestiaryPage++; playClickSound(); } return true;
+                        if (selectedMobPage < totalPages - 1) { selectedMobPage++; playClickSound(); }
+                        return true;
                     }
                 }
 
-                int startIndex = bestiaryPage * itemsPerPage;
-                int endIndex = Math.min(startIndex + itemsPerPage, totalItems);
-
                 int startGridX = startX + 15;
                 int startGridY = startY + 25;
-                int gridIndex = 0;
-                int cols = 6;
+                int startIndex = selectedMobPage * mobsPerPage;
+                int endIndex = Math.min(startIndex + mobsPerPage, mobIds.size());
 
                 for (int i = startIndex; i < endIndex; i++) {
-                    String mobId = sortedMobs.get(i);
-                    int col = gridIndex % cols;
-                    int row = gridIndex / cols;
+                    int pageIndex = i - startIndex;
+                    int col = pageIndex % 6;
+                    int row = pageIndex / 6;
                     int slotX = startGridX + (col * 32);
                     int slotY = startGridY + (row * 32);
 
                     if (isHovering(slotX, slotY, 28, 28, (int) mouseX, (int) mouseY)) {
-                        this.selectedMobId = mobId; playClickSound(); updateButtonStates(); return true;
+                        this.selectedMobId = mobIds.get(i);
+                        playClickSound();
+                        updateButtonStates();
+                        return true;
                     }
-                    gridIndex++;
                 }
             }
         }
 
-        if (btnProfile.active && btnProfile.mouseClicked(mouseX, mouseY, button)) return true;
-        if (btnSkills.active && btnSkills.mouseClicked(mouseX, mouseY, button)) return true;
-        if (btnBestiary.active && btnBestiary.mouseClicked(mouseX, mouseY, button)) return true;
+        if (btnProfile.mouseClicked(mouseX, mouseY, button)) return true;
+        if (btnSkills.mouseClicked(mouseX, mouseY, button)) return true;
+        if (btnBestiary.mouseClicked(mouseX, mouseY, button)) return true;
 
         return super.mouseClicked(mouseX, mouseY, button);
     }
