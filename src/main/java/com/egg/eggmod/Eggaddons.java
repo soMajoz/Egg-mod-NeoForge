@@ -14,6 +14,7 @@ import com.egg.eggmod.entities.ModEntities;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.block.ModBlocks;
 import com.egg.eggmod.loot_table.ModLootModifiers;
+import com.egg.eggmod.networking.CustomPayloadRegister;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -38,6 +39,7 @@ public class Eggaddons {
 
     public Eggaddons(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(CustomPayloadRegister::register);
 
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
