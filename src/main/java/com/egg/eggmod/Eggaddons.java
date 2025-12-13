@@ -39,7 +39,6 @@ public class Eggaddons {
 
     public Eggaddons(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(CustomPayloadRegister::register);
 
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);

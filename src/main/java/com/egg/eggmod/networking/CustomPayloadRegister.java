@@ -17,22 +17,21 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+@EventBusSubscriber(modid = Eggaddons.MODID)
 public class CustomPayloadRegister {
 
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
         System.out.println("!!! EGGMOD DEBUG: REGISTER METHOD CALLED !!!");
-        final PayloadRegistrar registrar = event.registrar("1"); // Версия протокола
+        final PayloadRegistrar registrar = event.registrar("1").optional(); // Версия протокола
 
         // --- ТОТЕМ ---
         registrar.playToClient(
                 TotemData.TYPE,
                 TotemData.STREAM_CODEC,
-                new DirectionalPayloadHandler<>(
-                        ClientTotemAnimPayloadHandler::handleDataOnMain,
-                        ServerTotemAnimPayloadHandler::handleDataOnMain
-                )
+                ClientTotemAnimPayloadHandler::handleDataOnMain // Прямая ссылка на метод
         );
+
 
         // --- МАГАЗИН: ПОКУПКА АДМИНСКАЯ (Клиент -> Сервер) ---
         registrar.playToServer(

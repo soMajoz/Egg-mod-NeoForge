@@ -217,16 +217,35 @@ public class BestiaryEvents {
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             syncAllData(player);
-            player.refreshDisplayName();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // на всякий случай ещё раз синхронизируем после полного респавна
+            syncAllData(player);
         }
     }
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            syncAllData(player);
-            player.refreshDisplayName();
-        }
+        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) return;
+        if (!(event.getOriginal() instanceof ServerPlayer oldPlayer)) return;
+
+        var oldProg = oldPlayer.getData(AttachmentRegistry.PLAYER_PROGRESSION);
+        var newProg = newPlayer.getData(AttachmentRegistry.PLAYER_PROGRESSION);
+
+        // скопировать все нужные поля
+        newProg.setEggXp(oldProg.getEggXp());
+        newProg.getSkillXpMap().clear();
+        newProg.getSkillXpMap().putAll(oldProg.getSkillXpMap());
+        newProg.getMobKillsMap().clear();
+        newProg.getMobKillsMap().putAll(oldProg.getMobKillsMap());
+        // + если есть firstKillClaimed – аналогично
+
+        // и только после копирования:
+        syncAllData(newPlayer);
     }
 
     private static void syncAllData(ServerPlayer player) {
