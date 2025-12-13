@@ -5,6 +5,7 @@ import com.egg.eggmod.commands.shop.config.PlayerShopData;
 import com.egg.eggmod.commands.shop.config.ShopTrade;
 import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.egg.eggmod.commands.shop.utils.CurrencyHandler;
+import com.egg.eggmod.event.rpg_system.TradingSkillHandler; // ИМПОРТ НАШЕГО ХЕНДЛЕРА
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -97,6 +97,20 @@ public record ShopBuyPlayerPacket(String ownerName, String lotName) implements C
                 data.setDirty();
 
                 buyer.sendSystemMessage(Component.literal("§aВы купили " + chatItem.getCount() + "x " + chatItem.getHoverName().getString()));
+
+                // --- INTEGRATION START: TRADING SKILL & NOTIFICATION ---
+                // Ищем продавца по UUID, чтобы выдать опыт, если он онлайн
+                ServerPlayer seller = buyer.serverLevel().getServer().getPlayerList().getPlayer(shop.ownerId);
+
+                if (seller != null) {
+                    // Уведомление продавцу
+                    seller.sendSystemMessage(Component.literal("§aИгрок " + buyer.getName().getString() + " купил у вас " + payload.lotName + " за " + lot.price + " монет!"));
+
+                    // Выдача опыта (Используем наш TradingSkillHandler)
+                    // Метод onTransaction проверит защиту от накрутки (seller != buyer) и выдаст опыт
+                    TradingSkillHandler.onTransaction(seller, buyer, lot.price);
+                }
+                // --- INTEGRATION END ---
 
                 // 5. ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
                 // Генерируем и отправляем обновленный список товаров

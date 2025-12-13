@@ -4,6 +4,7 @@ import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,8 +19,8 @@ public class MiningSpeedHandler {
         Player player = event.getEntity();
         if (player == null) return;
 
-        // 1. Проверяем, подходит ли инструмент для блока (значит это кирка для камня, топор для дерева и т.д.)
-        // Но нам нужна именно КИРКА. Проверим тег блока.
+        // 1. Проверяем, подходит ли инструмент для блока (кирка для камня и т.д.)
+        // И проверяем, что ломаем именно блок, который копается киркой
         if (event.getState().is(BlockTags.MINEABLE_WITH_PICKAXE)) {
 
             PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
@@ -27,15 +28,20 @@ public class MiningSpeedHandler {
             int level = ProgressionMath.getSkillLevel(xp);
 
             if (level > 0) {
-                // +1% за уровень. (Ур 10 = +10%, Ур 50 = +50%)
+                float originalSpeed = event.getOriginalSpeed();
+                // +1% за уровень. (Ур 10 = +10% = x1.10)
                 float multiplier = 1.0f + (level * 0.01f);
+                float newSpeed = originalSpeed * multiplier;
 
-                event.setNewSpeed(event.getOriginalSpeed() * multiplier);
+                event.setNewSpeed(newSpeed);
 
-                // DEBUG (Опционально, если хочешь проверить)
-                // if (player.hasPermissions(2) && player.level().getGameTime() % 20 == 0) {
-                //    System.out.println("Mining Bonus: Level " + level + " -> x" + multiplier + " Speed");
-                // }
+                // --- DEBUG INFO ---
+                // Выводим только раз в секунду (20 тиков), чтобы не спамить в чат при ломании обсидиана
+                if (player.hasPermissions(2) && player.level().getGameTime() % 20 == 0) {
+                    String debugMsg = String.format("§8[EggDebug Mining] Lvl: %d | Speed: %.1f -> §a%.1f (x%.2f)",
+                            level, originalSpeed, newSpeed, multiplier);
+                    player.sendSystemMessage(Component.literal(debugMsg));
+                }
             }
         }
     }

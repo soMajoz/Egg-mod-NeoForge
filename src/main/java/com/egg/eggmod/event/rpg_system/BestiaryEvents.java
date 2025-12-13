@@ -5,9 +5,7 @@ import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
 import com.egg.eggmod.item.ModItems;
-import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
-import com.egg.eggmod.networking.rpg_system.XpGainPayload;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
@@ -29,7 +27,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 @EventBusSubscriber(modid = Eggaddons.MODID)
@@ -43,55 +40,44 @@ public class BestiaryEvents {
         LivingEntity victim = event.getEntity();
         PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
 
-        // 1. Combat Bonus: 0.5% за уровень (10 ур = 5%)
         long combatXp = p.getSkillXpMap().getOrDefault("combat", 0L);
         int combatLevel = ProgressionMath.getSkillLevel(combatXp);
         float combatChance = combatLevel * 0.005f;
 
-        // 2. Bestiary Bonus: 1% за каждые 5 уровней (25 ур = 5%)
         String mobId = EntityType.getKey(victim.getType()).toString();
         int kills = p.getMobKillsMap().getOrDefault(mobId, 0);
         int bestiaryLevel = ProgressionMath.getBestiaryLevel(kills);
         float bestiaryChance = (bestiaryLevel / 5) * 0.01f;
 
-        // СУММИРУЕМ ШАНСЫ
         float totalChance = combatChance + bestiaryChance;
 
         Collection<ItemEntity> drops = event.getDrops();
         if (drops.isEmpty() || totalChance <= 0) return;
 
-        // Роллим шанс один раз на всё событие
         float roll = player.getRandom().nextFloat();
         boolean success = roll < totalChance;
 
         // DEBUG INFO
         if (player.hasPermissions(2)) {
-            String cStr = String.format("%.1f", combatChance * 100);
-            String bStr = String.format("%.1f", bestiaryChance * 100);
             String tStr = String.format("%.1f", totalChance * 100);
             String rStr = String.format("%.1f", roll * 100);
             String color = success ? "§a" : "§c";
-
-            player.sendSystemMessage(Component.literal("§8[EggDebug Drop] Chance: " + tStr + "% (" + cStr + "+" + bStr + ") | Roll: " + color + rStr + "%"));
+            // player.sendSystemMessage(Component.literal("§8[EggDebug Drop] Chance: " + tStr + "% | Roll: " + color + rStr + "%"));
         }
 
         if (success) {
-            // Превращаем коллекцию в список, чтобы можно было взять по индексу
             java.util.List<ItemEntity> dropList = new java.util.ArrayList<>(drops);
             if (dropList.isEmpty()) return;
 
-            // Выбираем ОДИН случайный предмет из выпавших
             int randomIndex = player.getRandom().nextInt(dropList.size());
             ItemEntity chosenEntity = dropList.get(randomIndex);
 
-            // Дублируем его
             ItemStack originalStack = chosenEntity.getItem();
             ItemStack bonusStack = originalStack.copy();
 
             ItemEntity bonusEntity = new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(), bonusStack);
             bonusEntity.setDefaultPickUpDelay();
 
-            // Добавляем бонусный предмет в мир (в список дропа события)
             event.getDrops().add(bonusEntity);
 
             if (player.hasPermissions(2)) {
@@ -100,8 +86,7 @@ public class BestiaryEvents {
         }
     }
 
-
-    // --- УРОН (Дебаг) ---
+    // --- УРОН ---
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
@@ -111,17 +96,15 @@ public class BestiaryEvents {
 
             int level = ProgressionMath.getBestiaryLevel(kills);
             if (level > 0) {
-                // +1 урон за каждые 5 уровней
                 float bonusDamage = (level / 5) * 1.0f;
 
                 if (bonusDamage > 0) {
                     float originalDamage = event.getAmount();
                     event.setAmount(originalDamage + bonusDamage);
 
-                    // DEBUG INFO
                     if (player.hasPermissions(2)) {
                         String total = String.format("%.1f", originalDamage + bonusDamage);
-                        player.sendSystemMessage(Component.literal("§8[EggDebug Dmg] Base: " + originalDamage + " + Bonus: §a" + bonusDamage + "§8 = §c" + total));
+                        // player.sendSystemMessage(Component.literal("§8[EggDebug Dmg] Base: " + originalDamage + " + Bonus: §a" + bonusDamage + "§8 = §c" + total));
                     }
                 }
             }
@@ -159,36 +142,55 @@ public class BestiaryEvents {
                         net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
             }
 
+            // --- БЕСТИАРИЙ ---
+            int oldKills = progression.getMobKillsMap().getOrDefault(mobId, 0);
+            int oldBestiaryLvl = ProgressionMath.getBestiaryLevel(oldKills);
+
             progression.addKill(mobId);
 
-            // Combat XP
+            int newKills = progression.getMobKillsMap().getOrDefault(mobId, 0);
+            int newBestiaryLvl = ProgressionMath.getBestiaryLevel(newKills);
+
+            // Проверка повышения уровня бестиария (с циклом на случай мульти-уровня)
+            if (newBestiaryLvl > oldBestiaryLvl) {
+                int totalReward = 0;
+                for (int lvl = oldBestiaryLvl + 1; lvl <= newBestiaryLvl; lvl++) {
+                    totalReward += (lvl == 25) ? 100 : 20;
+                }
+
+                ProgressionMath.addGlobalXpWithCheck(player, progression, totalReward);
+
+                player.sendSystemMessage(Component.literal("§dБестиарий " + mobName.getString() + ": Уровень " + newBestiaryLvl + "! §a+" + totalReward + " Global XP"));
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
+            } else {
+                // Если уровня нет, просто синхронизируем киллы
+                PacketDistributor.sendToPlayer(player, new SyncDataPayload(
+                        progression.getEggXp(), progression.getSkillXpMap(), progression.getMobKillsMap()));
+            }
+
+            // --- COMBAT XP ---
             if (isEnemy) {
                 float maxHealth = victim.getMaxHealth();
                 int combatXp = (int) Math.ceil(maxHealth / 2.0f);
                 combatXp = Math.max(1, Math.min(combatXp, 500));
 
+                long currentXp = progression.getSkillXpMap().getOrDefault("combat", 0L);
+                int oldLvl = ProgressionMath.getSkillLevel(currentXp);
+
                 progression.addSkillXp("combat", combatXp);
 
-                long currentXp = progression.getSkillXpMap().getOrDefault("combat", 0L);
-                int oldLvl = ProgressionMath.getSkillLevel(currentXp - combatXp);
-                int newLvl = ProgressionMath.getSkillLevel(currentXp);
+                int newLvl = ProgressionMath.getSkillLevel(currentXp + combatXp);
 
-                if (newLvl > oldLvl) {
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                            net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
-                            net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
-                    PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLvl, "Навык Боя"));
-                }
+                // Проверка и награда за Combat Level
+                ProgressionMath.checkAndRewardSkillLevelUp(player, progression, oldLvl, newLvl, "Навык Боя");
 
                 player.displayClientMessage(Component.literal("§c+ " + combatXp + " Combat XP"), true);
-                syncAllData(player);
-            } else {
-                syncAllData(player);
             }
         }
     }
 
-    // --- ОСТАЛЬНОЕ (Без изменений) ---
+    // --- АЧИВКИ ---
     @SubscribeEvent
     public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -205,46 +207,34 @@ public class BestiaryEvents {
         else if (type == AdvancementType.GOAL) xpReward = 150;
         else if (type == AdvancementType.CHALLENGE) xpReward = 500;
 
-        if (xpReward > 0) addXpWithCheck(player, progression, xpReward);
+        if (xpReward > 0) {
+            ProgressionMath.addGlobalXpWithCheck(player, progression, xpReward);
+            player.sendSystemMessage(Component.literal("§aАчивка! +" + xpReward + " Global XP"));
+        }
     }
 
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) syncAllData(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncAllData(player);
+            player.refreshDisplayName();
+        }
     }
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        if (event.getEntity() instanceof ServerPlayer player) syncAllData(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncAllData(player);
+            player.refreshDisplayName();
+        }
     }
 
     private static void syncAllData(ServerPlayer player) {
         var p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
-        Map<String, Long> skills = p.getSkillXpMap();
-        if (skills == null) skills = new HashMap<>();
-        Map<String, Integer> kills = p.getMobKillsMap();
-        if (kills == null) kills = new HashMap<>();
-
-        PacketDistributor.sendToPlayer(player, new SyncDataPayload(p.getEggXp(), skills, kills));
-    }
-
-    private static void addXpWithCheck(ServerPlayer player, PlayerProgression progression, long amount) {
-        long oldXp = progression.getEggXp();
-        int oldLvl = ProgressionMath.getEggLevel(oldXp);
-
-        progression.addEggXp(amount);
-
-        long newXp = progression.getEggXp();
-        int newLvl = ProgressionMath.getEggLevel(newXp);
-
-        syncAllData(player);
-        PacketDistributor.sendToPlayer(player, new XpGainPayload(amount, newXp));
-
-        if (newLvl > oldLvl) {
-            PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLvl, "Общий Уровень"));
-            player.setHealth(player.getMaxHealth());
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
-        }
+        PacketDistributor.sendToPlayer(player, new SyncDataPayload(
+                p.getEggXp(),
+                p.getSkillXpMap() != null ? p.getSkillXpMap() : new HashMap<>(),
+                p.getMobKillsMap() != null ? p.getMobKillsMap() : new HashMap<>()
+        ));
     }
 }

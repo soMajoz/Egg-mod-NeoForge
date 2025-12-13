@@ -4,7 +4,6 @@ import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
-import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -51,16 +50,17 @@ public class FishingSkillHandler {
         // --- МЕХАНИКА СОКРОВИЩ ---
         // Шанс: 1% за уровень (1 ур = 1%, 50 ур = 50%)
         float treasureChance = oldLevel * 0.01f;
+        // Минимум 1% всегда
         if (treasureChance < 0.01f) treasureChance = 0.01f;
 
         float roll = player.getRandom().nextFloat();
 
-        // DEBUG (Only for OP)
+        // DEBUG INFO (Only for OP)
         if (player.hasPermissions(2)) {
             String chancePercent = String.format("%.1f", treasureChance * 100);
             String rollPercent = String.format("%.1f", roll * 100);
             String color = (roll < treasureChance) ? "§a" : "§c";
-            player.sendSystemMessage(Component.literal("§8[EggDebug] §7Lvl: " + oldLevel + " | Chance: " + chancePercent + "% | Roll: " + color + rollPercent + "%"));
+            player.sendSystemMessage(Component.literal("§8[EggDebug Fish] §7Lvl: " + oldLevel + " | Chance: " + chancePercent + "% | Roll: " + color + rollPercent + "%"));
         }
 
         if (roll < treasureChance) {
@@ -86,7 +86,6 @@ public class FishingSkillHandler {
                     // Расчет дуги
                     double arcHeight = Math.sqrt(dX * dX + dZ * dZ) * 0.04;
 
-                    // Убран +0.1, теперь предмет летит строго по рассчитанной дуге
                     entityItem.setDeltaMovement(
                             dX * speed,
                             dY * speed + arcHeight,
@@ -112,11 +111,11 @@ public class FishingSkillHandler {
         // --- ВЫДАЧА ОПЫТА ---
         if (totalXp > 0) {
             p.addSkillXp("fishing", totalXp);
+
             int newLevel = ProgressionMath.getSkillLevel(p.getSkillXpMap().getOrDefault("fishing", 0L));
 
-            if (newLevel > oldLevel) {
-                notifyLevelUp(player, "Навык Рыбалки", newLevel);
-            }
+            // Используем утилитный метод для проверки Level Up и выдачи награды (Global XP + Toast)
+            ProgressionMath.checkAndRewardSkillLevelUp(player, p, oldLevel, newLevel, "Навык Рыбалки");
 
             PacketDistributor.sendToPlayer(player, new SyncDataPayload(
                     p.getEggXp(),
@@ -159,17 +158,10 @@ public class FishingSkillHandler {
 
         // === ЛЕГЕНДАРНЫЙ ЛУТ (с 30 уровня) ===
         if (level >= 30) {
-            // Убран Netherite Scrap
             lootTable.add(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 1);
         }
 
         return lootTable.roll(random);
-    }
-
-    private static void notifyLevelUp(ServerPlayer player, String skillName, int newLevel) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
-        PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLevel, skillName));
     }
 
     private static int getXpForCatch(ItemStack stack) {

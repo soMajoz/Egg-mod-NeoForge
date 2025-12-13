@@ -3,7 +3,10 @@ package com.egg.eggmod.commands.rpg_system;
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
+import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
+import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
+import com.egg.eggmod.networking.rpg_system.XpGainPayload;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -18,6 +21,8 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -29,8 +34,9 @@ import java.util.Map;
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class EggAdminCommand {
 
+    // ДОБАВЛЕНЫ FARMING И TRADING
     private static final SuggestionProvider<CommandSourceStack> SKILL_SUGGESTIONS = (context, builder) ->
-            SharedSuggestionProvider.suggest(new String[]{"mining", "combat", "fishing"}, builder);
+            SharedSuggestionProvider.suggest(new String[]{"mining", "combat", "fishing", "farming", "trading"}, builder);
 
     private static final SuggestionProvider<CommandSourceStack> MOB_SUGGESTIONS = (context, builder) ->
             SharedSuggestionProvider.suggestResource(
@@ -121,13 +127,26 @@ public class EggAdminCommand {
         PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
 
         long current = p.getEggXp();
+        int oldLevel = ProgressionMath.getEggLevel(current);
+
         if (current + finalChange < 0) {
-            p.addEggXp(-current);
+            p.setEggXp(0);
         } else {
             p.addEggXp(finalChange);
         }
 
-        updatePlayerState(player, p); // ОБНОВЛЕНИЕ ЗДЕСЬ
+        int newLevel = ProgressionMath.getEggLevel(p.getEggXp());
+        if (newLevel > oldLevel) {
+            PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLevel, "Общий Уровень"));
+            player.setHealth(player.getMaxHealth());
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.0f);
+        }
+
+        updatePlayerState(player, p);
+        if (multiplier > 0) {
+            PacketDistributor.sendToPlayer(player, new XpGainPayload(amount, p.getEggXp()));
+        }
 
         String action = multiplier > 0 ? "§aВыдано" : "§cОтнято";
         context.getSource().sendSuccess(() -> Component.literal(action + " " + amount + " Global XP игроку " + player.getName().getString()), true);
@@ -142,14 +161,54 @@ public class EggAdminCommand {
 
         PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
 
-        long current = p.getSkillXpMap().getOrDefault(skill, 0L);
-        if (current + finalChange < 0) {
-            p.addSkillXp(skill, -current);
+        long currentXp = p.getSkillXpMap().getOrDefault(skill, 0L);
+
+        // ВАЖНО: Разделение логики уровней
+        int oldLevel;
+        if ("trading".equals(skill)) {
+            oldLevel = ProgressionMath.getTradingLevel(currentXp);
+        } else {
+            oldLevel = ProgressionMath.getSkillLevel(currentXp);
+        }
+
+        if (currentXp + finalChange < 0) {
+            p.addSkillXp(skill, -currentXp);
         } else {
             p.addSkillXp(skill, finalChange);
         }
 
-        updatePlayerState(player, p); // ОБНОВЛЕНИЕ ЗДЕСЬ
+        long newXp = p.getSkillXpMap().getOrDefault(skill, 0L);
+        int newLevel;
+        if ("trading".equals(skill)) {
+            newLevel = ProgressionMath.getTradingLevel(newXp);
+        } else {
+            newLevel = ProgressionMath.getSkillLevel(newXp);
+        }
+
+        if (newLevel > oldLevel) {
+            // "mining" -> "Mining", "trading" -> "Trading"
+            String skillName = skill.substring(0, 1).toUpperCase() + skill.substring(1);
+
+            // Если навык Торговли, то там названия "Навык Торговли" (по-русски)
+            String displayName = switch (skill) {
+                case "trading" -> "Навык Торговли";
+                case "farming" -> "Навык Фермерства";
+                case "mining" -> "Навык Майнинга";
+                case "combat" -> "Навык Боя";
+                case "fishing" -> "Навык Рыбалки";
+                default -> "Навык " + skillName;
+            };
+
+            ProgressionMath.checkAndRewardSkillLevelUp(player, p, oldLevel, newLevel, displayName);
+
+            // Спец. логика для Торговли (слоты)
+            if ("trading".equals(skill) && newLevel % 2 == 0) {
+                int slots = ProgressionMath.getTradingSlots(newLevel);
+                player.sendSystemMessage(Component.literal("§6[Торговля] §eВы получили новый слот для магазина! Теперь слотов: " + slots));
+            }
+        }
+
+        updatePlayerState(player, p);
 
         String action = multiplier > 0 ? "§aВыдано" : "§cОтнято";
         context.getSource().sendSuccess(() -> Component.literal(action + " " + amount + " XP навыку " + skill + " игроку " + player.getName().getString()), true);
@@ -165,37 +224,47 @@ public class EggAdminCommand {
         PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
         Map<String, Integer> killsMap = p.getMobKillsMap();
 
+        int oldKills = killsMap.getOrDefault(mobId, 0);
+        int oldBestiaryLvl = ProgressionMath.getBestiaryLevel(oldKills);
+
         if (multiplier > 0) {
             killsMap.merge(mobId, amount, Integer::sum);
         } else {
             int current = killsMap.getOrDefault(mobId, 0);
             int newValue = Math.max(0, current - amount);
-            if (newValue == 0) {
-                killsMap.remove(mobId);
-            } else {
-                killsMap.put(mobId, newValue);
-            }
+            if (newValue == 0) killsMap.remove(mobId);
+            else killsMap.put(mobId, newValue);
         }
 
-        updatePlayerState(player, p); // ОБНОВЛЕНИЕ ЗДЕСЬ
+        int newKills = killsMap.getOrDefault(mobId, 0);
+        int newBestiaryLvl = ProgressionMath.getBestiaryLevel(newKills);
+
+        if (newBestiaryLvl > oldBestiaryLvl) {
+            int totalReward = 0;
+            for (int lvl = oldBestiaryLvl + 1; lvl <= newBestiaryLvl; lvl++) {
+                totalReward += (lvl == 25) ? 100 : 20;
+            }
+
+            ProgressionMath.addGlobalXpWithCheck(player, p, totalReward);
+
+            player.sendSystemMessage(Component.literal("§dБестиарий " + mobId + ": Уровень " + newBestiaryLvl + "! §a+" + totalReward + " Global XP"));
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.5f, 1.0f);
+        }
+
+        updatePlayerState(player, p);
 
         String action = multiplier > 0 ? "§aДобавлено" : "§cОтнято";
         context.getSource().sendSuccess(() -> Component.literal(action + " " + amount + " убийств моба " + mobId + " игроку " + player.getName().getString()), true);
         return 1;
     }
 
-    /**
-     * Синхронизирует данные с клиентом и обновляет отображаемое имя (префикс уровня)
-     */
     private static void updatePlayerState(ServerPlayer player, PlayerProgression p) {
-        // 1. Отправляем пакет данных на клиент (GUI, цифры)
         PacketDistributor.sendToPlayer(player, new SyncDataPayload(
                 p.getEggXp(),
                 p.getSkillXpMap() != null ? p.getSkillXpMap() : new HashMap<>(),
                 p.getMobKillsMap() != null ? p.getMobKillsMap() : new HashMap<>()
         ));
-
-        // 2. ВАЖНО: Заставляем сервер пересчитать имя (DisplayName), чтобы обновился уровень в Табе и Чате
         player.refreshDisplayName();
     }
 }
