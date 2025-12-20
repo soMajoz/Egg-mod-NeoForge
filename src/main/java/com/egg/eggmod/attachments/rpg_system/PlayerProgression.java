@@ -41,6 +41,18 @@ public class PlayerProgression implements INBTSerializable<CompoundTag> {
         firstKillClaimed.put(mobId, true);
     }
 
+    private boolean showAdvancements = true; // По умолчанию включено
+
+    // --- Геттеры и Сеттеры ---
+
+    public boolean isShowAdvancements() {
+        return showAdvancements;
+    }
+
+    public void setShowAdvancements(boolean show) {
+        this.showAdvancements = show;
+    }
+
     // --- ГЛОБАЛЬНЫЙ ОПЫТ ---
     public long getEggXp() { return eggXp; }
     public void setEggXp(long xp) { this.eggXp = xp; }
@@ -91,6 +103,8 @@ public class PlayerProgression implements INBTSerializable<CompoundTag> {
         skillXp.forEach(skillsTag::putLong);
         tag.put("Skills", skillsTag);
 
+        tag.putBoolean("ShowAdvancements", showAdvancements);
+
         return tag;
     }
 
@@ -116,6 +130,10 @@ public class PlayerProgression implements INBTSerializable<CompoundTag> {
             for (String key : skillsTag.getAllKeys()) {
                 skillXp.put(key, skillsTag.getLong(key));
             }
+        }
+
+        if (tag.contains("ShowAdvancements")) {
+            this.showAdvancements = tag.getBoolean("ShowAdvancements");
         }
     }
 }

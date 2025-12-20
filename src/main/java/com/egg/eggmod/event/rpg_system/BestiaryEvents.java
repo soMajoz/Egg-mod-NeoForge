@@ -11,6 +11,8 @@ import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -122,25 +124,7 @@ public class BestiaryEvents {
             String mobId = EntityType.getKey(victim.getType()).toString();
             Component mobName = victim.getType().getDescription();
 
-            // First Blood
-            if (!progression.hasClaimedFirstKill(mobId)) {
-                progression.setClaimedFirstKill(mobId);
-                int silverAmount = player.getRandom().nextInt(10) + 1;
-                ItemStack rewardStack;
-
-                if (silverAmount == 10) {
-                    rewardStack = new ItemStack(ModItems.GOLD_COIN.get());
-                } else {
-                    rewardStack = new ItemStack(ModItems.IRON_COIN.get(), silverAmount);
-                }
-
-                if (!player.getInventory().add(rewardStack)) player.drop(rewardStack, false);
-
-                player.sendSystemMessage(Component.literal("§6Первая Кровь! Вы убили ").append(mobName));
-                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                        net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
-                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
-            }
+            FirstBloodHandler.handleFirstBlood(player, event.getEntity(), progression);
 
             // --- БЕСТИАРИЙ ---
             int oldKills = progression.getMobKillsMap().getOrDefault(mobId, 0);
@@ -194,8 +178,10 @@ public class BestiaryEvents {
     @SubscribeEvent
     public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
         AdvancementHolder advancement = event.getAdvancement();
         Optional<DisplayInfo> displayOpt = advancement.value().display();
+
         if (displayOpt.isEmpty()) return;
 
         PlayerProgression progression = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
@@ -209,7 +195,15 @@ public class BestiaryEvents {
 
         if (xpReward > 0) {
             ProgressionMath.addGlobalXpWithCheck(player, progression, xpReward);
-            player.sendSystemMessage(Component.literal("§aАчивка! +" + xpReward + " Global XP"));
+
+            // Отправка в правый верхний угол через action bar
+            player.displayClientMessage(
+                    Component.literal("§6§l✦ Достижение! §r§a+" + xpReward + " Global XP"),
+                    true // true = action bar (над хотбаром)
+            );
+
+            // Звук достижения (тихий)
+            player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.5f, 1.5f);
         }
     }
 

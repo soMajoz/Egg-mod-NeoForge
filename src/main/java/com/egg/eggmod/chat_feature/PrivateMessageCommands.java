@@ -12,6 +12,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,7 +29,6 @@ public class PrivateMessageCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // Логика для /msg и /m одинаковая
         var msgCommand = Commands.argument("target", EntityArgument.player())
                 .then(Commands.argument("message", StringArgumentType.greedyString())
                         .executes(PrivateMessageCommands::sendPrivateMessage));
@@ -36,13 +36,11 @@ public class PrivateMessageCommands {
         dispatcher.register(Commands.literal("msg").then(msgCommand));
         dispatcher.register(Commands.literal("m").then(msgCommand));
 
-        // Логика для /r
         dispatcher.register(Commands.literal("r")
                 .then(Commands.argument("message", StringArgumentType.greedyString())
                         .executes(PrivateMessageCommands::replyMessage)));
     }
 
-    // Логика отправки (/msg)
     private static int sendPrivateMessage(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
         String message = StringArgumentType.getString(ctx, "message");
@@ -52,26 +50,28 @@ public class PrivateMessageCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    // Логика ответа (/r)
     private static int replyMessage(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer sender = ctx.getSource().getPlayerOrException();
         String message = StringArgumentType.getString(ctx, "message");
 
-        // Получаем данные
         MsgSavedData data = MsgSavedData.get(sender.serverLevel());
         UUID lastSenderUUID = data.getLastMessager(sender.getUUID());
 
         if (lastSenderUUID == null) {
-            sender.sendSystemMessage(Component.literal("Никто вам не писал недавно.")
-                    .withStyle(ChatFormatting.RED));
+            sender.sendSystemMessage(
+                    Component.literal("Никто вам не писал недавно.")
+                            .withStyle(ChatFormatting.RED)
+            );
             return 0;
         }
 
         ServerPlayer target = ctx.getSource().getServer().getPlayerList().getPlayer(lastSenderUUID);
 
         if (target == null) {
-            sender.sendSystemMessage(Component.literal("Игрок не найден или оффлайн.")
-                    .withStyle(ChatFormatting.RED));
+            sender.sendSystemMessage(
+                    Component.literal("Игрок не найден или оффлайн.")
+                            .withStyle(ChatFormatting.RED)
+            );
             return 0;
         }
 
@@ -79,27 +79,36 @@ public class PrivateMessageCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    // Общая функция отправки и сохранения
     private static void executeMessageLogic(ServerPlayer sender, ServerPlayer target, String message) {
-        // Формирование сообщений (Желтый цвет)
-        // Я -> Nick: message
-        Component senderMsg = Component.literal("Я -> " + target.getGameProfile().getName() + ": " + message)
-                .withStyle(ChatFormatting.YELLOW);
+        String senderName = sender.getGameProfile().getName();
+        String targetName = target.getGameProfile().getName();
 
-        // Я <- Nick: message
-        Component targetMsg = Component.literal("Я <- " + sender.getGameProfile().getName() + ": " + message)
-                .withStyle(ChatFormatting.YELLOW);
+        // [ЛС] Я -> Nick: msg
+        MutableComponent toPrefix = Component.literal("[ЛС] ")
+                .withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("Я").withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(" -> ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(targetName).withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(": ").withStyle(ChatFormatting.GRAY));
+
+        Component senderMsg = toPrefix
+                .append(Component.literal(message).withStyle(ChatFormatting.WHITE));
+
+        // [ЛС] Nick -> Я: msg
+        MutableComponent fromPrefix = Component.literal("[ЛС] ")
+                .withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(senderName).withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(" -> ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("Я").withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(": ").withStyle(ChatFormatting.GRAY));
+
+        Component targetMsg = fromPrefix
+                .append(Component.literal(message).withStyle(ChatFormatting.WHITE));
 
         sender.sendSystemMessage(senderMsg);
         target.sendSystemMessage(targetMsg);
 
-        // Сохранение данных для /r
         MsgSavedData data = MsgSavedData.get(sender.serverLevel());
-
-        // Записываем получателю, что последний, кто ему писал - это отправитель
         data.setLastMessager(target.getUUID(), sender.getUUID());
-
-        // (Опционально) В KubeJS вы выводили лог
-        System.out.println("Сохранен lastMessager для " + target.getGameProfile().getName() + ": " + sender.getUUID());
     }
 }

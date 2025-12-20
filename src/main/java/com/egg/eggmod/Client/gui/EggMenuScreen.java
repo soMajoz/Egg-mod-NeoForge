@@ -176,7 +176,6 @@ public class EggMenuScreen extends Screen {
     }
 
     // --- SKILLS TAB ---
-    // Список навыков для отображения
     private static final List<SkillEntry> SKILLS = List.of(
             new SkillEntry("mining", "Майнинг", "Ускорение копания", Items.DIAMOND_PICKAXE),
             new SkillEntry("combat", "Бой", "Шанс двойного дропа", Items.NETHERITE_SWORD),
@@ -199,7 +198,6 @@ public class EggMenuScreen extends Screen {
         int totalSkills = SKILLS.size();
         int totalPages = (int) Math.ceil((double) totalSkills / skillsPerPage);
 
-        // Кнопки навигации по списку навыков
         int infoY = y + 160;
         if (totalPages > 1) {
             graphics.drawCenteredString(font, (skillsListPage + 1) + " / " + totalPages, x + MENU_WIDTH / 2, infoY, 0xAAAAAA);
@@ -227,7 +225,6 @@ public class EggMenuScreen extends Screen {
         graphics.renderItem(new ItemStack(icon), x + 8, y + 8);
 
         long xp = map.getOrDefault(id, 0L);
-        // Для Торговли уровень считается иначе!
         int level;
         if ("trading".equals(id)) {
             level = ProgressionMath.getTradingLevel(xp);
@@ -247,23 +244,21 @@ public class EggMenuScreen extends Screen {
     }
 
     private void renderSkillDetails(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        String skillName = SKILLS.stream().filter(s -> s.id.equals(selectedSkillId)).findFirst().map(s -> s.name).orElse(selectedSkillId);
+        String skillName = SKILLS.stream().filter(s -> s.id.equals(selectedSkillId))
+                .findFirst().map(s -> s.name).orElse(selectedSkillId);
 
         graphics.drawCenteredString(font, "§b" + skillName + " Прогресс", x + MENU_WIDTH / 2, y + 10, 0xFFFFFF);
 
         var p = getProgression();
         long xp = p.getSkillXpMap().getOrDefault(selectedSkillId, 0L);
 
-        // Определение макс уровня для пагинации
         boolean isTrading = "trading".equals(selectedSkillId);
         int totalLevels = isTrading ? 25 : 50;
-
         int currentLevel = isTrading ? ProgressionMath.getTradingLevel(xp) : ProgressionMath.getSkillLevel(xp);
 
         int levelsPerPage = 25;
         int totalPages = (int) Math.ceil((double) totalLevels / levelsPerPage);
 
-        // Пагинация УРОВНЕЙ
         int infoY = y + 160;
         if (totalPages > 1) {
             graphics.drawCenteredString(font, (selectedSkillPage + 1) + " / " + totalPages, x + MENU_WIDTH / 2, infoY, 0xAAAAAA);
@@ -277,37 +272,111 @@ public class EggMenuScreen extends Screen {
         int startGridX = x + 23;
         int startGridY = y + 35;
 
-        for (int level = startLevel; level <= endLevel; level++) {
-            int index = level - startLevel;
-            int col = index % 5;
-            int row = index / 5;
+        // --- формируем слоты в порядке змейки ---
+        class LevelSlot {
+            int level;
+            int slotX;
+            int slotY;
+            LevelSlot(int level, int slotX, int slotY) {
+                this.level = level;
+                this.slotX = slotX;
+                this.slotY = slotY;
+            }
+        }
+        List<LevelSlot> slots = new ArrayList<>();
 
-            int slotX = startGridX + (col * 35);
-            int slotY = startGridY + (row * 25);
+        int levelsOnPage = endLevel - startLevel + 1;
+        int idx = 0;
+
+        for (int row = 0; row < 5 && idx < levelsOnPage; row++) {
+            boolean reverse = (row % 2 == 1); // каждый второй ряд отражён
+            for (int col = 0; col < 5 && idx < levelsOnPage; col++) {
+                int colIdx = reverse ? (4 - col) : col;
+                int level = startLevel + idx;
+
+                int slotX = startGridX + colIdx * 35;
+                int slotY = startGridY + row * 25;
+
+                slots.add(new LevelSlot(level, slotX, slotY));
+                idx++;
+            }
+        }
+
+        // --- отрисовка и линии змейки ---
+        int prevCenterX = -1;
+        int prevCenterY = -1;
+
+        for (int i = 0; i < slots.size(); i++) {
+            LevelSlot ls = slots.get(i);
+            int level = ls.level;
+            int slotX = ls.slotX;
+            int slotY = ls.slotY;
+
+            int centerX = slotX + 15;
+            int centerY = slotY + 10;
+
+            // соединяем с предыдущим звеном змейки
+            if (prevCenterX != -1) {
+                int lineColor = 0xFF404040;
+
+                // если та же строка — горизонтальный отступ от края до края
+                if (prevCenterY == centerY) {
+                    int fromX = prevCenterX < centerX ? prevCenterX + 15 : centerX + 15;
+                    int toX   = prevCenterX < centerX ? centerX - 15 : prevCenterX - 15;
+                    int yLine = centerY;
+                    if (toX > fromX) {
+                        graphics.fill(fromX, yLine - 1, toX, yLine + 1, lineColor);
+                    }
+                } else {
+                    // переход между строками — вертикальный участок между слотами
+                    int topY  = Math.min(prevCenterY, centerY) + 10;
+                    int botY  = Math.max(prevCenterY, centerY) - 10;
+                    int xLine = centerX; // в змейке конец ряда и начало следующего по одному столбцу
+                    if (botY > topY) {
+                        graphics.fill(xLine - 1, topY, xLine + 1, botY, lineColor);
+                    }
+                }
+            }
 
             boolean unlocked = level <= currentLevel;
-            int color = unlocked ? 0xFF00AA00 : 0xFF550000;
+            int slotColor = unlocked ? 0xFF00AA00 : 0xFF550000;
 
-            renderRoundedSlot(graphics, slotX, slotY, 30, 20, color);
-            graphics.drawCenteredString(font, String.valueOf(level), slotX + 15, slotY + 6, 0xFFFFFF);
+            renderRoundedSlot(graphics, slotX, slotY, 30, 20, slotColor);
+            graphics.drawCenteredString(font, String.valueOf(level), centerX, slotY + 6, 0xFFFFFF);
 
             if (isHovering(slotX, slotY, 30, 20, mouseX, mouseY)) {
                 long requiredXp = isTrading ? ProgressionMath.getXpForTradingLevel(level) : ProgressionMath.getXpForSkillLevel(level);
 
                 String desc = "";
-                if ("mining".equals(selectedSkillId)) desc = "+" + level + "% Скор. копания";
-                if ("combat".equals(selectedSkillId)) desc = "+" + String.format("%.1f", level * 0.5f) + "% Шанс дв. дропа";
-                if ("fishing".equals(selectedSkillId)) desc = "+" + level + "% Шанс сокровищ";
-                if ("farming".equals(selectedSkillId)) desc = "+" + String.format("%.1f", level * 0.5f) + "% Шанс дв. урожая";
-                if ("trading".equals(selectedSkillId)) desc = "+" + ProgressionMath.getTradingSlots(level) + " Слотов всего";
+                if ("mining".equals(selectedSkillId)) {
+                    desc = "+" + level + "% Скор. копания";
+                } else if ("combat".equals(selectedSkillId)) {
+                    desc = "+" + String.format("%.1f", level * 0.5f) + "% Шанс дв. дропа";
+                } else if ("fishing".equals(selectedSkillId)) {
+                    desc = "+" + level + "% Шанс сокровищ";
+                } else if ("farming".equals(selectedSkillId)) {
+                    desc = "+" + String.format("%.1f", level * 0.5f) + "% Шанс дв. урожая";
+                } else if ("trading".equals(selectedSkillId)) {
+                    // только чётные уровни реально дают новые слоты
+                    if (level % 2 == 0) {
+                        desc = "+1 Слот магазина";
+                    } else {
+                        desc = "Нет дополнительного бонуса";
+                    }
+                }
 
-                List<Component> tooltip = List.of(
-                        Component.literal("Уровень " + level),
-                        Component.literal(unlocked ? "§aРазблокировано" : "§cТребуется: " + requiredXp + " XP"),
-                        Component.literal("§7" + desc)
-                );
+                List<Component> tooltip = new ArrayList<>();
+                tooltip.add(Component.literal("Уровень " + level));
+                tooltip.add(Component.literal(unlocked ? "§aРазблокировано" : "§cТребуется: " + requiredXp + " XP"));
+                if (!desc.isEmpty()) {
+                    tooltip.add(Component.literal("§7" + desc));
+                }
+
                 graphics.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY);
             }
+
+            prevCenterX = centerX;
+            prevCenterY = centerY;
         }
     }
 
@@ -361,7 +430,6 @@ public class EggMenuScreen extends Screen {
             boolean hovered = isHovering(slotX, slotY, 28, 28, mouseX, mouseY);
             renderRoundedSlot(graphics, slotX, slotY, 28, 28, hovered ? 0xFF505050 : 0xFF303030);
 
-            // Рендер иконки (яйцо или голова)
             ResourceLocation eggLoc = ResourceLocation.tryParse(mobId + "_spawn_egg");
             ItemStack eggStack = ItemStack.EMPTY;
 
@@ -405,13 +473,68 @@ public class EggMenuScreen extends Screen {
         int startGridX = x + 23;
         int startGridY = y + 35;
 
-        for (int i = 0; i < 25; i++) {
-            int level = i + 1;
-            int col = i % 5;
-            int row = i / 5;
+        class LevelSlotB {
+            int level;
+            int slotX;
+            int slotY;
+            LevelSlotB(int level, int slotX, int slotY) {
+                this.level = level;
+                this.slotX = slotX;
+                this.slotY = slotY;
+            }
+        }
+        List<LevelSlotB> slots = new ArrayList<>();
 
-            int slotX = startGridX + (col * 35);
-            int slotY = startGridY + (row * 25);
+        int startLevel = 1;
+        int endLevel = 25;
+        int levelsOnPage = endLevel - startLevel + 1;
+        int idx = 0;
+
+        for (int row = 0; row < 5 && idx < levelsOnPage; row++) {
+            boolean reverse = (row % 2 == 1);
+            for (int col = 0; col < 5 && idx < levelsOnPage; col++) {
+                int colIdx = reverse ? (4 - col) : col;
+                int level = startLevel + idx;
+
+                int slotX = startGridX + colIdx * 35;
+                int slotY = startGridY + row * 25;
+
+                slots.add(new LevelSlotB(level, slotX, slotY));
+                idx++;
+            }
+        }
+
+        int prevCenterX = -1;
+        int prevCenterY = -1;
+
+        for (int i = 0; i < slots.size(); i++) {
+            LevelSlotB ls = slots.get(i);
+            int level = ls.level;
+            int slotX = ls.slotX;
+            int slotY = ls.slotY;
+
+            int centerX = slotX + 15;
+            int centerY = slotY + 10;
+
+            if (prevCenterX != -1) {
+                int lineColor = 0xFF404040;
+
+                if (prevCenterY == centerY) {
+                    int fromX = Math.min(prevCenterX, centerX) + 15;
+                    int toX   = Math.max(prevCenterX, centerX) - 15;
+                    int yLine = centerY;
+                    if (toX > fromX) {
+                        graphics.fill(fromX, yLine - 1, toX, yLine + 1, lineColor);
+                    }
+                } else {
+                    int fromY = Math.min(prevCenterY, centerY) + 10;
+                    int toY   = Math.max(prevCenterY, centerY) - 10;
+                    int xLine = centerX;
+                    if (toY > fromY) {
+                        graphics.fill(xLine - 1, fromY, xLine + 1, toY, lineColor);
+                    }
+                }
+            }
 
             int killsRequired = ProgressionMath.getKillsForLevel(level);
             boolean unlocked = kills >= killsRequired;
@@ -420,10 +543,10 @@ public class EggMenuScreen extends Screen {
             int color = unlocked ? (isSpecial ? 0xFFFFD700 : 0xFF00AA00) : (isSpecial ? 0xFF554400 : 0xFF550000);
 
             renderRoundedSlot(graphics, slotX, slotY, 30, 20, color);
-            graphics.drawCenteredString(font, String.valueOf(level), slotX + 15, slotY + 6, 0xFFFFFF);
+            graphics.drawCenteredString(font, String.valueOf(level), centerX, slotY + 6, 0xFFFFFF);
 
             if (isHovering(slotX, slotY, 30, 20, mouseX, mouseY)) {
-                String reward = isSpecial ? "+1 Урон" : "+0.2 Урон";
+                String reward = isSpecial ? "+1% Шанс дв. дропа" : "+0.2 Урон";
                 List<Component> tooltip = List.of(
                         Component.literal("Уровень " + level),
                         Component.literal(unlocked ? "§aРазблокировано" : "§cТребуется: " + killsRequired + " Убийств"),
@@ -431,6 +554,9 @@ public class EggMenuScreen extends Screen {
                 );
                 graphics.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY);
             }
+
+            prevCenterX = centerX;
+            prevCenterY = centerY;
         }
     }
 
@@ -485,7 +611,6 @@ public class EggMenuScreen extends Screen {
         }
 
         if (currentTab == 1) { // Skills
-            // Пагинация списка уровней навыка
             if (selectedSkillId != null) {
                 int infoY = startY + 160;
                 int totalLevels = "trading".equals(selectedSkillId) ? 25 : 50;
@@ -504,7 +629,6 @@ public class EggMenuScreen extends Screen {
                     }
                 }
             } else {
-                // Пагинация СПИСКА навыков (слева)
                 int skillsPerPage = 3;
                 int totalSkills = SKILLS.size();
                 int totalPages = (int) Math.ceil((double) totalSkills / skillsPerPage);
@@ -523,7 +647,6 @@ public class EggMenuScreen extends Screen {
                     }
                 }
 
-                // Клик по навыку
                 int startIdx = skillsListPage * skillsPerPage;
                 int endIdx = Math.min(startIdx + skillsPerPage, totalSkills);
                 int slotY = startY + 35;
@@ -603,6 +726,5 @@ public class EggMenuScreen extends Screen {
         return false;
     }
 
-    // Рекорд для хранения данных навыка
     private record SkillEntry(String id, String name, String desc, Item icon) {}
 }

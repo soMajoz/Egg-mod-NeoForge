@@ -1,12 +1,9 @@
 package com.egg.eggmod.networking;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.networking.base_server.AdvancementToastPacket;
 import com.egg.eggmod.networking.items.true_totem.ClientTotemAnimPayloadHandler;
-import com.egg.eggmod.networking.items.true_totem.ServerTotemAnimPayloadHandler;
-import com.egg.eggmod.networking.rpg_system.ClientPayloadHandler;
-import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
-import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
-import com.egg.eggmod.networking.rpg_system.XpGainPayload;
+import com.egg.eggmod.networking.rpg_system.*;
 import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket; // Не забудьте импорт!
@@ -14,7 +11,6 @@ import com.egg.eggmod.networking.shop.SyncShopPacket;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = Eggaddons.MODID)
@@ -82,6 +78,12 @@ public class CustomPayloadRegister {
                 LevelUpPayload.TYPE,
                 LevelUpPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleLevelUp
+        );
+
+        registrar.playToClient(
+                AdvancementToastPacket.TYPE,
+                AdvancementToastPacket.STREAM_CODEC,
+                AdvancementToastPacket::handle
         );
 
     }
