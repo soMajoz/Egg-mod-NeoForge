@@ -1,0 +1,62 @@
+package com.egg.eggmod.block.custom;
+
+import com.egg.eggmod.block.ModBlocksEntity;
+import com.egg.eggmod.block.menu.BlessingTableMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+import javax.annotation.Nullable;
+
+public class BlessingTableBlock extends Block implements EntityBlock {
+
+    public BlessingTableBlock(Properties properties) {
+        super(properties.sound(SoundType.STONE));
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return ModBlocksEntity.BLESSING_TABLE_ENTITY.get().create(pos, state);
+    }
+
+    @Override
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                            Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+
+        BlockEntity be = level.getBlockEntity(pos);
+        if (!(be instanceof BlessingTableBlockEntity table)) {
+            return InteractionResult.CONSUME;
+        }
+
+        player.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return Component.translatable("block.eggaddons.blessing_table");
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+                // ВАЖНО: сигнатура совпадает с BlessingTableMenu(int, Inventory, BlockPos, Level, Player)
+                return new BlessingTableMenu(id, inv, pos, level, p);
+            }
+        });
+
+        return InteractionResult.CONSUME;
+    }
+
+
+
+}

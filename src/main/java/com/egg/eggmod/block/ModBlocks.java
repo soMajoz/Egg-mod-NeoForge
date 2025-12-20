@@ -1,6 +1,7 @@
 package com.egg.eggmod.block;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.block.custom.BlessingTableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -85,7 +86,14 @@ public class ModBlocks {
             () -> new enchanted_lightning_rod(BlockBehaviour.Properties.of()));
 
     public static final DeferredBlock<Block> BLESSING_TABLE = BLOCKS.register("blessing_table",
-            () -> new Block(BlockBehaviour.Properties.of()));
+            () -> new BlessingTableBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_GRAY)
+                            .strength(3.0F, 6.0F)
+                            .sound(SoundType.STONE)
+                            .noOcclusion()
+            ));
+
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);

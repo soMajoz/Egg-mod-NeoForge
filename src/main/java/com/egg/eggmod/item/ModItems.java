@@ -63,27 +63,27 @@ public class ModItems {
                     .rarity(Rarity.EPIC)
                     .stacksTo(1)));
 
-    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE = ITEMS.register("enchantment_sample",
+    public static final DeferredItem<Item> CUSTOM_SAMPLE = ITEMS.register("custom_sample",
             () -> new GlowingItem(new Item.Properties()
                     .rarity(Rarity.UNCOMMON)
                     .stacksTo(1)));
 
-    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_2 = ITEMS.register("enchantment_sample_2",
+    public static final DeferredItem<Item> CUSTOM_SAMPLE_2 = ITEMS.register("custom_sample_2",
             () -> new GlowingItem(new Item.Properties()
                     .rarity(Rarity.UNCOMMON)
                     .stacksTo(1)));
 
-    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_3 = ITEMS.register("enchantment_sample_3",
+    public static final DeferredItem<Item> CUSTOM_SAMPLE_3 = ITEMS.register("custom_sample_3",
             () -> new GlowingItem(new Item.Properties()
                     .rarity(Rarity.UNCOMMON)
                     .stacksTo(1)));
 
-    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_4 = ITEMS.register("enchantment_sample_4",
+    public static final DeferredItem<Item> CUSTOM_SAMPLE_4 = ITEMS.register("custom_sample_4",
             () -> new GlowingItem(new Item.Properties()
                     .rarity(Rarity.RARE)
                     .stacksTo(1)));
 
-    public static final DeferredItem<Item> ENCHANTMENT_SAMPLE_5 = ITEMS.register("enchantment_sample_5",
+    public static final DeferredItem<Item> CUSTOM_SAMPLE_5 = ITEMS.register("custom_sample_5",
             () -> new GlowingItem(new Item.Properties()
                     .rarity(Rarity.EPIC)
                     .stacksTo(1)));
@@ -177,6 +177,9 @@ public class ModItems {
 
     public static final DeferredItem<Item> IRON_POWDER = ITEMS.register("iron_powder",
             () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> BLESSING_TABLE_ITEM =
+            ITEMS.registerSimpleBlockItem("blessing_table", ModBlocks.BLESSING_TABLE);
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

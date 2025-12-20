@@ -3,6 +3,7 @@ package com.egg.eggmod;
 import com.egg.eggmod.attachments.ModAttachments;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.block.ModBlocksEntity;
+import com.egg.eggmod.block.ModMenus;
 import com.egg.eggmod.commands.dimension_lock.DimensionLockCommands;
 import com.egg.eggmod.commands.dimension_lock.DimensionLockEvents;
 import com.egg.eggmod.commands.privates.config.ClaimsManager;
@@ -48,6 +49,7 @@ public class Eggaddons {
         ModAttachments.register(modEventBus);
         ModDamageTypes.register(modEventBus);
         ModEntities.register(modEventBus);
+        ModMenus.register(modEventBus);
 
         AttachmentRegistry.ATTACHMENT_TYPES.register(modEventBus);
         NeoForge.EVENT_BUS.register(DimensionLockEvents.class);

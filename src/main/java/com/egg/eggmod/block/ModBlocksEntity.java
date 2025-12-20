@@ -1,6 +1,7 @@
 package com.egg.eggmod.block;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.block.custom.BlessingTableBlockEntity;
 import com.egg.eggmod.block.custom.enchanted_lightning_rod_entity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,6 +22,11 @@ public class ModBlocksEntity {
                     )
                     .build(null)
     );
+
+    public static final Supplier<BlockEntityType<BlessingTableBlockEntity>> BLESSING_TABLE_ENTITY =
+            BLOCK_ENTITY_TYPES.register("blessing_table",
+                    () -> BlockEntityType.Builder.of(BlessingTableBlockEntity::new,
+                            ModBlocks.BLESSING_TABLE.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITY_TYPES.register(eventBus);
