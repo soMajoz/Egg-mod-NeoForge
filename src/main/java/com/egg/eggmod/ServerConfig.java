@@ -38,7 +38,17 @@ public final class ServerConfig {
                 "minecraft:protection=4",
                 "minecraft:power=4",
                 "minecraft:looting=3",
-                "minecraft:mending=1"
+                "minecraft:mending=1",
+                "minecraft:impaling=4",
+                "minecraft:quick_charge=3",
+                "minecraft:lure=3",
+                "minecraft:loyalty=3",
+                "minecraft:knockback=2",
+                "minecraft:density=4",
+                "minecraft:piercing=4",
+                "farmersdelight:backstabbing=3",
+                "create:potato_recovery=3",
+                "create:capacity=3"
         );
     }
 

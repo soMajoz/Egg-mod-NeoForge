@@ -31,7 +31,7 @@ public class ServerStartSetupUtils {
         GameRules rules = server.getGameRules();
 
         // 1. Gamerules
-        rules.getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, server);
+        rules.getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(true, server);
         rules.getRule(GameRules.RULE_SPAWN_RADIUS).set(0, server);
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(true, server);
         rules.getRule(GameRules.RULE_DAYLIGHT).set(true, server);
