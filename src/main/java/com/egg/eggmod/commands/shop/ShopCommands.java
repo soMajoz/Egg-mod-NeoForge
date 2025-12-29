@@ -14,6 +14,7 @@ import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -33,11 +34,80 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+// Импорты WorldEdit (NeoForge версия)
+import com.sk89q.worldedit.IncompleteRegionException;
+import com.sk89q.worldedit.LocalSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.neoforge.NeoForgeAdapter;
+import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.regions.Region;
+
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class ShopCommands {
+
+    // ========== ПРОВАЙДЕРЫ ПОДСКАЗОК ==========
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ALL_CUBOIDS = (ctx, builder) -> {
+        try {
+            ServerLevel level = ctx.getSource().getLevel();
+            return SharedSuggestionProvider.suggest(
+                    ShopConfigData.get(level).getCuboids().stream().map(c -> c.id),
+                    builder
+            );
+        } catch (Exception e) {
+            return builder.buildFuture();
+        }
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MY_CUBOIDS = (ctx, builder) -> {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            return SharedSuggestionProvider.suggest(
+                    ShopConfigData.get(player.serverLevel()).getCuboids().stream()
+                            .filter(c -> c.owner != null && c.owner.equals(player.getUUID()))
+                            .map(c -> c.id),
+                    builder
+            );
+        } catch (Exception e) {
+            return builder.buildFuture();
+        }
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MY_LOTS_HERE = (ctx, builder) -> {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            ServerLevel level = player.serverLevel();
+            ShopConfigData cfg = ShopConfigData.get(level);
+            ShopCuboid c = cfg.getAt(player.blockPosition());
+            
+            if (c != null && c.active) {
+                PlayerShopData.PlayerShop shop = PlayerShopData.get(level).getShopInCuboid(player.getUUID(), c.id);
+                if (shop != null) {
+                    return SharedSuggestionProvider.suggest(shop.lots.keySet(), builder);
+                }
+            }
+        } catch (Exception ignored) {}
+        return builder.buildFuture();
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_SHOP_OWNERS_HERE = (ctx, builder) -> {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            ShopCuboid c = ShopConfigData.get(player.serverLevel()).getAt(player.blockPosition());
+            if (c != null) {
+                PlayerShopData data = PlayerShopData.get(player.serverLevel());
+                List<String> owners = data.getAllShops().stream()
+                        .filter(s -> s.cuboidId.equals(c.id))
+                        .map(s -> s.ownerName)
+                        .collect(Collectors.toList());
+                return SharedSuggestionProvider.suggest(owners, builder);
+            }
+        } catch (Exception ignored) {}
+        return builder.buildFuture();
+    };
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
@@ -45,9 +115,10 @@ public class ShopCommands {
 
         // ========== АДМИН: СОЗДАНИЕ / УПРАВЛЕНИЕ ДОМАМИ ==========
 
-        // /setShopCuboid x1 y1 z1 x2 y2 z2 <owner>
+        // /setShopCuboid
         dispatcher.register(Commands.literal("setShopCuboid")
                 .requires(s -> s.hasPermission(2))
+                // Вариант 1: Координаты вручную (как было)
                 .then(Commands.argument("x1", IntegerArgumentType.integer())
                         .then(Commands.argument("y1", IntegerArgumentType.integer())
                                 .then(Commands.argument("z1", IntegerArgumentType.integer())
@@ -67,25 +138,31 @@ public class ShopCommands {
                                                                                     IntegerArgumentType.getInteger(ctx, "y2"),
                                                                                     IntegerArgumentType.getInteger(ctx, "z2")
                                                                             );
-                                                                            ServerLevel level = ctx.getSource().getLevel();
-                                                                            ShopConfigData cfg = ShopConfigData.get(level);
-                                                                            ShopCuboid c = cfg.addCuboid(p1, p2, owner.getUUID(), owner.getName().getString());
-                                                                            if (c == null) {
-                                                                                ctx.getSource().sendSystemMessage(Component.literal("Новый дом пересекается с существующим. Создание отменено."));
-                                                                                return 0;
-                                                                            }
-                                                                            ctx.getSource().sendSystemMessage(
-                                                                                    Component.literal("Торговый дом создан. ID: " + c.id +
-                                                                                            ", владелец: " + c.ownerName)
-                                                                            );
-                                                                            owner.sendSystemMessage(Component.literal("§aВам выдан торговый дом с ID: " + c.id));
-                                                                            return 1;
-                                                                        })))))))));
+                                                                            return createShopCuboid(ctx.getSource(), p1, p2, owner);
+                                                                        }))))))))
+                // Вариант 2: Выделение WorldEdit (НОВЫЙ)
+                .then(Commands.argument("owner", EntityArgument.player())
+                        .executes(ctx -> {
+                            ServerPlayer admin = ctx.getSource().getPlayerOrException();
+                            ServerPlayer owner = EntityArgument.getPlayer(ctx, "owner");
+
+                            BlockPos[] sel = getWorldEditSelection(admin);
+                            if (sel == null) {
+                                ctx.getSource().sendSystemMessage(Component.literal(
+                                        "§cСначала выделите регион WorldEdit (//wand, ЛКМ/ПКМ), затем: /setShopCuboid <игрок>"
+                                ));
+                                return 0;
+                            }
+
+                            return createShopCuboid(ctx.getSource(), sel[0], sel[1], owner);
+                        }))
+        );
 
         // /shopHouseAddTrader <cuboidId> <player>
         dispatcher.register(Commands.literal("shopHouseAddTrader")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> {
                                     String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
@@ -154,6 +231,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopHouseInfo")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .executes(ctx -> {
                             String id = StringArgumentType.getString(ctx, "cuboidId");
                             ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
@@ -186,6 +264,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopHouseEnable")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .executes(ctx -> {
                             String id = StringArgumentType.getString(ctx, "cuboidId");
                             ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
@@ -205,6 +284,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopHouseDisable")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .executes(ctx -> {
                             String id = StringArgumentType.getString(ctx, "cuboidId");
                             ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
@@ -225,6 +305,7 @@ public class ShopCommands {
         // /shopHouseSetTax <cuboidId> <percent> — задаёт комиссию дома (только владелец)
         dispatcher.register(Commands.literal("shopHouseSetTax")
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_MY_CUBOIDS)
                         .then(Commands.argument("percent", IntegerArgumentType.integer(0, 50))
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -251,6 +332,7 @@ public class ShopCommands {
         // /shopHouseCollect <cuboidId> — собрать комиссию дома (houseRevenue)
         dispatcher.register(Commands.literal("shopHouseCollect")
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_MY_CUBOIDS)
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             String id = StringArgumentType.getString(ctx, "cuboidId");
@@ -285,6 +367,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopCreate")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> {
                                     String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
@@ -302,7 +385,7 @@ public class ShopCommands {
                                     if (shop != null) {
                                         ctx.getSource().sendSystemMessage(
                                                 Component.literal("Магазин для " + target.getName().getString()
-                                                        + " создан в доме " + cuboidId + "!")
+                                                        + " создан в доме " + cuboidId + "!... ")
                                         );
                                         target.sendSystemMessage(Component.literal("§aВам создан магазин в доме " + cuboidId +
                                                 "! Используйте /shopCreateItem для добавления товаров."));
@@ -316,6 +399,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopDelete")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> {
                                     String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
@@ -333,6 +417,7 @@ public class ShopCommands {
         dispatcher.register(Commands.literal("shopAdminRemoveItem")
                 .requires(s -> s.hasPermission(2))
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_ALL_CUBOIDS)
                         .then(Commands.argument("target", EntityArgument.player())
                                 .then(Commands.argument("lotId", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
@@ -459,50 +544,6 @@ public class ShopCommands {
 
         // ========== ИГРОК: УПРАВЛЕНИЕ СВОИМ МАГАЗИНОМ В ТЕКУЩЕМ ДОМЕ ==========
 
-        // /shopCollectAll — собрать выручку со всех домов
-        dispatcher.register(Commands.literal("shopCollectAll")
-                .executes(ctx -> {
-                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    ServerLevel level = player.serverLevel();
-                    PlayerShopData data = PlayerShopData.get(level);
-
-                    int total = 0;
-                    Map<String, Integer> byHouse = new HashMap<>();
-
-                    for (PlayerShopData.PlayerShop s : data.getAllShops()) {
-                        if (!s.ownerId.equals(player.getUUID())) continue;
-                        if (s.collectedRevenue <= 0) continue;
-                        total += s.collectedRevenue;
-                        byHouse.merge(s.cuboidId, s.collectedRevenue, Integer::sum);
-                        s.collectedRevenue = 0;
-                    }
-
-                    if (total <= 0) {
-                        // Было sendFailure(...) → завязано на gamerule
-                        player.sendSystemMessage(Component.literal("Нет выручки для сбора."));
-                        return 0;
-                    }
-
-                    data.setDirty();
-                    giveMoney(player, total);
-
-                    final int totalFinal = total;
-                    // Было sendSuccess(...) → заменяем на прямое сообщение игроку
-                    player.sendSystemMessage(
-                            Component.literal("Вы собрали всего " + totalFinal + " серебра со всех домов:")
-                    );
-
-                    final Map<String, Integer> byHouseFinal = new HashMap<>(byHouse);
-                    for (Map.Entry<String, Integer> e : byHouseFinal.entrySet()) {
-                        final String houseId = e.getKey();
-                        final int amount = e.getValue();
-                        player.sendSystemMessage(
-                                Component.literal("- Дом " + houseId + ": " + amount + " серебра")
-                        );
-                    }
-                    return 1;
-                }));
-
         // /shopCreateItem <name> <price>
         dispatcher.register(Commands.literal("shopCreateItem")
                 .then(Commands.argument("name", StringArgumentType.word())
@@ -514,7 +555,7 @@ public class ShopCommands {
                                     ShopCuboid c = cfg.getAt(player.blockPosition());
                                     if (c == null || !c.active) {
                                         // Было sendFailure → заменяем на sendSystemMessage
-                                        player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!"));
+                                        player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!... "));
                                         return 0;
                                     }
 
@@ -574,30 +615,14 @@ public class ShopCommands {
         // /shopAdd <lotId>
         dispatcher.register(Commands.literal("shopAdd")
                 .then(Commands.argument("lotId", StringArgumentType.word())
-                        .suggests((ctx, builder) -> {
-                            try {
-                                ServerPlayer p = ctx.getSource().getPlayerOrException();
-                                ServerLevel level = p.serverLevel();
-                                ShopConfigData cfg = ShopConfigData.get(level);
-                                ShopCuboid c = cfg.getAt(p.blockPosition());
-                                if (c != null && c.active) {
-                                    PlayerShopData.PlayerShop s = PlayerShopData.get(level)
-                                            .getShopInCuboid(p.getUUID(), c.id);
-                                    if (s != null) {
-                                        SharedSuggestionProvider.suggest(s.lots.keySet(), builder);
-                                    }
-                                }
-                            } catch (Exception ignored) {
-                            }
-                            return builder.buildFuture();
-                        })
+                        .suggests(SUGGEST_MY_LOTS_HERE)
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             ServerLevel level = player.serverLevel();
                             ShopConfigData cfg = ShopConfigData.get(level);
                             ShopCuboid c = cfg.getAt(player.blockPosition());
                             if (c == null || !c.active) {
-                                player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!"));
+                                player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!... "));
                                 return 0;
                             }
 
@@ -641,6 +666,7 @@ public class ShopCommands {
         // /shopCollect <cuboidId> — выручка конкретного магазина в доме
         dispatcher.register(Commands.literal("shopCollect")
                 .then(Commands.argument("cuboidId", StringArgumentType.word())
+                        .suggests(SUGGEST_MY_CUBOIDS)
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
@@ -690,7 +716,7 @@ public class ShopCommands {
                             } else {
                                 // Для консоли используем sendSuccess (админам обычно нужно видеть)
                                 ctx.getSource().sendSuccess(
-                                        () -> Component.literal("Конфиг магазина перезагружен!"),
+                                        () -> Component.literal("Конфиг магазина перезагружен!... "),
                                         false
                                 );
                             }
@@ -698,6 +724,7 @@ public class ShopCommands {
                         }))
                 // /shop <targetName> — открыть личный магазин игрока в доме, где ты стоишь
                 .then(Commands.argument("targetName", StringArgumentType.word())
+                        .suggests(SUGGEST_SHOP_OWNERS_HERE)
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             String targetName = StringArgumentType.getString(ctx, "targetName");
@@ -732,6 +759,46 @@ public class ShopCommands {
     }
 
     // ================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ==================
+
+    // Интеграция WorldEdit: Получение выделения
+    private static BlockPos[] getWorldEditSelection(ServerPlayer player) {
+        try {
+            // В NeoForge используем NeoForgeAdapter
+            LocalSession session = WorldEdit.getInstance()
+                    .getSessionManager()
+                    .get(NeoForgeAdapter.adaptPlayer(player));
+
+            Region region = session.getSelection(NeoForgeAdapter.adapt(player.serverLevel()));
+            BlockVector3 min = region.getMinimumPoint();
+            BlockVector3 max = region.getMaximumPoint();
+
+            return new BlockPos[]{
+                    new BlockPos(min.getX(), min.getY(), min.getZ()),
+                    new BlockPos(max.getX(), max.getY(), max.getZ())
+            };
+        } catch (IncompleteRegionException e) {
+            return null;
+        }
+    }
+
+    // Общая логика создания кубоида (для разных вариантов команды)
+    private static int createShopCuboid(CommandSourceStack source, BlockPos p1, BlockPos p2, ServerPlayer owner) {
+        ServerLevel level = source.getLevel();
+        ShopConfigData cfg = ShopConfigData.get(level);
+        ShopCuboid c = cfg.addCuboid(p1, p2, owner.getUUID(), owner.getName().getString());
+
+        if (c == null) {
+            source.sendSystemMessage(Component.literal("Новый дом пересекается с существующим. Создание отменено."));
+            return 0;
+        }
+
+        source.sendSystemMessage(
+                Component.literal("Торговый дом создан. ID: " + c.id +
+                        ", владелец: " + c.ownerName)
+        );
+        owner.sendSystemMessage(Component.literal("§aВам выдан торговый дом с ID: " + c.id));
+        return 1;
+    }
 
     public static List<ShopTrade> getPlayerShopTrades(PlayerShopData.PlayerShop targetShop) {
         List<ShopTrade> clientTrades = new ArrayList<>();
