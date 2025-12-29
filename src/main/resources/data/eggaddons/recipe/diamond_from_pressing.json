@@ -1,13 +1,36 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
-    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" },
-    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" },
-    { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }, { "item": "createaddition:diamond_grit" }
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    },
+    {
+      "item": "createaddition:diamond_grit"
+    }
   ],
   "results": [
     {
-      "chance" : 1,
       "id": "minecraft:diamond"
     }
   ]

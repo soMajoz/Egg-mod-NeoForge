@@ -1,5 +1,6 @@
 package com.egg.eggmod.item.custom;
 
+import com.egg.eggmod.Client.ClientHooks;
 import com.egg.eggmod.Client.gui.CodexScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -141,7 +142,7 @@ public class CodexBook extends Item {
                     
                     §8Создано с заботой, Мэрия сервера.
                     """;
-            Minecraft.getInstance().setScreen(new CodexScreen(text));
+            ClientHooks.openCodex(text);
         }
         return InteractionResultHolder.fail(player.getItemInHand(hand));
     }
