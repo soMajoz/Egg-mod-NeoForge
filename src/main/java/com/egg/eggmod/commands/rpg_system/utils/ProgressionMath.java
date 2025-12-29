@@ -127,12 +127,12 @@ public class ProgressionMath {
             ));
 
             // Сообщение в чат (Красивое)
-            ChatFormatting color = PlayerNameHandler.getLevelColor(newLvl);
-            player.sendSystemMessage(
-                    Component.literal("§6§lУРОВЕНЬ ПОВЫШЕН! §r§eТеперь у вас ")
-                            .append(Component.literal(String.valueOf(newLvl)).withStyle(color))
-                            .append(" уровень!")
-            );
+//            ChatFormatting color = PlayerNameHandler.getLevelColor(newLvl);
+//            player.sendSystemMessage(
+//                    Component.literal("§6§lУРОВЕНЬ ПОВЫШЕН! §r§eТеперь у вас ")
+//                            .append(Component.literal(String.valueOf(newLvl)).withStyle(color))
+//                            .append(" уровень!")
+//            );
 
             // ИСПРАВЛЕНО: Используем наш метод из PlayerNameHandler для полного обновления (ник + таб)
             PlayerNameHandler.refreshPlayer(player);

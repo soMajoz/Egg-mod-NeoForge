@@ -42,9 +42,11 @@ public class FirstBloodHandler {
                 rewardStack = new ItemStack(ModItems.IRON_COIN.get(), rng); // 1-9 Железных
             }
 
-            // Добавляем в инвентарь, если полон - выбрасываем рядом
-            if (!player.getInventory().add(rewardStack)) {
-                player.drop(rewardStack, false);
+
+            // Проверяем, что жертва существует и мы на сервере (важно для спавна энтити)
+            if (victim != null && !victim.level().isClientSide()) {
+                // spawnAtLocation выбрасывает предмет из позиции entity
+                victim.spawnAtLocation(rewardStack);
             }
 
             // 3. ФИКС: Цветокоррекция сообщения

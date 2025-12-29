@@ -4,6 +4,7 @@ import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
+import com.egg.eggmod.networking.rpg_system.SyncEggLevelPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Eggaddons.MODID)
 public class PlayerNameHandler {
@@ -61,13 +63,23 @@ public class PlayerNameHandler {
         event.setDisplayName(tabName);
     }
 
-    // 3. Периодическое обновление (раз в 5 секунд), чтобы синхронизировать данные
+    // 3. Автоматическое обновление каждые 5 секунд (100 тиков)
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 100 == 0) {
-            refreshPlayer(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // Раз в 5 секунд
+            if (player.level().getGameTime() % 100 == 0) {
+
+                // Получаем данные
+                PlayerProgression data = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
+
+                // Отправляем пакет ВСЕМ игрокам вокруг (чтобы другие видели уровень над головой)
+                // PacketDistributor помогает отправить пакет
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SyncEggLevelPacket(player.getId(), data.getEggXp()));
+            }
         }
     }
+
 
     /**
      * Вызывайте этот метод при повышении уровня!

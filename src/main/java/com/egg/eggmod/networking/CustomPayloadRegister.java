@@ -86,5 +86,11 @@ public class CustomPayloadRegister {
                 AdvancementToastPacket::handle
         );
 
+        registrar.playToClient(
+                SyncEggLevelPacket.TYPE,
+                SyncEggLevelPacket.STREAM_CODEC,
+                SyncEggLevelPacket::handle
+        );
+
     }
 }

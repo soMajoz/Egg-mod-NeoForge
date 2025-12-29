@@ -4,7 +4,8 @@
   "package": "com.egg.eggmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "enchanting.EnchantmentMenuMixin"
+    "enchanting.EnchantmentMenuMixin",
+    "MixinPlayerAdvancements"
   ],
   "client": [
     "enchanting.EnchantmentScreenMixin"
