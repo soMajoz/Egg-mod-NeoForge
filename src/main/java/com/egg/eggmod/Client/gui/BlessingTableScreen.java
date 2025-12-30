@@ -17,30 +17,18 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath("eggaddons", "textures/gui/blessing_table.png");
 
-    private int craftAnimTicks = 0;
-    private boolean crafting = false;
-
     public BlessingTableScreen(BlessingTableMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        
+        // Размер окна на экране (логические пиксели)
+        this.imageWidth = 176; 
+        this.imageHeight = 230; // Чуть больше, чтобы всё влезло
 
-        // временно — значения по умолчанию, их скорректируем в init()
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
-        this.inventoryLabelY = this.imageHeight - 96 + 2;
-    }
-
-    @Override
-    protected void init() {
-        super.init();
-
-        // font уже не null, можно центрировать заголовок
-        this.titleLabelX = this.imageWidth / 2 - this.font.width(this.title) / 2;
-        this.titleLabelY = 6;
-        this.inventoryLabelX = 8;
-        this.inventoryLabelY = this.imageHeight - 96 + 2;
+        // Метка инвентаря над нижним блоком
+        this.inventoryLabelY = 136; 
     }
 
     @Override
@@ -48,26 +36,17 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         int x = this.leftPos;
         int y = this.topPos;
-        graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
 
-        if (crafting && craftAnimTicks > 0) {
-            float phase = craftAnimTicks / 20.0F;
-            int alpha = (int) (Math.sin(phase * (float) Math.PI) * 120);
-            if (alpha > 0) {
-                int cx = x + 80;
-                int cy = y + 35;
-                int r = 10;
-                int color = (alpha << 24) | 0x00FFFF;
-                graphics.fill(cx - r, cy - r, cx + r, cy + r, color);
-            }
-        }
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
-        graphics.drawString(this.font, this.playerInventoryTitle,
-                this.inventoryLabelX, this.inventoryLabelY, 0x404040, false);
+        // ВАЖНО: Рисуем текстуру 1024x1024, сжимая её в прямоугольник 176x230
+        // blit(texture, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight)
+        
+        // u=0, v=0 - начало текстуры
+        // uWidth, vHeight - сколько брать от текстуры (берем всё - 1024? или часть?)
+        // Если у тебя на картинке ТОЛЬКО интерфейс и ничего лишнего по бокам, то берем всё.
+        // Если там есть пустота, нужно подрезать.
+        // Предположим, что твоя картинка целиком содержит интерфейс.
+        
+        graphics.blit(TEXTURE, x, y, this.imageWidth, this.imageHeight, 0, 0, 1024, 1024, 1024, 1024);
     }
 
     @Override
@@ -76,21 +55,4 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        if (crafting && craftAnimTicks > 0) {
-            craftAnimTicks--;
-            if (craftAnimTicks == 0) {
-                crafting = false;
-            }
-        }
-    }
-
-    public void startCraftAnimation() {
-        this.crafting = true;
-        this.craftAnimTicks = 20;
-    }
 }
-
