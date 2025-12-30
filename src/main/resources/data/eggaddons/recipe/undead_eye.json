@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:experience_bottle" },
+    { "item": "minecraft:phantom_membrane" },
+    { "item": "minecraft:wither_skeleton_skull" },
+    { "item": "minecraft:bone" },
+    { "item": "endrem:undead_soul" },
+    { "item": "minecraft:rotten_flesh" },
+    { "item": "minecraft:slime_ball" },
+    { "item": "minecraft:cobweb" },
+    { "item": "minecraft:magma_cream" }
+  ],
+  "result": {
+    "id": "endrem:undead_eye",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "endrem:witch_pupil" },
+    { "item": "minecraft:fermented_spider_eye" },
+    { "item": "endrem:witch_pupil" },
+    { "item": "minecraft:cauldron" },
+    { "item": "minecraft:ender_eye" },
+    { "item": "minecraft:brewing_stand" },
+    { "item": "endrem:witch_pupil" },
+    { "item": "minecraft:nether_wart" },
+    { "item": "endrem:witch_pupil" }
+  ],
+  "result": {
+    "id": "endrem:witch_eye",
+    "count": 1
+  }
+}

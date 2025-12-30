@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "heatRequirement": "heated",
+  "ingredients": [
+    { "item": "advancednetherite:netherite_gold_ingot" },
+    { "item": "advancednetherite:netherite_gold_ingot" },
+    { "item": "eggaddons:spressed_emerald_block" },
+    { "item": "eggaddons:spressed_emerald_block" },
+    { "item": "minecraft:nether_star" },
+    { "item": "minecraft:nether_star" }
+  ],
+  "results": [
+    {
+      "id": "advancednetherite:netherite_emerald_ingot"
+    }
+  ]
+}
