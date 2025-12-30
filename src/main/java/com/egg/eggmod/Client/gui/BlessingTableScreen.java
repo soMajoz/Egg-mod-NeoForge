@@ -22,13 +22,13 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
         
         // Размер окна на экране (логические пиксели)
         this.imageWidth = 176; 
-        this.imageHeight = 230; // Чуть больше, чтобы всё влезло
+        this.imageHeight = 224; // Чуть больше, чтобы всё влезло
 
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
         // Метка инвентаря над нижним блоком
-        this.inventoryLabelY = 136; 
+        this.inventoryLabelY = 130;
     }
 
     @Override

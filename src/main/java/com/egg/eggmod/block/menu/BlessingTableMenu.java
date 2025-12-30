@@ -23,6 +23,7 @@ public class BlessingTableMenu extends AbstractContainerMenu {
     public static final ResourceLocation TEMPLATE_II  = ResourceLocation.parse("eggaddons:custom_sample_2");
     public static final ResourceLocation TEMPLATE_III = ResourceLocation.parse("eggaddons:custom_sample_3");
     public static final ResourceLocation TEMPLATE_IV  = ResourceLocation.parse("eggaddons:custom_sample_4");
+    public static final ResourceLocation TEMPLATE_V  = ResourceLocation.parse("eggaddons:custom_sample_5");
 
     private final ContainerLevelAccess access;
     private final Container container;
@@ -47,29 +48,29 @@ public class BlessingTableMenu extends AbstractContainerMenu {
 
         // === СЛОТЫ СТОЛА (ВЕРХНЯЯ ЧАСТЬ) ===
         // Центр квадрата примерно на Y=70
-        this.addSlot(new Slot(container, 0, 80, 70) {
+        this.addSlot(new Slot(container, 0, 81, 61) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 return id.equals(TEMPLATE_I) || id.equals(TEMPLATE_II) ||
-                        id.equals(TEMPLATE_III) || id.equals(TEMPLATE_IV);
+                        id.equals(TEMPLATE_III) || id.equals(TEMPLATE_IV) || id.equals(TEMPLATE_V);
             }
             @Override public boolean mayPickup(Player player) { return true; }
             @Override public void setChanged() { super.setChanged(); updateTemplateLevel(this.getItem()); }
         });
 
         // Вокруг (радиус примерно 36 пикселей)
-        addAroundSlot(1, 80, 34);  // Верхний
-        addAroundSlot(2, 116, 46); // Правый верхний
-        addAroundSlot(3, 116, 94); // Правый нижний
-        addAroundSlot(4, 44, 94);  // Левый нижний
-        addAroundSlot(5, 44, 46);  // Левый верхний
+        addAroundSlot(1, 81, 19);  // Верхний
+        addAroundSlot(2, 124, 40); // Правый верхний
+        addAroundSlot(3, 124, 82); // Правый нижний
+        addAroundSlot(4, 38, 82);  // Левый нижний
+        addAroundSlot(5, 38, 40);  // Левый верхний
 
         // === ИНВЕНТАРЬ ИГРОКА (НИЖНЯЯ ЧАСТЬ) ===
         // Начало сетки инвентаря. 
         // Если высота окна 230, то инвентарь где-то на 148
         int playerInvX = 8;
-        int playerInvY = 148; 
+        int playerInvY = 142;
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
@@ -92,9 +93,9 @@ public class BlessingTableMenu extends AbstractContainerMenu {
             @Override public boolean mayPlace(ItemStack stack) { return true; }
             @Override public boolean mayPickup(Player player) { return true; }
             @Override public boolean isActive() {
-                int needed = switch (templateLevel) {
-                    case 1 -> 2; case 2 -> 3; case 3 -> 4; case 4 -> 5; default -> 0;
-                };
+                int needed = templateLevel;/*switch (templateLevel) {
+                    case 1 -> 1; case 2 -> 2; case 3 -> 3; case 4 -> 4; default -> 0;
+                };*/
                 return index <= needed;
             }
         });
@@ -109,6 +110,7 @@ public class BlessingTableMenu extends AbstractContainerMenu {
             else if (id.equals(TEMPLATE_II)) templateLevel = 2;
             else if (id.equals(TEMPLATE_III)) templateLevel = 3;
             else if (id.equals(TEMPLATE_IV)) templateLevel = 4;
+            else if (id.equals(TEMPLATE_V)) templateLevel = 5;
         }
         // Возврат предметов, если уровень упал
         if (oldLevel > 0 && this.templateLevel == 0 && !this.owner.level().isClientSide) {
