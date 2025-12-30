@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "heatRequirement": "heated",
+  "ingredients": [
+    { "item": "advancednetherite:netherite_iron_ingot" },
+    { "item": "advancednetherite:netherite_iron_ingot" },
+    { "item": "eggaddons:spressed_gold_block" },
+    { "item": "eggaddons:spressed_gold_block" },
+    { "item": "createaddition:electrum_block" },
+    { "item": "createaddition:electrum_block" }
+  ],
+  "results": [
+    {
+      "id": "advancednetherite:netherite_gold_ingot"
+    }
+  ]
+}

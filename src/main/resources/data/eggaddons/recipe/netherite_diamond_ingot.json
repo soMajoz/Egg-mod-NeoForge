@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "heatRequirement": "heated",
+  "ingredients": [
+    { "item": "advancednetherite:netherite_emerald_ingot" },
+    { "item": "advancednetherite:netherite_emerald_ingot" },
+    { "item": "eggaddons:spressed_diamond_block" },
+    { "item": "eggaddons:spressed_diamond_block" },
+    { "item": "ends_delight:half_dragon_egg_shell" },
+    { "item": "ends_delight:half_dragon_egg_shell" }
+  ],
+  "results": [
+    {
+      "id": "advancednetherite:netherite_diamond_ingot"
+    }
+  ]
+}

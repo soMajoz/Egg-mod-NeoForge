@@ -1,42 +1,18 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "key": {
-    "A": {
-      "item": "minecraft:ink_sac"
-    },
-    "B": {
-      "item": "minecraft:nautilus_shell"
-    },
-    "C": {
-      "item": "minecraft:fire_coral"
-    },
-    "D": {
-      "item": "minecraft:prismarine_shard"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    },
-    "F": {
-      "item": "minecraft:prismarine_crystals"
-    },
-    "G": {
-      "item": "minecraft:horn_coral"
-    },
-    "H": {
-      "item": "minecraft:nautilus_shell"
-    },
-    "J": {
-      "item": "minecraft:glow_ink_sac"
-    }
-  },
-  "pattern": [
-    "ABC",
-    "DEF",
-    "GHJ"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:ink_sac" },
+    { "item": "minecraft:nautilus_shell" },
+    { "item": "minecraft:fire_coral" },
+    { "item": "minecraft:prismarine_shard" },
+    { "item": "minecraft:ender_eye" },
+    { "item": "minecraft:prismarine_crystals" },
+    { "item": "minecraft:horn_coral" },
+    { "item": "minecraft:nautilus_shell" },
+    { "item": "minecraft:glow_ink_sac" }
   ],
   "result": {
-    "count": 1,
-    "id": "endrem:exotic_eye"
+    "id": "endrem:exotic_eye",
+    "count": 1
   }
 }

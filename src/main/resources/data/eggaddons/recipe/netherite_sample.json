@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:crying_obsidian" },
+    { "item": "eggaddons:spressed_emerald_block" },
+    { "item": "minecraft:crying_obsidian" },
+    { "item": "minecraft:obsidian" },
+    { "item": "eggaddons:netherite_sample" },
+    { "item": "minecraft:obsidian" },
+    { "item": "minecraft:crying_obsidian" },
+    { "item": "minecraft:obsidian" },
+    { "item": "minecraft:crying_obsidian" }
+  ],
+  "result": {
+    "id": "eggaddons:netherite_sample",
+    "count": 2
+  }
+}
