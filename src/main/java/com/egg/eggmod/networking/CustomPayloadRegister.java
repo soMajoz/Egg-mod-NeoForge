@@ -8,6 +8,7 @@ import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket; // Не забудьте импорт!
 import com.egg.eggmod.networking.shop.SyncShopPacket;
+import com.egg.eggmod.networking.welcome.OpenWelcomeScreenPacket;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -90,6 +91,13 @@ public class CustomPayloadRegister {
                 SyncEggLevelPacket.TYPE,
                 SyncEggLevelPacket.STREAM_CODEC,
                 SyncEggLevelPacket::handle
+        );
+
+        // --- ПРИВЕТСТВЕННЫЙ ЭКРАН (Сервер -> Клиент) ---
+        registrar.playToClient(
+                OpenWelcomeScreenPacket.TYPE,
+                OpenWelcomeScreenPacket.STREAM_CODEC,
+                OpenWelcomeScreenPacket::handle
         );
 
     }
