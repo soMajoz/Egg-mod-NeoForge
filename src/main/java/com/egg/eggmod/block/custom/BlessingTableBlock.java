@@ -2,7 +2,9 @@ package com.egg.eggmod.block.custom;
 
 import com.egg.eggmod.block.ModBlocksEntity;
 import com.egg.eggmod.block.menu.BlessingTableMenu;
+import com.egg.eggmod.networking.blessing.PacketSyncBlessingTablePos;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -50,7 +52,14 @@ public class BlessingTableBlock extends Block implements EntityBlock {
             @Override
             public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
                 // ВАЖНО: сигнатура совпадает с BlessingTableMenu(int, Inventory, BlockPos, Level, Player)
-                return new BlessingTableMenu(id, inv, pos, level, p);
+                AbstractContainerMenu menu = new BlessingTableMenu(id, inv, pos, level, p);
+                
+                // Отправляем BlockPos клиенту для синхронизации
+                if (p instanceof ServerPlayer serverPlayer) {
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(serverPlayer, new PacketSyncBlessingTablePos(pos));
+                }
+                
+                return menu;
             }
         });
 
