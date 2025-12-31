@@ -5,6 +5,7 @@ import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
+import com.egg.eggmod.utils.DebugUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,10 +25,15 @@ public class MiningSkillHandler {
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         BlockState state = event.getState();
+        
+        DebugUtils.serverDebug("Block break event - Player: %s, Block: %s", 
+                player.getName().getString(), state.getBlock().toString());
 
         // 1. ПРОВЕРКА: Правильный ли инструмент?
         // Если блок требует кирку (например, камень, руды), а игрок бьет рукой -> false.
         if (!player.hasCorrectToolForDrops(state)) {
+            DebugUtils.serverDebug("Player %s doesn't have correct tool for block %s", 
+                    player.getName().getString(), state.getBlock().toString());
             return; // Нет дропа = нет опыта
         }
 
@@ -46,6 +52,8 @@ public class MiningSkillHandler {
             else xpToGive = 1; // За обычный камень/булыжник/глубинный сланец
 
             if (xpToGive > 0) {
+                DebugUtils.serverDebug("Giving %d mining XP to player %s for block %s", 
+                        xpToGive, player.getName().getString(), state.getBlock().toString());
                 addMiningXp(player, xpToGive);
             }
         }
@@ -57,17 +65,26 @@ public class MiningSkillHandler {
         // Получаем старый уровень ДО добавления опыта
         long currentXp = p.getSkillXpMap().getOrDefault("mining", 0L);
         int oldLevel = ProgressionMath.getSkillLevel(currentXp);
+        DebugUtils.serverDebug("Player %s mining XP before: %d (level %d)", 
+                player.getName().getString(), currentXp, oldLevel);
 
         // Добавляем опыт
         p.addSkillXp("mining", amount);
 
         // Получаем новый уровень ПОСЛЕ добавления опыта
         int newLevel = ProgressionMath.getSkillLevel(p.getSkillXpMap().getOrDefault("mining", 0L));
+        DebugUtils.serverDebug("Player %s mining XP after: %d (level %d)", 
+                player.getName().getString(), p.getSkillXpMap().getOrDefault("mining", 0L), newLevel);
 
         // Используем утилитный метод для проверки Level Up и выдачи награды
+        if (newLevel > oldLevel) {
+            DebugUtils.serverDebugInfo("Player %s leveled up mining skill from %d to %d!", 
+                    player.getName().getString(), oldLevel, newLevel);
+        }
         ProgressionMath.checkAndRewardSkillLevelUp(player, p, oldLevel, newLevel, "Навык Майнинга");
 
         // Синхронизируем все данные с клиентом
+        DebugUtils.serverDebug("Syncing mining data to client for player %s", player.getName().getString());
         PacketDistributor.sendToPlayer(player, new SyncDataPayload(
                 p.getEggXp(),
                 p.getSkillXpMap() != null ? p.getSkillXpMap() : new HashMap<>(),

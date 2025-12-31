@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:miner/mountain_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.miner.mine_legend.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.miner.mine_legend.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mining_level_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "mining",
+        "level": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

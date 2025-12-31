@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:warrior/bestiary_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.bestiary_lord.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.bestiary_lord.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_100_types": {
+      "trigger": "eggaddons:unique_mobs_killed",
+      "conditions": {
+        "count": 100
+      }
+    }
+  },
+  "rewards": {
+    "experience": 200
+  }
+}

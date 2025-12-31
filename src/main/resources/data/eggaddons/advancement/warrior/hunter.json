@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:warrior/first_blood",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.hunter.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.hunter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_25_types": {
+      "trigger": "eggaddons:unique_mobs_killed",
+      "conditions": {
+        "count": 25
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "eggaddons:collector/element_master",
+  "display": {
+    "icon": {
+      "id": "eggaddons:custom_mace"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.collector.hammer_of_gods.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.collector.hammer_of_gods.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained_custom_mace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:custom_mace"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 200
+  }
+}

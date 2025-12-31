@@ -1,0 +1,33 @@
+{
+  "parent": "eggaddons:collector/codex_of_knowledge",
+  "display": {
+    "icon": {
+      "id": "eggaddons:true_totem"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.collector.true_immortality.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.collector.true_immortality.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained_true_totem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:true_totem"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

@@ -9,6 +9,7 @@ import com.egg.eggmod.networking.shop.ShopBuyPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket; // Не забудьте импорт!
 import com.egg.eggmod.networking.shop.SyncShopPacket;
 import com.egg.eggmod.networking.welcome.OpenWelcomeScreenPacket;
+import com.egg.eggmod.utils.DebugUtils;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -19,10 +20,11 @@ public class CustomPayloadRegister {
 
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
-        System.out.println("!!! EGGMOD DEBUG: REGISTER METHOD CALLED !!!");
+        DebugUtils.serverDebugInfo("Registering network payload handlers");
         final PayloadRegistrar registrar = event.registrar("1").optional(); // Версия протокола
 
         // --- ТОТЕМ ---
+        DebugUtils.serverDebug("Registering TotemData packet");
         registrar.playToClient(
                 TotemData.TYPE,
                 TotemData.STREAM_CODEC,
@@ -31,6 +33,7 @@ public class CustomPayloadRegister {
 
 
         // --- МАГАЗИН: ПОКУПКА АДМИНСКАЯ (Клиент -> Сервер) ---
+        DebugUtils.serverDebug("Registering ShopBuyPacket");
         registrar.playToServer(
                 ShopBuyPacket.TYPE,
                 ShopBuyPacket.STREAM_CODEC,
@@ -39,6 +42,7 @@ public class CustomPayloadRegister {
 
         // --- МАГАЗИН: ПОКУПКА У ИГРОКА (Клиент -> Сервер) ---
         // Новый пакет для магазинов игроков
+        DebugUtils.serverDebug("Registering ShopBuyPlayerPacket");
         registrar.playToServer(
                 ShopBuyPlayerPacket.TYPE,
                 ShopBuyPlayerPacket.STREAM_CODEC,
@@ -46,6 +50,7 @@ public class CustomPayloadRegister {
         );
 
         // --- МАГАЗИН: ОТКРЫТИЕ GUI (Сервер -> Клиент) ---
+        DebugUtils.serverDebug("Registering OpenShopScreenPacket");
         registrar.playToClient(
                 OpenShopScreenPacket.TYPE,
                 OpenShopScreenPacket.STREAM_CODEC,
@@ -54,6 +59,7 @@ public class CustomPayloadRegister {
 
         // --- МАГАЗИН: СИНХРОНИЗАЦИЯ (Сервер -> Клиент) ---
         // Если вы используете SyncShopPacket параллельно с OpenShopScreenPacket
+        DebugUtils.serverDebug("Registering SyncShopPacket");
         registrar.playToClient(
                 SyncShopPacket.TYPE,
                 SyncShopPacket.STREAM_CODEC,
@@ -61,6 +67,7 @@ public class CustomPayloadRegister {
         );
 
         // 1. Визуал получения опыта
+        DebugUtils.serverDebug("Registering XpGainPayload");
         registrar.playToClient(
                 XpGainPayload.TYPE,
                 XpGainPayload.STREAM_CODEC,
@@ -68,6 +75,7 @@ public class CustomPayloadRegister {
         );
 
         // 2. Синхронизация (Уровень, Скиллы, Бестиарий)
+        DebugUtils.serverDebug("Registering SyncDataPayload");
         registrar.playToClient(
                 SyncDataPayload.TYPE,
                 SyncDataPayload.STREAM_CODEC,
@@ -75,18 +83,21 @@ public class CustomPayloadRegister {
         );
 
         // 3. Повышение уровня (Тосты) - ТЫ ЕГО ЗАБЫЛ В ПРОШЛЫЙ РАЗ
+        DebugUtils.serverDebug("Registering LevelUpPayload");
         registrar.playToClient(
                 LevelUpPayload.TYPE,
                 LevelUpPayload.STREAM_CODEC,
                 ClientPayloadHandler::handleLevelUp
         );
 
+        DebugUtils.serverDebug("Registering AdvancementToastPacket");
         registrar.playToClient(
                 AdvancementToastPacket.TYPE,
                 AdvancementToastPacket.STREAM_CODEC,
                 AdvancementToastPacket::handle
         );
 
+        DebugUtils.serverDebug("Registering SyncEggLevelPacket");
         registrar.playToClient(
                 SyncEggLevelPacket.TYPE,
                 SyncEggLevelPacket.STREAM_CODEC,
@@ -94,11 +105,13 @@ public class CustomPayloadRegister {
         );
 
         // --- ПРИВЕТСТВЕННЫЙ ЭКРАН (Сервер -> Клиент) ---
+        DebugUtils.serverDebug("Registering OpenWelcomeScreenPacket");
         registrar.playToClient(
                 OpenWelcomeScreenPacket.TYPE,
                 OpenWelcomeScreenPacket.STREAM_CODEC,
                 OpenWelcomeScreenPacket::handle
         );
 
+        DebugUtils.serverDebugInfo("All network payload handlers registered successfully");
     }
 }

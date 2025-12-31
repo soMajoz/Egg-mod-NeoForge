@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:music_disc_13"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.music.first_melody.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.music.first_melody.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained_any_disc": {
+      "trigger": "eggaddons:music_disc_obtained",
+      "conditions": {
+        "count": 1
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

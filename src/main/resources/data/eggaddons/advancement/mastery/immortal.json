@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:mastery/server_legend",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.mastery.immortal.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.mastery.immortal.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "global_level_500": {
+      "trigger": "eggaddons:global_level_reached",
+      "conditions": {
+        "level": 500
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

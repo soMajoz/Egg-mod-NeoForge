@@ -4,6 +4,7 @@ import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
+import com.egg.eggmod.utils.DebugUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
@@ -34,6 +35,9 @@ public class MiningSpeedHandler {
                 float newSpeed = originalSpeed * multiplier;
 
                 event.setNewSpeed(newSpeed);
+                
+                DebugUtils.serverDebug("Mining speed boost - Player: %s, Level: %d, Speed: %.2f -> %.2f (x%.2f)", 
+                        player.getName().getString(), level, originalSpeed, newSpeed, multiplier);
 
                 // --- DEBUG INFO ---
                 // Выводим только раз в секунду (20 тиков), чтобы не спамить в чат при ломании обсидиана
@@ -42,6 +46,8 @@ public class MiningSpeedHandler {
                             level, originalSpeed, newSpeed, multiplier);
                     player.sendSystemMessage(Component.literal(debugMsg));
                 }
+            } else {
+                DebugUtils.serverDebug("Player %s has mining level 0, no speed boost applied", player.getName().getString());
             }
         }
     }

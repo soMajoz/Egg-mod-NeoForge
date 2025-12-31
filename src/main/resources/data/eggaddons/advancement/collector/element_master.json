@@ -1,0 +1,47 @@
+{
+  "parent": "eggaddons:collector/codex_of_knowledge",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_rod"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.collector.element_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.collector.element_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained_time_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:time_staff"
+          }
+        ]
+      }
+    },
+    "obtained_weather_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:weather_staff"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["obtained_time_staff"],
+    ["obtained_weather_staff"]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

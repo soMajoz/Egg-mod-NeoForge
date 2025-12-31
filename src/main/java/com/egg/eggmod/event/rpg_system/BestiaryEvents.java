@@ -1,6 +1,7 @@
 package com.egg.eggmod.event.rpg_system;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
@@ -132,11 +133,15 @@ public class BestiaryEvents {
 
             progression.addKill(mobId);
 
+            int uniqueMobsCount = (int) progression.getMobKillsMap().values().stream().filter(k -> k > 0).count();
+            EggCriteriaTriggers.UNIQUE_MOBS.get().trigger(player, uniqueMobsCount);
+
             int newKills = progression.getMobKillsMap().getOrDefault(mobId, 0);
             int newBestiaryLvl = ProgressionMath.getBestiaryLevel(newKills);
 
             // Проверка повышения уровня бестиария (с циклом на случай мульти-уровня)
             if (newBestiaryLvl > oldBestiaryLvl) {
+                EggCriteriaTriggers.BESTIARY_LEVEL.get().trigger(player, newBestiaryLvl);
                 int totalReward = 0;
                 for (int lvl = oldBestiaryLvl + 1; lvl <= newBestiaryLvl; lvl++) {
                     totalReward += (lvl == 25) ? 100 : 20;

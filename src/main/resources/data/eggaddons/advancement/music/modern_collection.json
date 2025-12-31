@@ -1,0 +1,46 @@
+{
+  "parent": "eggaddons:music/first_melody",
+  "display": {
+    "icon": {"id": "minecraft:music_disc_pigstep"},
+    "title": {"translate": "advancement.eggaddons.music.modern_collection.title"},
+    "description": {"translate": "advancement.eggaddons.music.modern_collection.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_pigstep": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_pigstep"}]}
+    },
+    "has_otherside": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_otherside"}]}
+    },
+    "has_relic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_relic"}]}
+    },
+    "has_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_5"}]}
+    },
+    "has_creator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_creator"}]}
+    },
+    "has_creator_music_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_creator_music_box"}]}
+    },
+    "has_precipice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_precipice"}]}
+    }
+  },
+  "requirements": [
+    ["has_pigstep", "has_otherside", "has_relic", "has_5", "has_creator", "has_creator_music_box", "has_precipice"]
+  ],
+  "rewards": {"experience": 200}
+}
+

@@ -1,15 +1,16 @@
 package com.egg.eggmod.block.custom;
 
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.block.ModBlocksEntity;
 import com.egg.eggmod.block.menu.BlessingTableMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -37,7 +38,7 @@ public class BlessingTableBlock extends Block implements EntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof BlessingTableBlockEntity table)) {
+        if (!(be instanceof BlessingTableBlockEntity)) {
             return InteractionResult.CONSUME;
         }
 
@@ -53,6 +54,11 @@ public class BlessingTableBlock extends Block implements EntityBlock {
                 return new BlessingTableMenu(id, inv, pos, level, p);
             }
         });
+
+        // Триггер достижения
+        if (player instanceof ServerPlayer serverPlayer) {
+            EggCriteriaTriggers.USE_BLESSING_TABLE.get().trigger(serverPlayer);
+        }
 
         return InteractionResult.CONSUME;
     }

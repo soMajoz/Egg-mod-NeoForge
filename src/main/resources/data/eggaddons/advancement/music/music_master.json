@@ -1,0 +1,18 @@
+{
+  "parent": "eggaddons:music/dj",
+  "display": {
+    "icon": {"id": "minecraft:note_block"},
+    "title": {"translate": "advancement.eggaddons.music.music_master.title"},
+    "description": {"translate": "advancement.eggaddons.music.music_master.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "collected_20_discs": {
+      "trigger": "eggaddons:music_discs_collected",
+      "conditions": {"count": 20}
+    }
+  },
+  "rewards": {"experience": 100}
+}

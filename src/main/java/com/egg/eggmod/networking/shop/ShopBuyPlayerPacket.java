@@ -1,5 +1,6 @@
 package com.egg.eggmod.networking.shop;
 
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.commands.shop.config.PlayerShopData;
 import com.egg.eggmod.commands.shop.config.PlayerShopData.PlayerShop;
 import com.egg.eggmod.commands.shop.config.PlayerShopData.ShopLot;
@@ -119,6 +120,9 @@ public record ShopBuyPlayerPacket(String ownerName, String lotName) implements C
             }
 
             buyer.sendSystemMessage(Component.literal("§aПокупка успешна."));
+
+            // Триггер достижения
+            EggCriteriaTriggers.SHOP_PURCHASE.get().trigger(buyer);
         });
     }
 }

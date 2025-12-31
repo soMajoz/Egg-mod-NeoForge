@@ -1,0 +1,18 @@
+{
+  "parent": "eggaddons:music/first_melody",
+  "display": {
+    "icon": {"id": "minecraft:jukebox"},
+    "title": {"translate": "advancement.eggaddons.music.dj.title"},
+    "description": {"translate": "advancement.eggaddons.music.dj.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "collected_10_discs": {
+      "trigger": "eggaddons:music_discs_collected",
+      "conditions": {"count": 10}
+    }
+  },
+  "rewards": {"experience": 50}
+}

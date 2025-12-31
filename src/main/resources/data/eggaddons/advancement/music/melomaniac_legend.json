@@ -1,0 +1,17 @@
+{
+  "parent": "eggaddons:music/music_master",
+  "display": {
+    "icon": {"id": "minecraft:music_disc_5"},
+    "title": {"translate": "advancement.eggaddons.music.melomaniac_legend.title"},
+    "description": {"translate": "advancement.eggaddons.music.melomaniac_legend.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "all_discs_collected": {
+      "trigger": "eggaddons:all_music_discs_collected"
+    }
+  },
+  "rewards": {"experience": 500}
+}

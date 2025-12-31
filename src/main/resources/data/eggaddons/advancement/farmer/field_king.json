@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:farmer/harvest_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_hoe"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.farmer.field_king.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.farmer.field_king.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "farming_level_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "farming",
+        "level": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

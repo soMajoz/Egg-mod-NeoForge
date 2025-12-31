@@ -1,0 +1,26 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.trader.first_deal.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.trader.first_deal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bought_item": {
+      "trigger": "eggaddons:shop_purchase"
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

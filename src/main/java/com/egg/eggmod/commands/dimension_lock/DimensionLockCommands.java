@@ -112,6 +112,10 @@ public class DimensionLockCommands {
 
                                     String message = "Измерение " + dimName + " разблокировано досрочно!";
                                     DimensionLockEvents.broadcastActionBar(context.getSource().getServer(), message, "green");
+                                    DimensionLockEvents.broadcastTitle(context.getSource().getServer(), dimName + " теперь разблокирован!");
+
+                                    context.getSource().sendSuccess(() ->
+                                            Component.literal(dimName + " разблокирован"), false);
 
                                     return 1;
                                 })

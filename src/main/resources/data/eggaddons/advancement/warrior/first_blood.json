@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.first_blood.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.first_blood.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_10_types": {
+      "trigger": "eggaddons:unique_mobs_killed",
+      "conditions": {
+        "count": 10
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "parent": "eggaddons:music/music_master",
+  "display": {
+    "icon": {"id": "minecraft:note_block"},
+    "title": {"translate": "advancement.eggaddons.music.classic_is_better.title"},
+    "description": {"translate": "advancement.eggaddons.music.classic_is_better.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_13": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_13"}]}
+    },
+    "has_cat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_cat"}]}
+    },
+    "has_blocks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_blocks"}]}
+    },
+    "has_chirp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_chirp"}]}
+    },
+    "has_far": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_far"}]}
+    },
+    "has_mall": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_mall"}]}
+    },
+    "has_mellohi": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_mellohi"}]}
+    },
+    "has_stal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_stal"}]}
+    },
+    "has_strad": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_strad"}]}
+    },
+    "has_ward": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_ward"}]}
+    },
+    "has_11": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_11"}]}
+    },
+    "has_wait": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_wait"}]}
+    },
+    "has_pigstep": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_pigstep"}]}
+    },
+    "has_otherside": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_otherside"}]}
+    },
+    "has_relic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_relic"}]}
+    },
+    "has_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_5"}]}
+    },
+    "has_creator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_creator"}]}
+    },
+    "has_creator_music_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_creator_music_box"}]}
+    },
+    "has_precipice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_precipice"}]}
+    }
+  },
+  "requirements": [
+    ["has_13", "has_cat", "has_blocks", "has_chirp", "has_far", "has_mall", "has_mellohi", "has_stal", "has_strad", "has_ward", "has_11", "has_wait", "has_pigstep", "has_otherside", "has_relic", "has_5", "has_creator", "has_creator_music_box", "has_precipice"]
+  ],
+  "rewards": {"experience": 300}
+}

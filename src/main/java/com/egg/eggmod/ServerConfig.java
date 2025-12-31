@@ -28,6 +28,10 @@ public final class ServerConfig {
             .comment("Chance for a faulty totem of undying to work.")
             .defineInRange("faultTotemChanceIntroduction", 60, 0, 100);
 
+    public static final ModConfigSpec.BooleanValue SERVER_DEBUG_ENABLED = BUILDER
+            .comment("Enable server-side debug logging. This will log debug information for all server-side functionality.")
+            .define("debug.enabled", false);
+
     // --------- Enchant limits: List<String> "id=firstDisallowed" ----------
     private static List<String> defaultEnchantLimits() {
         return java.util.List.of(

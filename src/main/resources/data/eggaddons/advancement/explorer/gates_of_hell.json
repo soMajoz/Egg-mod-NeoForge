@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.explorer.gates_of_hell.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.explorer.gates_of_hell.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_nether": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

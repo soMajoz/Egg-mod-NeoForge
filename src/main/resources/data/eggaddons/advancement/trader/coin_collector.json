@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:trader/trade_master",
+  "display": {
+    "icon": {
+      "id": "eggaddons:gold_coin"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.trader.coin_collector.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.trader.coin_collector.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "earned_1000_coins": {
+      "trigger": "eggaddons:gold_coins_earned",
+      "conditions": {
+        "amount": 1000
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

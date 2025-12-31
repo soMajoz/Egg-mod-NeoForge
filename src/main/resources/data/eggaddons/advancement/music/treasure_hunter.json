@@ -1,0 +1,19 @@
+{
+  "parent": "eggaddons:music/music_archaeologist",
+  "display": {
+    "icon": {"id": "minecraft:buried_treasure"},
+    "title": {"translate": "advancement.eggaddons.music.treasure_hunter.title"},
+    "description": {"translate": "advancement.eggaddons.music.treasure_hunter.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "found_5_discs_in_chests": {
+      "trigger": "eggaddons:music_disc_from_chest",
+      "conditions": {"count": 5}
+    }
+  },
+  "rewards": {"experience": 150}
+}
+

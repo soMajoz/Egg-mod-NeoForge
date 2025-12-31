@@ -1,6 +1,7 @@
 package com.egg.eggmod.chat_feature;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.utils.DebugUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,6 +24,8 @@ public class ChatEventHandler {
     public static void onServerChat(ServerChatEvent event) {
         String rawMessage = event.getMessage().getString();
         ServerPlayer player = event.getPlayer();
+        
+        DebugUtils.serverDebug("Chat event from player %s: %s", player.getName().getString(), rawMessage);
 
         // Время: "15:30:00 | "
         String time = LocalTime.now().format(TIME_FORMATTER);
@@ -37,9 +40,11 @@ public class ChatEventHandler {
         if (rawMessage.startsWith("!")) {
             String content = rawMessage.substring(1).trim();
             if (content.isEmpty()) {
+                DebugUtils.serverDebug("Empty global chat message from %s, canceling", player.getName().getString());
                 event.setCanceled(true); return;
             }
 
+            DebugUtils.serverDebug("Global chat message from %s: %s", player.getName().getString(), content);
             // Глобальный: Белый текст сообщения
             MutableComponent globalMsg = senderInfo.copy()
                     .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
@@ -51,6 +56,7 @@ public class ChatEventHandler {
 
         // --- ЛОКАЛЬНЫЙ ЧАТ (без "!") ---
         else {
+            DebugUtils.serverDebug("Local chat message from %s: %s", player.getName().getString(), rawMessage);
             // Локальный: Серый текст сообщения
             MutableComponent localMsg = senderInfo.copy()
                     .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
@@ -65,6 +71,8 @@ public class ChatEventHandler {
                     recipients++;
                 }
             }
+            
+            DebugUtils.serverDebug("Local chat sent to %d recipients within %d blocks", recipients, LOCAL_CHAT_RADIUS);
 
             event.setCanceled(true);
         }

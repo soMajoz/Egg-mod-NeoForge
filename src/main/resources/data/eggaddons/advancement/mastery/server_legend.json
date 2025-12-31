@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:mastery/master_of_craft",
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.mastery.server_legend.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.mastery.server_legend.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "global_level_250": {
+      "trigger": "eggaddons:global_level_reached",
+      "conditions": {
+        "level": 250
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

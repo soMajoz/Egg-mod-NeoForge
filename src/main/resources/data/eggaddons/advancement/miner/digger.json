@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.miner.digger.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.miner.digger.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mining_level_10": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "mining",
+        "level": 10
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

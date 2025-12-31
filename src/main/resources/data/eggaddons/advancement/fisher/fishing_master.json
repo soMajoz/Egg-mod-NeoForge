@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:fisher/rod_in_hand",
+  "display": {
+    "icon": {
+      "id": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.fisher.fishing_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.fisher.fishing_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fishing_level_25": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "fishing",
+        "level": 25
+      }
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

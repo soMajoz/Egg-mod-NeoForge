@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:mastery/experienced_traveler",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.mastery.master_of_craft.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.mastery.master_of_craft.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "global_level_100": {
+      "trigger": "eggaddons:global_level_reached",
+      "conditions": {
+        "level": 100
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

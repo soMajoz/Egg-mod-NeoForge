@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.farmer.farmer.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.farmer.farmer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "farming_level_10": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "farming",
+        "level": 10
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

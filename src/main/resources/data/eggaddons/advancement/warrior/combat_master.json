@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:warrior/hunter",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.combat_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.combat_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "combat_level_25": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "combat",
+        "level": 25
+      }
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

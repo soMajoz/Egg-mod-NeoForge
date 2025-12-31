@@ -8,6 +8,7 @@ public class ClientConfig {
     public static final ModConfigSpec SPEC;
 
     public final ModConfigSpec.BooleanValue showActionBarXp;
+    public final ModConfigSpec.BooleanValue clientDebugEnabled;
 
     static {
         final Pair<ClientConfig, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(ClientConfig::new);
@@ -20,6 +21,12 @@ public class ClientConfig {
         showActionBarXp = builder
                 .comment("Show XP gain notification above hotbar")
                 .define("showActionBarXp", true);
+        builder.pop();
+        
+        builder.push("debug");
+        clientDebugEnabled = builder
+                .comment("Enable client-side debug logging. This will log debug information for all client-side functionality.")
+                .define("enabled", false);
         builder.pop();
     }
 }

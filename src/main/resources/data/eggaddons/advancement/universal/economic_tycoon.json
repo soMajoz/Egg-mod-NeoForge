@@ -1,0 +1,36 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald_block"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.universal.economic_tycoon.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.universal.economic_tycoon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trading_25": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "trading",
+        "level": 25
+      }
+    },
+    "trade_house": {
+      "trigger": "eggaddons:create_trade_house"
+    }
+  },
+  "requirements": [
+    ["trading_25", "trade_house"]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}

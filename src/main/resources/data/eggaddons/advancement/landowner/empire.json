@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:landowner/property_owner",
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.landowner.empire.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.landowner.empire.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "created_10_claims": {
+      "trigger": "eggaddons:create_claim",
+      "conditions": {
+        "count": 10
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

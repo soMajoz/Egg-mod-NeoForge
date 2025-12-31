@@ -1,0 +1,54 @@
+{
+  "parent": "eggaddons:universal/master_of_all",
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.universal.legend_of_all_paths.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.universal.legend_of_all_paths.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mining_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "mining",
+        "level": 50
+      }
+    },
+    "combat_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "combat",
+        "level": 50
+      }
+    },
+    "fishing_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "fishing",
+        "level": 50
+      }
+    },
+    "farming_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "farming",
+        "level": 50
+      }
+    }
+  },
+  "requirements": [
+    ["mining_50", "combat_50", "fishing_50", "farming_50"]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

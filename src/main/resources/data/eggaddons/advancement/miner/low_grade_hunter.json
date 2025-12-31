@@ -1,0 +1,33 @@
+{
+  "parent": "eggaddons:miner/digger",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_ore"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.miner.low_grade_hunter.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.miner.low_grade_hunter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mined_low_grade_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:low_grade_diamond_ore"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

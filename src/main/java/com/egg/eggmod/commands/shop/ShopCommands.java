@@ -1,6 +1,7 @@
 package com.egg.eggmod.commands.shop;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
@@ -797,6 +798,10 @@ public class ShopCommands {
                         ", владелец: " + c.ownerName)
         );
         owner.sendSystemMessage(Component.literal("§aВам выдан торговый дом с ID: " + c.id));
+
+        // Триггер достижения
+        EggCriteriaTriggers.CREATE_TRADE_HOUSE.get().trigger(owner);
+
         return 1;
     }
 
@@ -847,10 +852,31 @@ public class ShopCommands {
         if (gold > 0) {
             ItemStack g = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("eggaddons:gold_coin")), gold);
             if (!player.getInventory().add(g)) player.drop(g, false);
+            
+            // Триггер достижения для золотых монет
+            int totalGoldCoins = countGoldCoins(player);
+            EggCriteriaTriggers.GOLD_COINS.get().trigger(player, totalGoldCoins);
         }
         if (silver > 0) {
             ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("eggaddons:iron_coin")), silver);
             if (!player.getInventory().add(s)) player.drop(s, false);
         }
+    }
+
+    private static int countGoldCoins(ServerPlayer player) {
+        int total = 0;
+        ResourceLocation goldCoinId = ResourceLocation.parse("eggaddons:gold_coin");
+        for (ItemStack stack : player.getInventory().items) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            if (id.equals(goldCoinId)) {
+                total += stack.getCount();
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        ResourceLocation offhandId = BuiltInRegistries.ITEM.getKey(offhand.getItem());
+        if (offhandId.equals(goldCoinId)) {
+            total += offhand.getCount();
+        }
+        return total;
     }
 }

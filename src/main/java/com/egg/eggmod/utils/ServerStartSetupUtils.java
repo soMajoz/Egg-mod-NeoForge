@@ -48,8 +48,8 @@ public class ServerStartSetupUtils {
 
         // 3. Dimension Lock
         CommandSourceStack source = server.createCommandSourceStack();
-        server.getCommands().performPrefixedCommand(source, "dimensionlock lock nether 7d");
-        server.getCommands().performPrefixedCommand(source, "dimensionlock lock end 14d");
+        server.getCommands().performPrefixedCommand(source, "dimensionlock lock nether 3d");
+        server.getCommands().performPrefixedCommand(source, "dimensionlock lock end 7d");
 
         // --- КОНЕЦ НАСТРОЙКИ ---
 

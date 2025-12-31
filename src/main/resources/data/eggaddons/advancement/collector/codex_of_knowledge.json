@@ -1,0 +1,33 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "eggaddons:egg_codex"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.collector.codex_of_knowledge.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.collector.codex_of_knowledge.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained_egg_codex": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "eggaddons:egg_codex"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:trader/first_deal",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.trader.beginner_trader.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.trader.beginner_trader.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trading_level_10": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "trading",
+        "level": 10
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

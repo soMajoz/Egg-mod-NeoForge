@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:miner/digger",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.miner.mountain_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.miner.mountain_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mining_level_25": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "mining",
+        "level": 25
+      }
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

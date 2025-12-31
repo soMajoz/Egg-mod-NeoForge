@@ -1,6 +1,7 @@
 package com.egg.eggmod.commands.privates;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.commands.privates.config.Claim;
 import com.egg.eggmod.commands.privates.config.ClaimsManager;
 import com.mojang.brigadier.CommandDispatcher;
@@ -109,6 +110,12 @@ public class RegionCommandHandler {
 
                                     ClaimsManager.addClaim(newClaim);
                                     ClaimsManager.saveClaims();
+
+                                    // Триггер достижения
+                                    int claimCount = (int) ClaimsManager.getAllClaims().stream()
+                                            .filter(c -> c.ownerId.equals(playerUUID))
+                                            .count();
+                                    EggCriteriaTriggers.CREATE_CLAIM.get().trigger(player, claimCount);
 
                                     ctx.getSource().sendSuccess(() ->
                                             Component.literal("§aПриват \"" + name + "\" успешно создан!"), false);

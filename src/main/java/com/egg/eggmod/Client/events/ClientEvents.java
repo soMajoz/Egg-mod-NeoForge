@@ -3,6 +3,7 @@ package com.egg.eggmod.Client.events;
 import com.egg.eggmod.Client.gui.EggMenuScreen;
 import com.egg.eggmod.Client.keybinds.KeyBindings;
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.utils.DebugUtils;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +20,9 @@ public class ClientEvents {
     public static class ModBusEvents {
         @SubscribeEvent
         public static void registerBindings(RegisterKeyMappingsEvent event) {
+            DebugUtils.clientDebug("Registering key bindings");
             event.register(KeyBindings.OPEN_MENU_KEY);
+            DebugUtils.clientDebug("Key bindings registered");
         }
     }
 
@@ -29,6 +32,7 @@ public class ClientEvents {
         // Проверяем: "Нажата ли наша кнопка H?"
         // consumeClick() возвращает true, если кнопка была нажата, и "сбрасывает" нажатие
         if (KeyBindings.OPEN_MENU_KEY.consumeClick()) {
+            DebugUtils.clientDebug("Menu key pressed, opening EggMenuScreen");
             // Открываем экран
             Minecraft.getInstance().setScreen(new EggMenuScreen());
         }

@@ -1,0 +1,19 @@
+{
+  "parent": "eggaddons:music/first_melody",
+  "display": {
+    "icon": {"id": "minecraft:chest"},
+    "title": {"translate": "advancement.eggaddons.music.music_archaeologist.title"},
+    "description": {"translate": "advancement.eggaddons.music.music_archaeologist.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "found_disc_in_chest": {
+      "trigger": "eggaddons:music_disc_from_chest",
+      "conditions": {"count": 1}
+    }
+  },
+  "rewards": {"experience": 50}
+}
+

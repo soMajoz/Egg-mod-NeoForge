@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:warrior/hunter",
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.trophy_collector.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.trophy_collector.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_50_types": {
+      "trigger": "eggaddons:unique_mobs_killed",
+      "conditions": {
+        "count": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

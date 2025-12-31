@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:landowner/my_home",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.landowner.property_owner.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.landowner.property_owner.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "created_5_claims": {
+      "trigger": "eggaddons:create_claim",
+      "conditions": {
+        "count": 5
+      }
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

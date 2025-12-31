@@ -1,6 +1,7 @@
 // ClaimsManager.java - Работа с JSON и логика приватов
 package com.egg.eggmod.commands.privates.config;
 
+import com.egg.eggmod.utils.DebugUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -35,12 +36,14 @@ public class ClaimsManager {
     }
 
     public static void loadClaims() {
+        DebugUtils.serverDebug("Loading claims from file: %s", CLAIMS_FILE);
         ensureConfigDir();
         claims = new ArrayList<>();
 
         try {
             if (!Files.exists(CLAIMS_FILE)) {
                 LOGGER.info("Claims file not found, creating new one");
+                DebugUtils.serverDebug("Claims file not found, creating new one");
                 saveClaims();
                 return;
             }
@@ -51,6 +54,7 @@ public class ClaimsManager {
                     Claim[] claimsArray = GSON.fromJson(json.get("claims"), Claim[].class);
                     if (claimsArray != null) {
                         claims = new ArrayList<>(Arrays.asList(claimsArray));
+                        DebugUtils.serverDebug("Loaded %d claims from file", claims.size());
                     }
                 }
             }
@@ -73,14 +77,17 @@ public class ClaimsManager {
             }
 
             LOGGER.info("Loaded {} claims", claims.size());
+            DebugUtils.serverDebugInfo("Successfully loaded %d claims", claims.size());
 
         } catch (Exception e) {
             LOGGER.error("Error loading claims: ", e);
+            DebugUtils.serverDebugError("Error loading claims", e);
             claims = new ArrayList<>();
         }
     }
 
     public static void saveClaims() {
+        DebugUtils.serverDebug("Saving %d claims to file: %s", claims.size(), CLAIMS_FILE);
         ensureConfigDir();
         try {
             // Нормализация перед сохранением
@@ -98,6 +105,7 @@ public class ClaimsManager {
 
             try (FileWriter writer = new FileWriter(CLAIMS_FILE.toFile())) {
                 GSON.toJson(json, writer);
+                DebugUtils.serverDebug("Successfully saved %d claims", claims.size());
             }
 
             LOGGER.info("Saved {} claims to {}", claims.size(), CLAIMS_FILE);

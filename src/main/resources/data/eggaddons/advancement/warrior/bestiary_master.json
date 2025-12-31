@@ -1,0 +1,29 @@
+{
+  "parent": "eggaddons:warrior/trophy_collector",
+  "display": {
+    "icon": {
+      "id": "minecraft:book"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.bestiary_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.bestiary_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bestiary_level_50": {
+      "trigger": "eggaddons:bestiary_level_reached",
+      "conditions": {
+        "level": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

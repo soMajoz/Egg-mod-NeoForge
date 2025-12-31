@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "eggaddons:egg_codex"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.root.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "eggaddons:textures/block/rose_quartz_tiles.png"
+  },
+  "criteria": {
+    "first_join": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

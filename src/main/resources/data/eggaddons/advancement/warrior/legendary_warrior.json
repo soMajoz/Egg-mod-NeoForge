@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:warrior/combat_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.warrior.legendary_warrior.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.warrior.legendary_warrior.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "combat_level_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "combat",
+        "level": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

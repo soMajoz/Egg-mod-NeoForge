@@ -1,0 +1,32 @@
+{
+  "parent": "eggaddons:universal/complete_set",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.universal.absolute_collector.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.universal.absolute_collector.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all_unique_items": {
+      "trigger": "eggaddons:all_unique_items_collected"
+    },
+    "all_music_discs": {
+      "trigger": "eggaddons:all_music_discs_collected"
+    }
+  },
+  "requirements": [
+    ["all_unique_items", "all_music_discs"]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}

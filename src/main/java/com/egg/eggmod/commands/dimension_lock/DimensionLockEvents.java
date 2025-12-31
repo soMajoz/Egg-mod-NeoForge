@@ -1,5 +1,6 @@
 package com.egg.eggmod.commands.dimension_lock;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -35,6 +36,7 @@ public class DimensionLockEvents {
         if (lockedUntil != null && LocalDateTime.now().isBefore(lockedUntil)) {
             event.setCanceled(true);
             String message = dimName + " будет разблокирован " + DimensionLockConfig.formatDate(lockedUntil);
+            // Отправляем actionbar с красным цветом
             player.displayClientMessage(Component.literal(message).withStyle(style -> style.withColor(0xFF5555)), true);
         }
     }
@@ -62,13 +64,17 @@ public class DimensionLockEvents {
 
             // Отправляем уведомления при истечении
             if (config.wasNetherLocked && !currentNetherLocked) {
-                broadcastActionBar(event.getServer(), "Незер теперь разблокирован!", "green");
+                String dimName = "Незер";
+                broadcastActionBar(event.getServer(), dimName + " теперь разблокирован!", "green");
+                broadcastTitle(event.getServer(), dimName + " теперь разблокирован!");
                 config.wasNetherLocked = false;
                 configChanged = true;
             }
 
             if (config.wasEndLocked && !currentEndLocked) {
-                broadcastActionBar(event.getServer(), "Край теперь разблокирован!", "green");
+                String dimName = "Край";
+                broadcastActionBar(event.getServer(), dimName + " теперь разблокирован!", "green");
+                broadcastTitle(event.getServer(), dimName + " теперь разблокирован!");
                 config.wasEndLocked = false;
                 configChanged = true;
             }
@@ -128,5 +134,20 @@ public class DimensionLockEvents {
     public static void broadcastMessage(MinecraftServer server, String message) {
         Component component = Component.literal(message);
         server.getPlayerList().broadcastSystemMessage(component, false);
+    }
+
+    /**
+     * Отправляет title уведомление всем игрокам
+     * Использует system message с жирным зеленым текстом для лучшей видимости
+     */
+    public static void broadcastTitle(MinecraftServer server, String title) {
+        Component titleComponent = Component.literal(title)
+                .withStyle(style -> style.withColor(ChatFormatting.GREEN).withBold(true));
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            // Отправляем как system message для видимости в чате
+            player.sendSystemMessage(titleComponent);
+            // Также отправляем через actionbar для постоянной видимости над хотбаром
+            player.displayClientMessage(titleComponent, true);
+        }
     }
 }

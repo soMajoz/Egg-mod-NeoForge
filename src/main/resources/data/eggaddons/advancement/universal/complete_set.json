@@ -1,0 +1,50 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.universal.complete_set.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.universal.complete_set.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_true_totem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "eggaddons:true_totem"}]
+      }
+    },
+    "has_custom_mace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "eggaddons:custom_mace"}]
+      }
+    },
+    "has_time_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "eggaddons:time_staff"}]
+      }
+    },
+    "has_weather_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "eggaddons:weather_staff"}]
+      }
+    }
+  },
+  "requirements": [
+    ["has_true_totem", "has_custom_mace", "has_time_staff", "has_weather_staff"]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

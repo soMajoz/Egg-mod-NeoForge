@@ -1,0 +1,26 @@
+{
+  "parent": "eggaddons:collector/codex_of_knowledge",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanting_table"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.collector.blessed.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.collector.blessed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "used_blessing_table": {
+      "trigger": "eggaddons:use_blessing_table"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

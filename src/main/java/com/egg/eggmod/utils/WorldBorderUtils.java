@@ -1,6 +1,7 @@
 package com.egg.eggmod.utils;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.attachments.base_server.WorldBorderData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +58,9 @@ public class WorldBorderUtils {
         // Логируем действие
         LOGGER.info("Границы мира расширены для игрока {} (UUID: {}). Старый размер: {}, Новый размер: {}", 
                 player.getName().getString(), playerUUID, currentSize, newSize);
+
+        // Триггер достижения
+        EggCriteriaTriggers.BORDER_EXPANSION.get().trigger(player);
 
         return true;
     }

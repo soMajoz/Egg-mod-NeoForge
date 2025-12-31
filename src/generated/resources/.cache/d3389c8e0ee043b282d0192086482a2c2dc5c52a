@@ -1,0 +1,4 @@
+// 1.21.1	2025-11-29T16:51:46.7195581	Global Loot Modifiers : eggaddons
+7aebf3ac76cd88e0d9761dcfafe0c65c520bb41b data/eggaddons/loot_modifiers/add_custom_item_to_bastion.json
+bc9349b8894ff731fde7f204b2202e1722a721b5 data/eggaddons/loot_modifiers/evoker_totem_nerf.json
+8671a22761c2d1f5c95d32576dacd288dc8aa201 data/neoforge/loot_modifiers/global_loot_modifiers.json

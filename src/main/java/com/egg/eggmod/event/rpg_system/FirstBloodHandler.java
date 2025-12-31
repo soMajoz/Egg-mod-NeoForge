@@ -1,5 +1,6 @@
 package com.egg.eggmod.event.rpg_system;
 
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.item.ModItems; // Убедитесь, что импорт монет верный
 import net.minecraft.ChatFormatting;
@@ -10,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class FirstBloodHandler {
@@ -49,6 +49,12 @@ public class FirstBloodHandler {
                 victim.spawnAtLocation(rewardStack);
             }
 
+            // Триггер достижения для золотых монет (если выдали золотую)
+            if (rng == 10) {
+                int totalGoldCoins = countGoldCoins(player);
+                EggCriteriaTriggers.GOLD_COINS.get().trigger(player, totalGoldCoins);
+            }
+
             // 3. ФИКС: Цветокоррекция сообщения
             // Формат: [Мечи] Первая кровь! (Золотой) + Имя моба (Красный)
             MutableComponent message = Component.literal("§6§l⚔ Первая кровь! §r§7Вы впервые убили: ")
@@ -66,5 +72,22 @@ public class FirstBloodHandler {
                     1.2f   // Питч (немного выше обычного, чтобы звучало приятнее)
             );
         }
+    }
+
+    /**
+     * Подсчитывает общее количество золотых монет в инвентаре игрока.
+     */
+    private static int countGoldCoins(ServerPlayer player) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.getItem() == ModItems.GOLD_COIN.get()) {
+                total += stack.getCount();
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.getItem() == ModItems.GOLD_COIN.get()) {
+            total += offhand.getCount();
+        }
+        return total;
     }
 }

@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:fisher/fishing_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:tropical_fish"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.fisher.sea_legend.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.fisher.sea_legend.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fishing_level_50": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "fishing",
+        "level": 50
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

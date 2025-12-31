@@ -1,5 +1,6 @@
 package com.egg.eggmod.commands.shop.config;
 
+import com.egg.eggmod.utils.DebugUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -29,12 +30,17 @@ public class ShopManager {
     private static final Path CONFIG_FILE = CONFIG_DIR.resolve("shop_catalogue.json");
 
     public static void load() {
+        DebugUtils.serverDebug("Loading shop trades from file: %s", CONFIG_FILE);
         trades.clear();
 
         try {
-            if (!Files.exists(CONFIG_DIR)) Files.createDirectories(CONFIG_DIR);
+            if (!Files.exists(CONFIG_DIR)) {
+                DebugUtils.serverDebug("Creating shop config directory: %s", CONFIG_DIR);
+                Files.createDirectories(CONFIG_DIR);
+            }
 
             if (!Files.exists(CONFIG_FILE)) {
+                DebugUtils.serverDebug("Shop config file not found, creating default");
                 createDefaultConfig();
             }
 
@@ -115,7 +121,9 @@ public class ShopManager {
                 }
             }
             System.out.println("EggAddons Shop: Loaded " + trades.size() + " trades.");
+            DebugUtils.serverDebugInfo("Shop trades loaded successfully: %d trades", trades.size());
         } catch (Exception e) {
+            DebugUtils.serverDebugError("Error loading shop trades", e);
             e.printStackTrace();
         }
     }

@@ -1,0 +1,12 @@
+{
+  "type": "eggaddons:evoker_totem_chance",
+  "conditions": [
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type": "minecraft:evoker"
+      }
+    }
+  ]
+}

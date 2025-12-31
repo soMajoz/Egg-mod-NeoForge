@@ -1,0 +1,26 @@
+{
+  "parent": "eggaddons:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:map"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.explorer.border_expander.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.explorer.border_expander.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "top_10_player": {
+      "trigger": "eggaddons:border_expansion"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

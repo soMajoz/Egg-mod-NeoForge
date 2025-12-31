@@ -1,0 +1,19 @@
+{
+  "parent": "eggaddons:music/dj",
+  "display": {
+    "icon": {"id": "minecraft:jukebox"},
+    "title": {"translate": "advancement.eggaddons.music.music_enthusiast.title"},
+    "description": {"translate": "advancement.eggaddons.music.music_enthusiast.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "played_15_discs": {
+      "trigger": "eggaddons:music_disc_played",
+      "conditions": {"count": 15}
+    }
+  },
+  "rewards": {"experience": 100}
+}
+

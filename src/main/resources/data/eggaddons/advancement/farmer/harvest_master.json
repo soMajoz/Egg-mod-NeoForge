@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:farmer/farmer",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_hoe"
+    },
+    "title": {
+      "translate": "advancement.eggaddons.farmer.harvest_master.title"
+    },
+    "description": {
+      "translate": "advancement.eggaddons.farmer.harvest_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "farming_level_25": {
+      "trigger": "eggaddons:skill_level_reached",
+      "conditions": {
+        "skill": "farming",
+        "level": 25
+      }
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

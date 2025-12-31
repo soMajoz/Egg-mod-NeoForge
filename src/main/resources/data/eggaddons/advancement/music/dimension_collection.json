@@ -1,0 +1,30 @@
+{
+  "parent": "eggaddons:music/first_melody",
+  "display": {
+    "icon": {"id": "minecraft:music_disc_otherside"},
+    "title": {"translate": "advancement.eggaddons.music.dimension_collection.title"},
+    "description": {"translate": "advancement.eggaddons.music.dimension_collection.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_pigstep": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_pigstep"}]}
+    },
+    "has_otherside": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_otherside"}]}
+    },
+    "has_relic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:music_disc_relic"}]}
+    }
+  },
+  "requirements": [
+    ["has_pigstep", "has_otherside", "has_relic"]
+  ],
+  "rewards": {"experience": 150}
+}
+

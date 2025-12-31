@@ -1,5 +1,6 @@
 package com.egg.eggmod.commands.rpg_system.utils;
 
+import com.egg.eggmod.advancements.EggCriteriaTriggers;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.chat_feature.PlayerNameHandler;
 import com.egg.eggmod.networking.rpg_system.LevelUpPayload;
@@ -11,6 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.Objects;
 
 public class ProgressionMath {
 
@@ -71,6 +74,22 @@ public class ProgressionMath {
     public static void checkAndRewardSkillLevelUp(ServerPlayer player, PlayerProgression progression, int oldLevel, int newLevel, String skillDisplayName) {
         if (newLevel <= oldLevel) return;
 
+        if (Objects.equals(skillDisplayName, "Навык Майнинга")) {
+            EggCriteriaTriggers.SKILL_LEVEL.get().trigger(player, "mining", newLevel);
+        }
+        if (Objects.equals(skillDisplayName, "Навык Боя")) {
+            EggCriteriaTriggers.SKILL_LEVEL.get().trigger(player, "combat", newLevel);
+        }
+        if (Objects.equals(skillDisplayName, "Навык Фермерства")) {
+            EggCriteriaTriggers.SKILL_LEVEL.get().trigger(player, "farming", newLevel);
+        }
+        if (Objects.equals(skillDisplayName, "Навык Рыбалки")) {
+            EggCriteriaTriggers.SKILL_LEVEL.get().trigger(player, "fishing", newLevel);
+        }
+        if (Objects.equals(skillDisplayName, "Навык Торговли")) {
+            EggCriteriaTriggers.SKILL_LEVEL.get().trigger(player, "trading", newLevel);
+        }
+
         // 1. Пакет для визуализации (gui/toast на клиенте)
         PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLevel, skillDisplayName));
 
@@ -113,8 +132,7 @@ public class ProgressionMath {
             // Пакет Level Up
             PacketDistributor.sendToPlayer(player, new LevelUpPayload(newLvl, "Общий Уровень"));
 
-            // Хил
-            player.setHealth(player.getMaxHealth());
+            EggCriteriaTriggers.GLOBAL_LEVEL.get().trigger(player, newLvl);
 
             // Звук (ИСПРАВЛЕНО: приватный)
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.0f);
