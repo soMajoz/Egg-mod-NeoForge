@@ -1,0 +1,21 @@
+{
+  "type": "eggaddons:blessing",
+  "template_level": 2,
+  "base_chance": 0.45,
+  "ingredients": [
+    { "item": "minecraft:emerald" },
+    { "item": "minecraft:emerald" },
+    { "item": "minecraft:diamond" }
+  ],
+  "luck_modifiers": [
+    { "item": { "item": "minecraft:rabbit_foot" }, "bonus": 0.15 },
+    { "item": { "item": "minecraft:diamond" }, "bonus": 0.10 },
+    { "item": { "item": "minecraft:emerald" }, "bonus": 0.08 },
+    { "item": { "item": "minecraft:gold_ingot" }, "bonus": 0.02 }
+  ],
+  "result": {
+    "id": "eggaddons:custom_sample_3",
+    "count": 1
+  }
+}
+
