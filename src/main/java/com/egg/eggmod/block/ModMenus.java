@@ -17,7 +17,11 @@ public class ModMenus {
 
     public static final Supplier<MenuType<BlessingTableMenu>> BLESSING_TABLE_MENU =
             MENUS.register("blessing_table",
-                    () -> new MenuType<>(BlessingTableMenu::new, FeatureFlags.VANILLA_SET));
+                    () -> new MenuType<>((id, inv) -> {
+                        // На клиенте создаем меню с ZERO, но BlockPos можно получить из BlockEntity
+                        // через container, если он BlessingTableBlockEntity
+                        return new BlessingTableMenu(id, inv);
+                    }, FeatureFlags.VANILLA_SET));
 
     public static void register(IEventBus bus) {
         MENUS.register(bus);

@@ -2,6 +2,8 @@ package com.egg.eggmod.networking;
 
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.networking.base_server.AdvancementToastPacket;
+import com.egg.eggmod.networking.blessing.PacketBlessingTableAction;
+import com.egg.eggmod.networking.blessing.PacketSyncBlessingTablePos;
 import com.egg.eggmod.networking.items.true_totem.ClientTotemAnimPayloadHandler;
 import com.egg.eggmod.networking.rpg_system.*;
 import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
@@ -110,6 +112,22 @@ public class CustomPayloadRegister {
                 OpenWelcomeScreenPacket.TYPE,
                 OpenWelcomeScreenPacket.STREAM_CODEC,
                 OpenWelcomeScreenPacket::handle
+        );
+
+        // --- BLESSING TABLE ACTION (Client -> Server) ---
+        DebugUtils.serverDebug("Registering PacketBlessingTableAction");
+        registrar.playToServer(
+                PacketBlessingTableAction.TYPE,
+                PacketBlessingTableAction.STREAM_CODEC,
+                PacketBlessingTableAction::handle
+        );
+
+        // --- BLESSING TABLE SYNC POS (Server -> Client) ---
+        DebugUtils.serverDebug("Registering PacketSyncBlessingTablePos");
+        registrar.playToClient(
+                PacketSyncBlessingTablePos.TYPE,
+                PacketSyncBlessingTablePos.STREAM_CODEC,
+                PacketSyncBlessingTablePos::handle
         );
 
         DebugUtils.serverDebugInfo("All network payload handlers registered successfully");
