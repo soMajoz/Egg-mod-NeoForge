@@ -335,5 +335,13 @@
   "gui.eggaddons.shop.player_shop": "Магазин %s",
   "gui.eggaddons.shop.currency.event": "§dИвент. монет",
   "gui.eggaddons.shop.currency.silver": "§fсеребра",
-  "gui.eggaddons.shop.price": "§7Цена: §f%s %s"
+  "gui.eggaddons.shop.price": "§7Цена: §f%s %s",
+  "block.eggaddons.blessing_table": "Стол благословений",
+  "item.eggaddons.custom_sample": "Шаблон I уровня",
+  "item.eggaddons.custom_sample_2": "Шаблон II уровня",
+  "item.eggaddons.custom_sample_3": "Шаблон III уровня",
+  "item.eggaddons.custom_sample_4": "Шаблон IV уровня",
+  "message.eggaddons.blessing_table.no_recipe": "§cНет рецепта!",
+  "message.eggaddons.blessing_table.success": "§aУспех! (%s%%)",
+  "message.eggaddons.blessing_table.failure": "§cНеудача! (%s%%)"
 }

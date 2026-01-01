@@ -335,5 +335,13 @@
   "gui.eggaddons.shop.player_shop": "%s's Shop",
   "gui.eggaddons.shop.currency.event": "§dEvent Coins",
   "gui.eggaddons.shop.currency.silver": "§fsilver",
-  "gui.eggaddons.shop.price": "§7Price: §f%s %s"
+  "gui.eggaddons.shop.price": "§7Price: §f%s %s",
+  "block.eggaddons.blessing_table": "Blessing Table",
+  "item.eggaddons.custom_sample": "Template Level I",
+  "item.eggaddons.custom_sample_2": "Template Level II",
+  "item.eggaddons.custom_sample_3": "Template Level III",
+  "item.eggaddons.custom_sample_4": "Template Level IV",
+  "message.eggaddons.blessing_table.no_recipe": "§cNo recipe found!",
+  "message.eggaddons.blessing_table.success": "§aSuccess! (%s%%)",
+  "message.eggaddons.blessing_table.failure": "§cFailure! (%s%%)"
 }

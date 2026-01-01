@@ -125,7 +125,7 @@ public class BlessingTableBlockEntity extends BaseContainerBlockEntity {
 
         if (recipeOptional.isEmpty()) {
             System.out.println("SERVER: No recipe found for input!");
-            player.sendSystemMessage(Component.literal("§cНет рецепта!"));
+            player.sendSystemMessage(Component.translatable("message.eggaddons.blessing_table.no_recipe"));
             return;
         }
         
@@ -136,31 +136,41 @@ public class BlessingTableBlockEntity extends BaseContainerBlockEntity {
         float chance = recipe.getBaseChance();
         ItemStack luckStack = this.getItem(6);
         float luckBonus = 0f;
+        int keysToConsume = 0;
 
-        if (!luckStack.isEmpty()) {
-            for (BlessingRecipe.LuckModifier modifier : recipe.getLuckModifiers()) {
-                if (modifier.item().test(luckStack)) {
-                    luckBonus = modifier.bonus();
-                    break; 
-                }
+        if (!luckStack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(luckStack.getItem())
+                .equals(ResourceLocation.parse("minecraft:trial_key"))) {
+            
+            float neededChance = 0.9f - chance;
+            if (neededChance > 0) {
+                 int usefulKeys = (int) Math.ceil(neededChance / 0.05f);
+                 keysToConsume = Math.min(luckStack.getCount(), usefulKeys);
+                 luckBonus = keysToConsume * 0.05f;
             }
         }
 
-        float totalChance = chance + luckBonus;
+        float totalChance = Math.min(0.9f, chance + luckBonus);
         
         // RNG
         boolean success = this.level.random.nextFloat() < totalChance;
         
-        player.sendSystemMessage(Component.literal(success ? "§aУспех! (" + (int)(totalChance*100) + "%)" : "§cНеудача! (" + (int)(totalChance*100) + "%)"));
+        String chanceStr = String.valueOf((int)(totalChance * 100));
+        if (success) {
+            player.sendSystemMessage(Component.translatable("message.eggaddons.blessing_table.success", chanceStr));
+        } else {
+            player.sendSystemMessage(Component.translatable("message.eggaddons.blessing_table.failure", chanceStr));
+        }
 
         // Поглощаем ингредиенты (Слоты 1-5)
         for(int i=1; i<=5; i++) {
-            this.setItem(i, ItemStack.EMPTY);
+            if (!this.getItem(i).isEmpty()) {
+                this.removeItem(i, 1);
+            }
         }
         
-        // Поглощаем предмет удачи (1 шт)
-        if (!luckStack.isEmpty()) {
-            this.removeItem(6, 1);
+        // Поглощаем предмет удачи
+        if (keysToConsume > 0) {
+            this.removeItem(6, keysToConsume);
         }
 
         ItemStack center = this.getItem(0);

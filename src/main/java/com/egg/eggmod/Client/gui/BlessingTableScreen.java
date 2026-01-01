@@ -128,16 +128,13 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
             
             // Добавляем бонус удачи из слота 6
             ItemStack luckStack = this.menu.getContainer().getItem(6);
-            if (!luckStack.isEmpty()) {
-                for (BlessingRecipe.LuckModifier modifier : recipe.getLuckModifiers()) {
-                    if (modifier.item().test(luckStack)) {
-                        chance += modifier.bonus();
-                        break;
-                    }
-                }
+            float luckBonus = 0f;
+            if (!luckStack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(luckStack.getItem())
+                    .equals(ResourceLocation.parse("minecraft:trial_key"))) {
+                luckBonus = luckStack.getCount() * 0.05f;
             }
             
-            cachedChance = Math.min(chance, 1.0f);
+            cachedChance = Math.min(chance + luckBonus, 0.9f);
             lastUpdateTick = currentTick;
             return cachedChance;
         } catch (Exception e) {

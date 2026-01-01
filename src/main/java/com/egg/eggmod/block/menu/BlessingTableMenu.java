@@ -107,7 +107,8 @@ public class BlessingTableMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(container, 6, 147, 110) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return true; // Можно ограничить тегом позже
+                return BuiltInRegistries.ITEM.getKey(stack.getItem())
+                        .equals(ResourceLocation.parse("minecraft:trial_key"));
             }
         });
 
@@ -233,6 +234,18 @@ public class BlessingTableMenu extends AbstractContainerMenu {
             if (index < tableEnd) {
                 if (!this.moveItemStackTo(stackInSlot, tableEnd, hotbarEnd, true)) return ItemStack.EMPTY;
             } else {
+                // Приоритет: Попытка положить в слот удачи (6), если это ключ
+                if (BuiltInRegistries.ITEM.getKey(stackInSlot.getItem()).equals(ResourceLocation.parse("minecraft:trial_key"))) {
+                    if (this.moveItemStackTo(stackInSlot, 6, 7, false)) {
+                         if (stackInSlot.isEmpty()) {
+                             slot.set(ItemStack.EMPTY);
+                             slot.onTake(player, stackInSlot); // Важно вызвать onTake для завершения
+                             return ItemStack.EMPTY;
+                         }
+                         // Если не все перенеслось, продолжаем попытки в другие слоты (хотя для ключа вряд ли)
+                    }
+                }
+
                 if (this.getSlot(0).mayPlace(stackInSlot)) {
                     if (!this.moveItemStackTo(stackInSlot, 0, 1, false)) return ItemStack.EMPTY;
                 } else {
