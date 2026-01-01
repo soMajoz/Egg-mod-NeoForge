@@ -3,6 +3,7 @@ package com.egg.eggmod.datagen;
 import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.item.ModItems;
 import com.egg.eggmod.loot_table.AddItemModifier;
+import com.egg.eggmod.loot_table.ChestLootModifier;
 import com.egg.eggmod.loot_table.EvokerTotemModifier;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.HolderLookup;
@@ -40,6 +41,15 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
                                 EntityPredicate.Builder.entity().of(EntityType.EVOKER).build()
                         ).build()
                 }
+        ));
+        
+        // Добавляем шаблон первого уровня во все сундуки с шансом 4%
+        add("template_level_1_in_all_chests", new ChestLootModifier(
+                new LootItemCondition[] {
+                        // Пустой массив условий - проверка сундуков происходит внутри модификатора
+                },
+                ModItems.CUSTOM_SAMPLE.get(),
+                0.04f // 4% шанс
         ));
     }
 }

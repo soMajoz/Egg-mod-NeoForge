@@ -26,6 +26,9 @@ public class ModLootModifiers {
     public static final Supplier<MapCodec<BestiaryLootModifier>> BESTIARY_LOOT_MODIFIER =
             LOOT_MODIFIER_SERIALIZERS.register("bestiary_loot", BestiaryLootModifier.CODEC);
 
+    public static final Supplier<MapCodec<? extends IGlobalLootModifier>> CHEST_LOOT =
+            LOOT_MODIFIER_SERIALIZERS.register("chest_loot", () -> ChestLootModifier.CODEC);
+
     public static void register(IEventBus eventBus) {
         LOOT_MODIFIER_SERIALIZERS.register(eventBus);
     }

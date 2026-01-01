@@ -21,3 +21,4 @@ public record BlessingRecipeInput(Container container) implements RecipeInput {
     }
 }
 
+
