@@ -1,7 +1,8 @@
 {
   "entries": [
     "eggaddons:add_custom_item_to_bastion",
-    "eggaddons:evoker_totem_nerf"
+    "eggaddons:evoker_totem_nerf",
+    "eggaddons:template_level_1_in_all_chests"
   ],
   "replace": false
 }

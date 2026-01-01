@@ -79,7 +79,7 @@ public class BlessingTableMenu extends AbstractContainerMenu {
 
         // === ЦЕНТР (Слот 0) ===
         // Координаты из успешного коммита: 81, 61
-        this.addSlot(new Slot(container, 0, 80, 61) {
+        this.addSlot(new Slot(container, 0, 81, 61) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());

@@ -1,0 +1,7 @@
+{
+  "type": "eggaddons:chest_loot",
+  "conditions": [],
+  "item": "eggaddons:custom_sample",
+  "chance": 0.04
+}
+

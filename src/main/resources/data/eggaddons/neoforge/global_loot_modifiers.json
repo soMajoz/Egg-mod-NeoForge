@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "eggaddons:bestiary_bonus"
+    "eggaddons:bestiary_bonus",
+    "eggaddons:template_level_1_in_all_chests"
   ]
 }
