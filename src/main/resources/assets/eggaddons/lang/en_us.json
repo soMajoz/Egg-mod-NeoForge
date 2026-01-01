@@ -325,5 +325,15 @@
   "advancement.eggaddons.music.classic_is_better.description": "ALL vanilla discs collected - you've proven that classics are eternal",
 
   "advancement.eggaddons.music.more_discs_complete.title": "Full More Discs Collection",
-  "advancement.eggaddons.music.more_discs_complete.description": "You've collected all More Discs mod discs"
+  "advancement.eggaddons.music.more_discs_complete.description": "You've collected all More Discs mod discs",
+
+  "jei.category.eggaddons.blessing": "Blessing Table",
+  "gui.eggaddons.blessing_table.craft": "Craft",
+  "gui.eggaddons.menu.title": "Egg Menu",
+  "gui.eggaddons.codex.title": "Egg Codex",
+  "gui.eggaddons.shop.server_shop": "Server Shop",
+  "gui.eggaddons.shop.player_shop": "%s's Shop",
+  "gui.eggaddons.shop.currency.event": "§dEvent Coins",
+  "gui.eggaddons.shop.currency.silver": "§fsilver",
+  "gui.eggaddons.shop.price": "§7Price: §f%s %s"
 }

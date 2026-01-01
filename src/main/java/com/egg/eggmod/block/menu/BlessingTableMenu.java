@@ -132,11 +132,37 @@ public class BlessingTableMenu extends AbstractContainerMenu {
         updateTemplateLevel(container.getItem(0));
     }
 
+    public int getAllowedItemCount() {
+        return switch (this.templateLevel) {
+            case 1 -> 2;
+            case 2 -> 3;
+            case 3 -> 4;
+            case 4 -> 5;
+            default -> 0;
+        };
+    }
+
+    public int getUsedSlotsCount() {
+        int count = 0;
+        for (int i = 1; i <= 5; i++) {
+            if (!this.container.getItem(i).isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private void addAroundSlot(int index, int x, int y) {
         this.addSlot(new Slot(container, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return true;
+                // Если в слоте уже есть предмет, можно положить (заменить/стакнуть)
+                if (this.hasItem()) return true;
+                
+                // Если слот пустой, проверяем лимит
+                int limit = getAllowedItemCount();
+                int used = getUsedSlotsCount();
+                return used < limit;
             }
 
             @Override
@@ -146,18 +172,9 @@ public class BlessingTableMenu extends AbstractContainerMenu {
 
             @Override
             public boolean isActive() {
-                // ЛОГИКА
-                int activeCount = switch (templateLevel) {
-                    case 1 -> 2;
-                    case 2 -> 3;
-                    case 3 -> 4;
-                    case 4 -> 5;
-                    default -> 0;
-                };
-                
-                boolean active = index <= activeCount;
-                // LOGGER.info("Slot {} isActive: {} (Level {}, Need {})", index, active, templateLevel, activeCount);
-                return active;
+                // Слоты активны (видны), если есть шаблон.
+                // Блокировка кладения реализована в mayPlace.
+                return !container.getItem(0).isEmpty();
             }
         });
     }
@@ -176,29 +193,23 @@ public class BlessingTableMenu extends AbstractContainerMenu {
         }
         LOGGER.info("DEBUG: New Template Level: {}", templateLevel);
 
-        // Если уровень упал (шаблон убрали), возвращаем предметы из закрывшихся слотов игроку
-        if (this.templateLevel < oldLevel && !this.owner.level().isClientSide) {
-             int activeCount = switch (this.templateLevel) {
-                 case 1 -> 2;
-                 case 2 -> 3;
-                 case 3 -> 4;
-                 case 4 -> 5;
-                 default -> 0;
-             };
-             
-             // Проходим по слотам, которые стали НЕАКТИВНЫМИ
+        // Если шаблон убрали полностью (level -> 0), возвращаем предметы
+        if (this.templateLevel == 0 && oldLevel > 0 && !this.owner.level().isClientSide) {
+             // Проходим по всем слотам ингредиентов (1-5)
              for (int i = 1; i <= 5; i++) {
-                 if (i > activeCount) { // Если индекс больше, чем разрешено -> слот закрылся
-                     ItemStack stack = this.container.getItem(i);
-                     if (!stack.isEmpty()) {
-                         if (!this.owner.getInventory().add(stack)) {
-                             this.owner.drop(stack, false);
-                         }
-                         this.container.setItem(i, ItemStack.EMPTY);
+                 ItemStack stack = this.container.getItem(i);
+                 if (!stack.isEmpty()) {
+                     if (!this.owner.getInventory().add(stack)) {
+                         this.owner.drop(stack, false);
                      }
+                     this.container.setItem(i, ItemStack.EMPTY);
                  }
              }
         }
+    }
+    
+    public int getTemplateLevelValue() {
+        return this.templateLevel;
     }
 
     @Override
@@ -225,7 +236,10 @@ public class BlessingTableMenu extends AbstractContainerMenu {
                 if (this.getSlot(0).mayPlace(stackInSlot)) {
                     if (!this.moveItemStackTo(stackInSlot, 0, 1, false)) return ItemStack.EMPTY;
                 } else {
-                    if (!this.moveItemStackTo(stackInSlot, 1, tableEnd, false)) return ItemStack.EMPTY;
+                    // Перемещаем в слоты ингредиентов (1-5) только если есть шаблон
+                    if (this.getSlot(0).hasItem()) {
+                        if (!this.moveItemStackTo(stackInSlot, 1, tableEnd, false)) return ItemStack.EMPTY;
+                    }
                 }
             }
             if (stackInSlot.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();

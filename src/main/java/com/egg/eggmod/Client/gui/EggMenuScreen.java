@@ -45,7 +45,7 @@ public class EggMenuScreen extends Screen {
     private int skillsListPage = 0;    // Страница СПИСКА навыков (слева)
 
     public EggMenuScreen() {
-        super(Component.literal("Egg Menu"));
+        super(Component.translatable("gui.eggaddons.menu.title"));
     }
 
     @Override

@@ -40,7 +40,9 @@ public class ShopScreen extends Screen {
     private Button btnPrev;
 
     public ShopScreen() {
-        super(Component.literal(currentShopOwner.isEmpty() ? "Магазин Сервера" : "Магазин " + currentShopOwner));
+        super(currentShopOwner.isEmpty() 
+            ? Component.translatable("gui.eggaddons.shop.server_shop") 
+            : Component.translatable("gui.eggaddons.shop.player_shop", currentShopOwner));
     }
 
     @Override
@@ -126,8 +128,11 @@ public class ShopScreen extends Screen {
                 // Добавляем цену автоматически ТОЛЬКО для Админского магазина.
                 // Для магазина игрока цена уже добавлена в description внутри ShopCommands.
                 if (currentShopOwner.isEmpty()) {
-                    String currencyName = trade.isEventCurrency ? "§dИвент. монет" : "§fсеребра";
-                    tooltip.add(Component.literal("§7Цена: §f" + trade.cost + " " + currencyName));
+                    Component currencyName = trade.isEventCurrency 
+                        ? Component.translatable("gui.eggaddons.shop.currency.event") 
+                        : Component.translatable("gui.eggaddons.shop.currency.silver");
+                    
+                    tooltip.add(Component.translatable("gui.eggaddons.shop.price", trade.cost, currencyName));
                 }
 
                 graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);

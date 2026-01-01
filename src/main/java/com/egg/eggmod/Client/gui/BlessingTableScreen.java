@@ -153,6 +153,44 @@ public class BlessingTableScreen extends AbstractContainerScreen<BlessingTableMe
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
         
+        // Отрисовка "замочков" на недоступных слотах
+        ItemStack template = this.menu.getSlot(0).getItem();
+        if (!template.isEmpty()) {
+            int limit = this.menu.getAllowedItemCount();
+            int used = this.menu.getUsedSlotsCount();
+            
+            // Если достигнут лимит, блокируем оставшиеся пустые слоты
+            if (used >= limit) {
+                // Проходим по слотам 1-5
+                for (int i = 1; i <= 5; i++) {
+                    net.minecraft.world.inventory.Slot slot = this.menu.getSlot(i);
+                    // Блокируем, только если слот пуст
+                    if (!slot.hasItem()) {
+                        int sx = this.leftPos + slot.x;
+                        int sy = this.topPos + slot.y;
+                        
+                        RenderSystem.enableBlend();
+                        // Затемнение (черный полупрозрачный)
+                        graphics.fill(sx, sy, sx + 16, sy + 16, 0xA0000000);
+                        
+                        // Красный замочек (условный рисунок кодом)
+                        // Центр 8,8
+                        int cx = sx + 8;
+                        int cy = sy + 8;
+                        
+                        // Тело замка (красный прямоугольник)
+                        graphics.fill(cx - 3, cy - 1, cx + 3, cy + 4, 0xFFFF0000);
+                        // Дужка замка (красная линия сверху)
+                        graphics.fill(cx - 2, cy - 3, cx + 2, cy - 1, 0xFFFF0000); // Верхняя часть
+                        graphics.fill(cx - 2, cy - 3, cx - 1, cy - 1, 0xFFFF0000); // Левая ножка дужки
+                        graphics.fill(cx + 1, cy - 3, cx + 2, cy - 1, 0xFFFF0000); // Правая ножка дужки
+                        
+                        RenderSystem.disableBlend();
+                    }
+                }
+            }
+        }
+        
         int x = this.leftPos;
         int y = this.topPos;
         int btnX = x + 70;

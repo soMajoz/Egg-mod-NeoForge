@@ -47,7 +47,7 @@ public class CodexScreen extends Screen {
 
     // Удобный конструктор с обычной строкой
     public CodexScreen(String rawText) {
-        super(Component.literal("Egg Codex"));
+        super(Component.translatable("gui.eggaddons.codex.title"));
         this.allLines = null; // разобьём в init()
         this.rawText = rawText;
     }

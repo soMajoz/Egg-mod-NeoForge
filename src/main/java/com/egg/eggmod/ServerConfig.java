@@ -179,7 +179,9 @@ public final class ServerConfig {
 
     // --------- Validators ----------
     private static boolean isValidId(String s) {
+        if (s == null) return false;
         String t = s.strip();
+        if (t.isEmpty()) return false;
         try { ResourceLocation.parse(t); return true; } catch (Exception e) { return false; }
     }
 
@@ -219,10 +221,12 @@ public final class ServerConfig {
         for (String raw : LIMITS_LIST.get()) {
             if (raw == null) { bad++; continue; }
             String s = raw.strip();
+            if (s.isEmpty()) { bad++; continue; }
             int eq = s.indexOf('=');
             if (eq <= 0 || eq == s.length() - 1) { bad++; continue; }
             String idStr = s.substring(0, eq).strip();
             String numStr = s.substring(eq + 1).strip();
+            if (idStr.isEmpty() || numStr.isEmpty()) { bad++; continue; }
             try {
                 var id = ResourceLocation.parse(idStr);
                 int firstDisallowed = Integer.parseInt(numStr);
@@ -243,6 +247,7 @@ public final class ServerConfig {
         for (String raw : BANNED_ITEMS_LIST.get()) {
             if (raw == null) { bad++; continue; }
             String s = raw.strip();
+            if (s.isEmpty()) { bad++; continue; }
             try {
                 var id = ResourceLocation.parse(s);
                 out.add(id); ok++;
@@ -261,6 +266,7 @@ public final class ServerConfig {
         for (String raw : BANNED_RECIPES_LIST.get()) {
             if (raw == null) { bad++; continue; }
             String s = raw.strip();
+            if (s.isEmpty()) { bad++; continue; }
             try {
                 var id = ResourceLocation.parse(s);
                 BANNED_RECIPE_IDS.add(id);

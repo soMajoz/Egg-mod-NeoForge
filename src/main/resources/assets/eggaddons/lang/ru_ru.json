@@ -325,5 +325,15 @@
   "advancement.eggaddons.music.classic_is_better.description": "ВСЕ ванильные пластинки собраны - ты доказал, что классика вечна",
 
   "advancement.eggaddons.music.more_discs_complete.title": "Полная коллекция More Discs",
-  "advancement.eggaddons.music.more_discs_complete.description": "Ты собрал все диски из мода More Discs"
+  "advancement.eggaddons.music.more_discs_complete.description": "Ты собрал все диски из мода More Discs",
+
+  "jei.category.eggaddons.blessing": "Стол благословения",
+  "gui.eggaddons.blessing_table.craft": "Создать",
+  "gui.eggaddons.menu.title": "Меню Egg",
+  "gui.eggaddons.codex.title": "Кодекс Яйца",
+  "gui.eggaddons.shop.server_shop": "Магазин Сервера",
+  "gui.eggaddons.shop.player_shop": "Магазин %s",
+  "gui.eggaddons.shop.currency.event": "§dИвент. монет",
+  "gui.eggaddons.shop.currency.silver": "§fсеребра",
+  "gui.eggaddons.shop.price": "§7Цена: §f%s %s"
 }

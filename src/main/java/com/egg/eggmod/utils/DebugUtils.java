@@ -57,7 +57,7 @@ public class DebugUtils {
      */
     public static void serverDebug(String format, Object... args) {
         if (isServerDebugEnabled()) {
-            LOGGER.debug("[ServerDebug] " + format, args);
+            LOGGER.debug("[ServerDebug] {}", String.format(format, args));
         }
     }
     
@@ -78,7 +78,7 @@ public class DebugUtils {
      */
     public static void serverDebugInfo(String format, Object... args) {
         if (isServerDebugEnabled()) {
-            LOGGER.info("[ServerDebug] " + format, args);
+            LOGGER.info("[ServerDebug] {}", String.format(format, args));
         }
     }
     
@@ -99,7 +99,7 @@ public class DebugUtils {
      */
     public static void serverDebugWarn(String format, Object... args) {
         if (isServerDebugEnabled()) {
-            LOGGER.warn("[ServerDebug] " + format, args);
+            LOGGER.warn("[ServerDebug] {}", String.format(format, args));
         }
     }
     
@@ -158,7 +158,7 @@ public class DebugUtils {
      */
     public static void clientDebug(String format, Object... args) {
         if (isClientDebugEnabled()) {
-            LOGGER.debug("[ClientDebug] " + format, args);
+            LOGGER.debug("[ClientDebug] {}", String.format(format, args));
         }
     }
     
@@ -179,7 +179,7 @@ public class DebugUtils {
      */
     public static void clientDebugInfo(String format, Object... args) {
         if (isClientDebugEnabled()) {
-            LOGGER.info("[ClientDebug] " + format, args);
+            LOGGER.info("[ClientDebug] {}", String.format(format, args));
         }
     }
     
@@ -200,7 +200,7 @@ public class DebugUtils {
      */
     public static void clientDebugWarn(String format, Object... args) {
         if (isClientDebugEnabled()) {
-            LOGGER.warn("[ClientDebug] " + format, args);
+            LOGGER.warn("[ClientDebug] {}", String.format(format, args));
         }
     }
     
