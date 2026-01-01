@@ -8,6 +8,7 @@ import net.neoforged.fml.ModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.swing.*;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.nio.file.*;
@@ -95,50 +96,76 @@ public class UpdateChecker {
         Path tempFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar.tmp");
         Path finalFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar");
         
-        // Check if the file already exists (maybe downloaded but not applied?)
+        boolean alreadyDownloaded = false;
         if (Files.exists(finalFile)) {
-             LOGGER.info("New version already downloaded. Please restart the game.");
-             return;
-        }
-
-        HttpURLConnection downloadConn = (HttpURLConnection) java.net.URI.create(DOWNLOAD_URL).toURL().openConnection();
-        downloadConn.setRequestProperty("User-Agent", "EggMod-UpdateChecker");
-        
-        try (InputStream in = downloadConn.getInputStream();
-             OutputStream out = Files.newOutputStream(tempFile)) {
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
+             LOGGER.info("New version already downloaded.");
+             alreadyDownloaded = true;
+        } else {
+            // Скачиваем обновление
+            HttpURLConnection downloadConn = (HttpURLConnection) java.net.URI.create(DOWNLOAD_URL).toURL().openConnection();
+            downloadConn.setRequestProperty("User-Agent", "EggMod-UpdateChecker");
+            
+            try (InputStream in = downloadConn.getInputStream();
+                 OutputStream out = Files.newOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
             }
-        }
-        
-        Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
-        LOGGER.info("Update downloaded: {}", finalFile.getFileName());
-        
-        // Attempt to rename/delete old versions
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(modsDir, "eggaddons-*.jar")) {
-            for (Path file : stream) {
-                if (!file.equals(finalFile)) {
-                    try {
-                        // Try to rename to .old so it's ignored next launch
-                        Path oldFile = file.resolveSibling(file.getFileName().toString() + ".old");
-                        Files.move(file, oldFile, StandardCopyOption.REPLACE_EXISTING);
-                        LOGGER.info("Disabled old version: {} -> {}", file.getFileName(), oldFile.getFileName());
-                    } catch (IOException e) {
-                        LOGGER.warn("Could not disable old version {}: {}", file.getFileName(), e.getMessage());
+            
+            Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.info("Update downloaded: {}", finalFile.getFileName());
+
+            // Пытаемся отключить старые версии переименованием
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(modsDir, "eggaddons-*.jar")) {
+                for (Path file : stream) {
+                    if (!file.equals(finalFile)) {
+                        try {
+                            Path oldFile = file.resolveSibling(file.getFileName().toString() + ".old");
+                            Files.move(file, oldFile, StandardCopyOption.REPLACE_EXISTING);
+                            LOGGER.info("Disabled old version: {} -> {}", file.getFileName(), oldFile.getFileName());
+                        } catch (IOException e) {
+                            LOGGER.warn("Could not disable old version {}: {}", file.getFileName(), e.getMessage());
+                        }
                     }
                 }
             }
         }
-        
-        LOGGER.error("#######################################################");
-        LOGGER.error("UPDATE INSTALLED: v{} -> v{}", currentVersion, latestVersion);
-        LOGGER.error("PLEASE RESTART THE GAME TO APPLY THE UPDATE.");
-        LOGGER.error("#######################################################");
-        
-        // We can throw an exception to crash the game purposefully and force a restart,
-        // which is often what users want for "auto-update on startup".
-        // throw new RuntimeException("Update installed. Please restart Minecraft.");
+
+        // Показываем окно пользователю
+        String message = String.format(
+            "Доступна новая версия мода EggAddons (v%s)!\n\n" +
+            "Обновление успешно скачано.\n" +
+            "Нажмите ОК, чтобы закрыть игру. Перезапустите её вручную для применения обновления.\n" +
+            "Или закройте это окно, чтобы продолжить играть на текущей версии (v%s).",
+            latestVersion, currentVersion
+        );
+
+        // Используем SwingUtilities.invokeLater чтобы не блокировать текущий поток,
+        // но окно будет модальным, так что оно заблокирует ввод пока открыто
+        SwingUtilities.invokeLater(() -> {
+            try {
+                // Пытаемся сделать окно всегда поверх остальных
+                JDialog dialog = new JDialog();
+                dialog.setAlwaysOnTop(true);
+                
+                int choice = JOptionPane.showConfirmDialog(
+                    dialog,
+                    message,
+                    "EggAddons Update",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+                
+                if (choice == JOptionPane.OK_OPTION) {
+                    LOGGER.info("User accepted update restart. Closing game.");
+                    System.exit(0);
+                }
+            } catch (Exception e) {
+                // Fallback если Swing не работает (headless environment)
+                LOGGER.error("Failed to show update dialog", e);
+            }
+        });
     }
 }
