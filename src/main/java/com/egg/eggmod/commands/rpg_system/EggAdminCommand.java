@@ -115,6 +115,58 @@ public class EggAdminCommand {
                         )
                 )
         );
+        
+        // ========== УНИФИЦИРОВАННЫЕ КОМАНДЫ /eggadmin ==========
+        registerUnifiedCommands(dispatcher);
+    }
+    
+    // ========== РЕГИСТРАЦИЯ УНИФИЦИРОВАННЫХ КОМАНД ==========
+    
+    private static void registerUnifiedCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // /eggadmin rpg - управление RPG системой
+        dispatcher.register(Commands.literal("eggadmin")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("rpg")
+                        .then(Commands.literal("xp")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                        .executes(ctx -> modifyGlobalXp(ctx, 1)))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                        .executes(ctx -> modifyGlobalXp(ctx, -1)))))
+                        )
+                        .then(Commands.literal("skill")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("skill", StringArgumentType.word())
+                                                        .suggests(SKILL_SUGGESTIONS)
+                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                                .executes(ctx -> modifySkillXp(ctx, 1)))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("skill", StringArgumentType.word())
+                                                        .suggests(SKILL_SUGGESTIONS)
+                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                                .executes(ctx -> modifySkillXp(ctx, -1)))))
+                        )
+                        .then(Commands.literal("bestiary")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
+                                                        .suggests(MOB_SUGGESTIONS)
+                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                                .executes(ctx -> modifyMobKills(ctx, 1)))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
+                                                        .suggests(MOB_SUGGESTIONS)
+                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                                .executes(ctx -> modifyMobKills(ctx, -1))))))
+                        )
+                )
+        ))));
     }
 
     // --- ЛОГИКА ---

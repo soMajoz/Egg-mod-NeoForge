@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -45,8 +46,26 @@ public class ShopManager {
             }
 
             try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
-                JsonArray array = GSON.fromJson(reader, JsonArray.class);
-                if (array == null) return;
+                JsonElement jsonElement = GSON.fromJson(reader, JsonElement.class);
+                
+                // Проверяем, что это действительно массив, а не строка или другой тип
+                if (jsonElement == null) {
+                    DebugUtils.serverDebugError("Shop config file is empty or null", null);
+                    createDefaultConfig();
+                    return;
+                }
+                
+                if (!jsonElement.isJsonArray()) {
+                    DebugUtils.serverDebugError("Shop config file does not contain a JSON array. Found: " + jsonElement.getClass().getSimpleName(), null);
+                    System.err.println("ERROR: shop_catalogue.json должен содержать JSON массив [], но содержит: " + jsonElement.getClass().getSimpleName());
+                    System.err.println("Содержимое файла начинается с: " + (jsonElement.isJsonPrimitive() ? jsonElement.getAsString().substring(0, Math.min(100, jsonElement.getAsString().length())) : jsonElement.toString().substring(0, Math.min(100, jsonElement.toString().length()))));
+                    // Создаем новый файл с дефолтными значениями
+                    createDefaultConfig();
+                    return;
+                }
+                
+                JsonArray array = jsonElement.getAsJsonArray();
+                if (array == null || array.size() == 0) return;
 
                 // Создаем RegistryAccess для правильной работы с тегами в 1.21
                 var registryAccess = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
@@ -122,8 +141,22 @@ public class ShopManager {
             }
             System.out.println("EggAddons Shop: Loaded " + trades.size() + " trades.");
             DebugUtils.serverDebugInfo("Shop trades loaded successfully: %d trades", trades.size());
+        } catch (JsonParseException e) {
+            System.err.println("ERROR: Не удалось распарсить shop_catalogue.json. Файл поврежден или имеет неправильный формат.");
+            System.err.println("Ошибка: " + e.getMessage());
+            DebugUtils.serverDebugError("JSON parsing error in shop config", e);
+            e.printStackTrace();
+            // Пытаемся создать дефолтный конфиг
+            try {
+                System.err.println("Пытаемся создать новый файл с дефолтными значениями...");
+                createDefaultConfig();
+            } catch (Exception ex) {
+                System.err.println("Не удалось создать дефолтный конфиг: " + ex.getMessage());
+                ex.printStackTrace();
+            }
         } catch (Exception e) {
             DebugUtils.serverDebugError("Error loading shop trades", e);
+            System.err.println("ERROR: Ошибка при загрузке shop_catalogue.json: " + e.getMessage());
             e.printStackTrace();
         }
     }

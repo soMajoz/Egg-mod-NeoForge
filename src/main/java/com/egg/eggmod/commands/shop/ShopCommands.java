@@ -757,6 +757,528 @@ public class ShopCommands {
                             return 1;
                         })));
 
+        // ========== УНИФИЦИРОВАННЫЕ КОМАНДЫ /egg и /eggadmin ==========
+        registerUnifiedCommands(dispatcher);
+
+    }
+
+    // ========== РЕГИСТРАЦИЯ УНИФИЦИРОВАННЫХ КОМАНД ==========
+    
+    private static void registerUnifiedCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // ========== ПОЛЬЗОВАТЕЛЬСКИЕ КОМАНДЫ /egg ==========
+        
+        // /egg shop - открыть магазин
+        dispatcher.register(Commands.literal("egg")
+                .then(Commands.literal("shop")
+                        // /egg shop - админский магазин
+                        .executes(ctx -> {
+                            if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) return 0;
+                            List<ShopTrade> trades = ShopManager.getTrades();
+                            PacketDistributor.sendToPlayer(player, new OpenShopScreenPacket(trades, ""));
+                            return 1;
+                        })
+                        // /egg shop <targetName> - магазин игрока
+                        .then(Commands.argument("targetName", StringArgumentType.word())
+                                .suggests(SUGGEST_SHOP_OWNERS_HERE)
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    String targetName = StringArgumentType.getString(ctx, "targetName");
+
+                                    ServerLevel level = player.serverLevel();
+                                    ShopConfigData cfg = ShopConfigData.get(level);
+                                    ShopCuboid c = cfg.getAt(player.blockPosition());
+                                    if (c == null || !c.active) {
+                                        player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!"));
+                                        return 0;
+                                    }
+
+                                    PlayerShopData data = PlayerShopData.get(level);
+                                    PlayerShopData.PlayerShop targetShop = null;
+                                    for (PlayerShopData.PlayerShop s : data.getAllShops()) {
+                                        if (s.cuboidId.equals(c.id) && s.ownerName.equalsIgnoreCase(targetName)) {
+                                            targetShop = s;
+                                            break;
+                                        }
+                                    }
+
+                                    if (targetShop == null) {
+                                        player.sendSystemMessage(Component.literal("Магазин игрока " + targetName +
+                                                " в этом доме не найден."));
+                                    } else {
+                                        List<ShopTrade> clientTrades = getPlayerShopTrades(targetShop);
+                                        PacketDistributor.sendToPlayer(player, new OpenShopScreenPacket(clientTrades, targetName));
+                                    }
+                                    return 1;
+                                }))
+                        // /egg shop house list - список моих домов
+                        .then(Commands.literal("house")
+                                .then(Commands.literal("list")
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            String playerName = player.getName().getString();
+                                            ServerLevel level = ctx.getSource().getLevel();
+                                            ShopConfigData cfg = ShopConfigData.get(level);
+                                            List<ShopCuboid> list = cfg.getCuboids();
+                                            boolean foundAny = false;
+                                            int i = 1;
+                                            ctx.getSource().sendSystemMessage(Component.literal("--- Ваши торговые дома ---").withStyle(ChatFormatting.YELLOW));
+                                            for (ShopCuboid c : list) {
+                                                if (c.ownerName != null && c.ownerName.equals(playerName)) {
+                                                    Component line = Component.literal("#" + i + " ")
+                                                            .append(Component.literal("[" + c.id + "] ").withStyle(ChatFormatting.GRAY))
+                                                            .append(Component.literal(c.active ? "АКТИВЕН " : "ВЫКЛЮЧЕН ").withStyle(c.active ? ChatFormatting.GREEN : ChatFormatting.RED))
+                                                            .append(Component.literal("Налог: " + c.taxPercent + "%").withStyle(ChatFormatting.AQUA));
+                                                    ctx.getSource().sendSystemMessage(line);
+                                                    foundAny = true;
+                                                    i++;
+                                                }
+                                            }
+                                            if (!foundAny) {
+                                                ctx.getSource().sendSystemMessage(Component.literal("У вас нет торговых домов.").withStyle(ChatFormatting.RED));
+                                            }
+                                            return 1;
+                                        }))
+                                // /egg shop house tax <cuboidId> <percent>
+                                .then(Commands.literal("tax")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_MY_CUBOIDS)
+                                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 50))
+                                                        .executes(ctx -> {
+                                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                            String id = StringArgumentType.getString(ctx, "cuboidId");
+                                                            int percent = IntegerArgumentType.getInteger(ctx, "percent");
+                                                            ShopConfigData cfg = ShopConfigData.get(player.serverLevel());
+                                                            ShopCuboid c = cfg.getById(id);
+                                                            if (c == null) {
+                                                                player.sendSystemMessage(Component.literal("Дом не найден."));
+                                                                return 0;
+                                                            }
+                                                            if (c.owner == null || !c.owner.equals(player.getUUID())) {
+                                                                player.sendSystemMessage(Component.literal("Вы не владелец этого дома."));
+                                                                return 0;
+                                                            }
+                                                            c.taxPercent = percent;
+                                                            cfg.setDirty();
+                                                            player.sendSystemMessage(Component.literal("Комиссия дома " + id + " установлена: " + percent + "%"));
+                                                            return 1;
+                                                        }))))
+                                // /egg shop house collect <cuboidId>
+                                .then(Commands.literal("collect")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_MY_CUBOIDS)
+                                                .executes(ctx -> {
+                                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                    String id = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ShopConfigData cfg = ShopConfigData.get(player.serverLevel());
+                                                    ShopCuboid c = cfg.getById(id);
+                                                    if (c == null) {
+                                                        player.sendSystemMessage(Component.literal("Дом не найден."));
+                                                        return 0;
+                                                    }
+                                                    if (c.owner == null || !c.owner.equals(player.getUUID())) {
+                                                        player.sendSystemMessage(Component.literal("Вы не владелец этого дома."));
+                                                        return 0;
+                                                    }
+                                                    if (c.houseRevenue <= 0) {
+                                                        player.sendSystemMessage(Component.literal("Комиссия для сбора отсутствует."));
+                                                        return 0;
+                                                    }
+                                                    int amount = c.houseRevenue;
+                                                    c.houseRevenue = 0;
+                                                    cfg.setDirty();
+                                                    giveMoney(player, amount);
+                                                    player.sendSystemMessage(Component.literal("Вы собрали " + amount + " серебра комиссии из дома " + id + "."));
+                                                    return 1;
+                                                })))
+                                // /egg shop house collectall
+                                .then(Commands.literal("collectall")
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            ServerLevel level = player.serverLevel();
+                                            PlayerShopData data = PlayerShopData.get(level);
+                                            int total = 0;
+                                            Map<String, Integer> byHouse = new HashMap<>();
+                                            for (PlayerShopData.PlayerShop s : data.getAllShops()) {
+                                                if (!s.ownerId.equals(player.getUUID())) continue;
+                                                if (s.collectedRevenue <= 0) continue;
+                                                total += s.collectedRevenue;
+                                                byHouse.merge(s.cuboidId, s.collectedRevenue, Integer::sum);
+                                                s.collectedRevenue = 0;
+                                            }
+                                            if (total <= 0) {
+                                                player.sendSystemMessage(Component.literal("Нет выручки для сбора."));
+                                                return 0;
+                                            }
+                                            data.setDirty();
+                                            giveMoney(player, total);
+                                            player.sendSystemMessage(Component.literal("Вы собрали всего " + total + " серебра со всех домов:"));
+                                            for (Map.Entry<String, Integer> e : byHouse.entrySet()) {
+                                                player.sendSystemMessage(Component.literal("- Дом " + e.getKey() + ": " + e.getValue() + " серебра"));
+                                            }
+                                            return 1;
+                                        }))
+                                // /egg shop house addtrader <cuboidId> <target>
+                                .then(Commands.literal("addtrader")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_MY_CUBOIDS)
+                                                .then(Commands.argument("target", EntityArgument.player())
+                                                        .executes(ctx -> {
+                                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                            String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                            ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                            ShopCuboid c = cfg.getById(cuboidId);
+                                                            if (c == null) {
+                                                                player.sendSystemMessage(Component.literal("Дом не найден."));
+                                                                return 0;
+                                                            }
+                                                            if (c.owner == null || !c.owner.equals(player.getUUID())) {
+                                                                player.sendSystemMessage(Component.literal("Вы не владелец этого дома."));
+                                                                return 0;
+                                                            }
+                                                            if (cfg.addTrader(c, target.getUUID())) {
+                                                                player.sendSystemMessage(Component.literal("Игрок " + target.getName().getString() + " допущен к дому " + cuboidId));
+                                                            } else {
+                                                                player.sendSystemMessage(Component.literal("Игрок уже имеет доступ к этому дому."));
+                                                            }
+                                                            return 1;
+                                                        }))))
+                        )
+                        // /egg shop item create <name> <price>
+                        .then(Commands.literal("item")
+                                .then(Commands.literal("create")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .then(Commands.argument("price", IntegerArgumentType.integer(1))
+                                                        .executes(ctx -> {
+                                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                            ServerLevel level = player.serverLevel();
+                                                            ShopConfigData cfg = ShopConfigData.get(level);
+                                                            ShopCuboid c = cfg.getAt(player.blockPosition());
+                                                            if (c == null || !c.active) {
+                                                                player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!"));
+                                                                return 0;
+                                                            }
+                                                            PlayerShopData data = PlayerShopData.get(level);
+                                                            PlayerShopData.PlayerShop shop = data.getShopInCuboid(player.getUUID(), c.id);
+                                                            if (shop == null) {
+                                                                player.sendSystemMessage(Component.literal("У вас нет магазина в этом доме!"));
+                                                                return 0;
+                                                            }
+                                                            ItemStack held = player.getMainHandItem();
+                                                            if (held.isEmpty()) {
+                                                                player.sendSystemMessage(Component.literal("Возьмите предмет в руку!"));
+                                                                return 0;
+                                                            }
+                                                            if (isCurrency(held)) {
+                                                                player.sendSystemMessage(Component.literal("§cНельзя продавать валюту!"));
+                                                                return 0;
+                                                            }
+                                                            PlayerProgression progression = player.getData(AttachmentRegistry.PLAYER_PROGRESSION.get());
+                                                            long tradingXp = progression.getSkillXpMap().getOrDefault("trading", 0L);
+                                                            int tradingLevel = ProgressionMath.getTradingLevel(tradingXp);
+                                                            int maxSlots = ProgressionMath.getTradingSlots(tradingLevel);
+                                                            if (shop.lots.size() >= maxSlots) {
+                                                                Component msg = Component.literal("Вы достигли лимита слотов магазина: ")
+                                                                        .append(Component.literal(String.valueOf(maxSlots)).withStyle(ChatFormatting.GOLD))
+                                                                        .append(Component.literal(". Прокачайте навык Торговля для увеличения лимита.").withStyle(ChatFormatting.GRAY));
+                                                                player.sendSystemMessage(msg);
+                                                                return 0;
+                                                            }
+                                                            String name = StringArgumentType.getString(ctx, "name");
+                                                            if (shop.lots.containsKey(name)) {
+                                                                player.sendSystemMessage(Component.literal("Лот с таким именем уже есть!"));
+                                                                return 0;
+                                                            }
+                                                            int price = IntegerArgumentType.getInteger(ctx, "price");
+                                                            ShopLot lot = new ShopLot(held, price);
+                                                            lot.stock.add(held.copy());
+                                                            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                                                            shop.lots.put(name, lot);
+                                                            data.setDirty();
+                                                            player.sendSystemMessage(Component.literal("Лот '" + name + "' создан! Цена: " + price));
+                                                            return 1;
+                                                        }))))
+                                // /egg shop item add <lotId>
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("lotId", StringArgumentType.word())
+                                                .suggests(SUGGEST_MY_LOTS_HERE)
+                                                .executes(ctx -> {
+                                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                    ServerLevel level = player.serverLevel();
+                                                    ShopConfigData cfg = ShopConfigData.get(level);
+                                                    ShopCuboid c = cfg.getAt(player.blockPosition());
+                                                    if (c == null || !c.active) {
+                                                        player.sendSystemMessage(Component.literal("Вы должны быть в активной торговой зоне!"));
+                                                        return 0;
+                                                    }
+                                                    PlayerShopData data = PlayerShopData.get(level);
+                                                    PlayerShopData.PlayerShop shop = data.getShopInCuboid(player.getUUID(), c.id);
+                                                    if (shop == null) {
+                                                        player.sendSystemMessage(Component.literal("У вас нет магазина в этом доме!"));
+                                                        return 0;
+                                                    }
+                                                    String lotId = StringArgumentType.getString(ctx, "lotId");
+                                                    if (!shop.lots.containsKey(lotId)) {
+                                                        player.sendSystemMessage(Component.literal("Лот не найден!"));
+                                                        return 0;
+                                                    }
+                                                    ShopLot lot = shop.lots.get(lotId);
+                                                    ItemStack held = player.getMainHandItem();
+                                                    if (isCurrency(held)) {
+                                                        player.sendSystemMessage(Component.literal("§cНельзя продавать валюту!"));
+                                                        return 0;
+                                                    }
+                                                    if (held.isEmpty() || !ItemStack.isSameItemSameComponents(held, lot.sampleItem)) {
+                                                        player.sendSystemMessage(Component.literal("Предмет в руке не совпадает с лотом!"));
+                                                        return 0;
+                                                    }
+                                                    lot.stock.add(held.copy());
+                                                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                                                    data.setDirty();
+                                                    player.sendSystemMessage(Component.literal("Добавлено " + held.getCount() + " шт. в лот '" + lotId + "'"));
+                                                    return 1;
+                                                })))
+                                // /egg shop item collect <cuboidId>
+                                .then(Commands.literal("collect")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_MY_CUBOIDS)
+                                                .executes(ctx -> {
+                                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                    String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ServerLevel level = player.serverLevel();
+                                                    ShopConfigData cfg = ShopConfigData.get(level);
+                                                    ShopCuboid c = cfg.getById(cuboidId);
+                                                    if (c == null || !c.active) {
+                                                        player.sendSystemMessage(Component.literal("Торговый дом не найден или выключен."));
+                                                        return 0;
+                                                    }
+                                                    PlayerShopData data = PlayerShopData.get(level);
+                                                    PlayerShopData.PlayerShop shop = data.getShopInCuboid(player.getUUID(), cuboidId);
+                                                    if (shop != null && shop.collectedRevenue > 0) {
+                                                        int amount = shop.collectedRevenue;
+                                                        shop.collectedRevenue = 0;
+                                                        data.setDirty();
+                                                        giveMoney(player, amount);
+                                                        player.sendSystemMessage(Component.literal("Вы собрали " + amount + " серебра из дома " + cuboidId + "!"));
+                                                        return 1;
+                                                    } else {
+                                                        player.sendSystemMessage(Component.literal("Нет выручки для сбора."));
+                                                        return 0;
+                                                    }
+                                                })))
+                        )
+                )
+        );
+
+        // ========== АДМИНСКИЕ КОМАНДЫ /eggadmin ==========
+        
+        dispatcher.register(Commands.literal("eggadmin")
+                .requires(s -> s.hasPermission(2))
+                // /eggadmin shop reload
+                .then(Commands.literal("shop")
+                        .then(Commands.literal("reload")
+                                .executes(ctx -> {
+                                    ShopManager.load();
+                                    if (ctx.getSource().getEntity() instanceof ServerPlayer player) {
+                                        player.sendSystemMessage(Component.literal("Конфиг магазина перезагружен!"));
+                                    } else {
+                                        ctx.getSource().sendSuccess(() -> Component.literal("Конфиг магазина перезагружен!"), false);
+                                    }
+                                    return 1;
+                                }))
+                        // /eggadmin shop create <cuboidId> <target>
+                        .then(Commands.literal("create")
+                                .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                        .suggests(SUGGEST_ALL_CUBOIDS)
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .executes(ctx -> {
+                                                    String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                    ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                    ShopCuboid c = cfg.getById(cuboidId);
+                                                    if (c == null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Торговый дом не найден."));
+                                                        return 0;
+                                                    }
+                                                    PlayerShopData data = PlayerShopData.get(ctx.getSource().getLevel());
+                                                    PlayerShopData.PlayerShop shop = data.createShop(target.getUUID(), target.getGameProfile().getName(), cuboidId);
+                                                    if (shop != null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Магазин для " + target.getName().getString() + " создан в доме " + cuboidId + "!"));
+                                                        target.sendSystemMessage(Component.literal("§aВам создан магазин в доме " + cuboidId + "! Используйте /egg shop item create для добавления товаров."));
+                                                    } else {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("У игрока уже есть магазин в этом доме."));
+                                                    }
+                                                    return 1;
+                                                }))))
+                        // /eggadmin shop delete <cuboidId> <target>
+                        .then(Commands.literal("delete")
+                                .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                        .suggests(SUGGEST_ALL_CUBOIDS)
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .executes(ctx -> {
+                                                    String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                    PlayerShopData data = PlayerShopData.get(ctx.getSource().getLevel());
+                                                    data.removeShop(target.getUUID(), cuboidId);
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Магазин игрока " + target.getName().getString() + " в доме " + cuboidId + " удален."));
+                                                    return 1;
+                                                }))))
+                        // /eggadmin shop removeitem <cuboidId> <target> <lotId>
+                        .then(Commands.literal("removeitem")
+                                .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                        .suggests(SUGGEST_ALL_CUBOIDS)
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("lotId", StringArgumentType.word())
+                                                        .suggests((ctx, builder) -> {
+                                                            try {
+                                                                String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                                ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                                PlayerShopData.PlayerShop s = PlayerShopData.get(target.serverLevel()).getShopInCuboid(target.getUUID(), cuboidId);
+                                                                if (s != null) {
+                                                                    SharedSuggestionProvider.suggest(s.lots.keySet(), builder);
+                                                                }
+                                                            } catch (Exception ignored) {}
+                                                            return builder.buildFuture();
+                                                        })
+                                                        .executes(ctx -> {
+                                                            String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                            String lotId = StringArgumentType.getString(ctx, "lotId");
+                                                            PlayerShopData data = PlayerShopData.get(ctx.getSource().getLevel());
+                                                            ShopLot removed = data.removeLot(target.getUUID(), lotId, cuboidId);
+                                                            if (removed != null) {
+                                                                ctx.getSource().sendSystemMessage(Component.literal("Лот '" + lotId + "' удален у игрока " + target.getName().getString() + " в доме " + cuboidId));
+                                                                target.sendSystemMessage(Component.literal("§cАдминистратор удалил ваш лот '" + lotId + "' в доме " + cuboidId + "."));
+                                                            } else {
+                                                                ctx.getSource().sendSystemMessage(Component.literal("Лот не найден."));
+                                                            }
+                                                            return 1;
+                                                        })))))
+                        // /eggadmin shop house create <owner>
+                        .then(Commands.literal("house")
+                                .then(Commands.literal("create")
+                                        .then(Commands.argument("owner", EntityArgument.player())
+                                                .executes(ctx -> {
+                                                    ServerPlayer admin = ctx.getSource().getPlayerOrException();
+                                                    ServerPlayer owner = EntityArgument.getPlayer(ctx, "owner");
+                                                    BlockPos[] sel = getWorldEditSelection(admin);
+                                                    if (sel == null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("§cСначала выделите регион WorldEdit (//wand, ЛКМ/ПКМ), затем: /eggadmin shop house create <игрок>"));
+                                                        return 0;
+                                                    }
+                                                    return createShopCuboid(ctx.getSource(), sel[0], sel[1], owner);
+                                                })))
+                                // /eggadmin shop house list
+                                .then(Commands.literal("list")
+                                        .executes(ctx -> {
+                                            ServerLevel level = ctx.getSource().getLevel();
+                                            ShopConfigData cfg = ShopConfigData.get(level);
+                                            List<ShopCuboid> list = cfg.getCuboids();
+                                            if (list.isEmpty()) {
+                                                ctx.getSource().sendSystemMessage(Component.literal("Нет ни одного торгового дома."));
+                                                return 1;
+                                            }
+                                            int i = 1;
+                                            for (ShopCuboid c : list) {
+                                                Component line = Component.literal("#" + i + " ")
+                                                        .append(Component.literal("[" + c.id + "] ").withStyle(ChatFormatting.GRAY))
+                                                        .append(Component.literal("Владелец: " + c.ownerName + " ").withStyle(ChatFormatting.GOLD))
+                                                        .append(Component.literal(c.active ? "АКТИВЕН " : "ВЫКЛЮЧЕН ").withStyle(c.active ? ChatFormatting.GREEN : ChatFormatting.RED))
+                                                        .append(Component.literal("Налог: " + c.taxPercent + "%").withStyle(ChatFormatting.AQUA));
+                                                ctx.getSource().sendSystemMessage(line);
+                                                i++;
+                                            }
+                                            return 1;
+                                        }))
+                                // /eggadmin shop house info <cuboidId>
+                                .then(Commands.literal("info")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_ALL_CUBOIDS)
+                                                .executes(ctx -> {
+                                                    String id = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                    ShopCuboid c = cfg.getById(id);
+                                                    if (c == null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Дом с таким ID не найден."));
+                                                        return 0;
+                                                    }
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Дом [" + c.id + "]").withStyle(ChatFormatting.GOLD));
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Владелец: " + c.ownerName).withStyle(ChatFormatting.YELLOW));
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Координаты: min " + c.minPos.getX() + " " + c.minPos.getY() + " " + c.minPos.getZ() + " | max " + c.maxPos.getX() + " " + c.maxPos.getY() + " " + c.maxPos.getZ()));
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Статус: " + (c.active ? "АКТИВЕН" : "ВЫКЛЮЧЕН") + ", налог: " + c.taxPercent + "%, накоплено: " + c.houseRevenue + " серебра"));
+                                                    if (!c.allowedTraders.isEmpty()) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Допущенные торговцы: " + c.allowedTraders.size()));
+                                                    } else {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Допущенных торговцев нет."));
+                                                    }
+                                                    return 1;
+                                                })))
+                                // /eggadmin shop house enable <cuboidId>
+                                .then(Commands.literal("enable")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_ALL_CUBOIDS)
+                                                .executes(ctx -> {
+                                                    String id = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                    ShopCuboid c = cfg.getById(id);
+                                                    if (c == null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Дом не найден."));
+                                                        return 0;
+                                                    }
+                                                    cfg.setActive(c, true);
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Дом " + id + " включен."));
+                                                    return 1;
+                                                })))
+                                // /eggadmin shop house disable <cuboidId>
+                                .then(Commands.literal("disable")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_ALL_CUBOIDS)
+                                                .executes(ctx -> {
+                                                    String id = StringArgumentType.getString(ctx, "cuboidId");
+                                                    ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                    ShopCuboid c = cfg.getById(id);
+                                                    if (c == null) {
+                                                        ctx.getSource().sendSystemMessage(Component.literal("Дом не найден."));
+                                                        return 0;
+                                                    }
+                                                    cfg.setActive(c, false);
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Дом " + id + " выключен."));
+                                                    return 1;
+                                                })))
+                                // /eggadmin shop house clear <owner>
+                                .then(Commands.literal("clear")
+                                        .then(Commands.argument("owner", EntityArgument.player())
+                                                .executes(ctx -> {
+                                                    ServerPlayer owner = EntityArgument.getPlayer(ctx, "owner");
+                                                    ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                    cfg.clearByOwner(owner.getUUID());
+                                                    ctx.getSource().sendSystemMessage(Component.literal("Все торговые дома игрока " + owner.getName().getString() + " удалены."));
+                                                    return 1;
+                                                })))
+                                // /eggadmin shop house addtrader <cuboidId> <target>
+                                .then(Commands.literal("addtrader")
+                                        .then(Commands.argument("cuboidId", StringArgumentType.word())
+                                                .suggests(SUGGEST_ALL_CUBOIDS)
+                                                .then(Commands.argument("target", EntityArgument.player())
+                                                        .executes(ctx -> {
+                                                            String cuboidId = StringArgumentType.getString(ctx, "cuboidId");
+                                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                                            ShopConfigData cfg = ShopConfigData.get(ctx.getSource().getLevel());
+                                                            ShopCuboid c = cfg.getById(cuboidId);
+                                                            if (c == null) {
+                                                                ctx.getSource().sendSystemMessage(Component.literal("Кубоид с таким ID не найден."));
+                                                                return 0;
+                                                            }
+                                                            if (cfg.addTrader(c, target.getUUID())) {
+                                                                ctx.getSource().sendSystemMessage(Component.literal("Игрок " + target.getName().getString() + " допущен к дому " + cuboidId));
+                                                            } else {
+                                                                ctx.getSource().sendSystemMessage(Component.literal("Игрок уже имеет доступ к этому дому."));
+                                                            }
+                                                            return 1;
+                                                        }))))
+                        )
+                )
+        );
     }
 
     // ================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ==================

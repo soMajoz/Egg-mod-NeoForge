@@ -29,6 +29,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -79,8 +80,12 @@ public class Eggaddons {
     private void commonSetup(FMLCommonSetupEvent event) {
         DebugUtils.serverDebug("Starting common setup");
         event.enqueueWork(() -> {
-            DebugUtils.serverDebug("Loading shop manager");
-            ShopManager.load();
+            // Загружаем shop только на сервере (не на клиенте), так как он использует серверные компоненты
+            // Проверяем, что мы НЕ на клиенте (т.е. на сервере или в integrated server)
+            if (!FMLEnvironment.dist.isClient()) {
+                DebugUtils.serverDebug("Loading shop manager");
+                ShopManager.load();
+            }
             DebugUtils.serverDebug("Common setup completed");
         });
     }
