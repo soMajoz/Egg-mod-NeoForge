@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "eggaddons:true_totem"
+    },
+    "B": {
+      "item": "create:sturdy_sheet"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_4"
+    },
+    "D": {
+      "item": "minecraft:armadillo_scute"
+    },
+    "E": {
+      "item": "minecraft:diamond_chestplate"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:protection": 4
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "eggaddons:super_alloy"
+    },
+    "B": {
+      "item": "eggaddons:super_alloy"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_5"
+    },
+    "D": {
+      "item": "eggaddons:super_alloy"
+    },
+    "E": {
+      "item": "eggaddons:super_alloy"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:density": 5
+        }
+      }
+    }
+  }
+}

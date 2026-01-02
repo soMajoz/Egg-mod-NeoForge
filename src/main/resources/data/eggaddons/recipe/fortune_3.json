@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "B": {
+      "item": "eggaddons:spressed_gold_block"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_3"
+    },
+    "D": {
+      "item": "eggaddons:spressed_emerald_block"
+    },
+    "E": {
+      "item": "minecraft:diamond_ore"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:fortune": 3
+        }
+      }
+    }
+  }
+}

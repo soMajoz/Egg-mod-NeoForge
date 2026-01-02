@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:slime_ball"
+    },
+    "B": {
+      "item": "minecraft:furnace_minecart"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_3"
+    },
+    "D": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "E": {
+      "item": "minecraft:crossbow"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:quick_charge": 3
+        }
+      }
+    }
+  }
+}

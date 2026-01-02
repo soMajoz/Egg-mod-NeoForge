@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:sea_lantern"
+    },
+    "B": {
+      "item": "minecraft:shears"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample"
+    },
+    "D": {
+      "item": "betterarcheology:diamond_brush"
+    },
+    "E": {
+      "item": "minecraft:honeycomb"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:silk_touch": 1
+        }
+      }
+    }
+  }
+}

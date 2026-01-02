@@ -1,24 +1,23 @@
 {
   "type": "eggaddons:blessing",
   "template_level": 3,
-  "base_chance": 0.40,
+  "base_chance": 0.4,
   "ingredients": [
-    { "item": "minecraft:netherite_ingot" },
-    { "item": "minecraft:emerald" },
-    { "item": "minecraft:diamond" },
-    { "item": "minecraft:diamond" }
-  ],
-  "luck_modifiers": [
-    { "item": { "item": "minecraft:rabbit_foot" }, "bonus": 0.20 },
-    { "item": { "item": "minecraft:netherite_ingot" }, "bonus": 0.15 },
-    { "item": { "item": "minecraft:diamond" }, "bonus": 0.10 },
-    { "item": { "item": "minecraft:emerald" }, "bonus": 0.05 },
-    { "item": { "item": "minecraft:gold_ingot" }, "bonus": 0.02 }
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:golden_carrot"
+    }
   ],
   "result": {
     "id": "eggaddons:custom_sample_4",
     "count": 1
   }
 }
-
-

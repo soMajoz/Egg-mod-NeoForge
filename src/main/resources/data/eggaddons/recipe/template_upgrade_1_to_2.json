@@ -1,25 +1,15 @@
 {
-      "type": "eggaddons:blessing",
-      "template_level": 1,
-      "base_chance": 0.5,
-      "ingredients": [
-        {
-          "item": "minecraft:diamond"
-        },
-        {
-          "item": "minecraft:diamond"
-        }
-      ],
-      "luck_modifiers": [
-        {
-          "item": { "item": "minecraft:rabbit_foot" },
-          "bonus": 0.15
-        },
-        {
-          "item": { "item": "minecraft:diamond" },
-          "bonus": 0.10
-        }
-      ],
+  "type": "eggaddons:blessing",
+  "template_level": 1,
+  "base_chance": 0.5,
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
   "result": {
     "id": "eggaddons:custom_sample_2",
     "count": 1

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:trial_key"
+    },
+    "B": {
+      "item": "minecraft:iron_sword"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_4"
+    },
+    "D": {
+      "item": "farmersdelight:dog_food"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:sharpness": 4
+        }
+      }
+    }
+  }
+}

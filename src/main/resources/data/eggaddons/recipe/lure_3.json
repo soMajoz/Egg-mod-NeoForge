@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:warped_fungus_on_a_stick"
+    },
+    "B": {
+      "item": "aquaculture:note_hook"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_3"
+    },
+    "D": {
+      "item": "aquaculture:redstone_hook"
+    },
+    "E": {
+      "item": "minecraft:tropical_fish"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:lure": 3
+        }
+      }
+    }
+  }
+}

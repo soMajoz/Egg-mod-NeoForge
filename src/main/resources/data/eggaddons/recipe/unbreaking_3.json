@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "B": {
+      "item": "create:sturdy_sheet"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_3"
+    },
+    "D": {
+      "item": "minecraft:golden_apple"
+    },
+    "E": {
+      "item": "eggaddons:super_alloy"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:unbreaking": 3
+        }
+      }
+    }
+  }
+}

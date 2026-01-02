@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "BAB",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "B": {
+      "item": "eggaddons:super_alloy"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample"
+    }
+  },
+  "result": {
+    "id": "eggaddons:blessing_table",
+    "count": 1
+  }
+}

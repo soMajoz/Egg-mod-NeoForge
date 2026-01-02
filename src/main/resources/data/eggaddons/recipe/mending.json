@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "create:blaze_cake"
+    },
+    "B": {
+      "item": "eggaddons:super_alloy"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample"
+    },
+    "D": {
+      "item": "eggaddons:super_alloy"
+    },
+    "E": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:mending": 1
+        }
+      }
+    }
+  }
+}

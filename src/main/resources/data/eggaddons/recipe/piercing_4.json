@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCD",
+    " E "
+  ],
+  "key": {
+    "A": {
+      "item": "supplementaries:crank"
+    },
+    "B": {
+      "item": "minecraft:spectral_arrow"
+    },
+    "C": {
+      "item": "eggaddons:custom_sample_4"
+    },
+    "D": {
+      "item": "minecraft:firework_rocket"
+    },
+    "E": {
+      "item": "immersive_aircraft:heavy_crossbow"
+    }
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "levels": {
+          "minecraft:piercing": 4
+        }
+      }
+    }
+  }
+}
