@@ -91,6 +91,7 @@ public class ModBlocks {
                             .mapColor(MapColor.COLOR_GRAY)
                             .strength(3.0F, 6.0F)
                             .sound(SoundType.STONE)
+                            .lightLevel(state -> 7)
                             .noOcclusion()
             ));
 
