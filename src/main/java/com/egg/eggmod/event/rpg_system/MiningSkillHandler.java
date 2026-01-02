@@ -6,7 +6,9 @@ import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
 import com.egg.eggmod.utils.DebugUtils;
+import com.egg.eggmod.utils.PlacedBlockTracker;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -51,7 +53,20 @@ public class MiningSkillHandler {
             else if (state.is(BlockTags.REDSTONE_ORES)) xpToGive = 30;
             else xpToGive = 1; // За обычный камень/булыжник/глубинный сланец
 
+            // Проверка: опыт дается только за натурально сгенерированные блоки
+            // Если блок был поставлен игроком, не даем опыт
             if (xpToGive > 0) {
+                BlockPos pos = event.getPos();
+                // Проверяем, был ли блок поставлен этим же игроком
+                if (PlacedBlockTracker.wasPlacedByPlayer(player.level(), pos, player)) {
+                    DebugUtils.serverDebug("Block %s at %s was placed by player %s, skipping XP", 
+                            state.getBlock().toString(), pos.toString(), player.getName().getString());
+                    // Удаляем блок из трекера после проверки
+                    PlacedBlockTracker.removePlaced(player.level(), pos);
+                    return; // Блок был поставлен этим игроком, не даем опыт
+                }
+                // Удаляем блок из трекера после проверки (если он был там)
+                PlacedBlockTracker.removePlaced(player.level(), pos);
                 DebugUtils.serverDebug("Giving %d mining XP to player %s for block %s", 
                         xpToGive, player.getName().getString(), state.getBlock().toString());
                 addMiningXp(player, xpToGive);

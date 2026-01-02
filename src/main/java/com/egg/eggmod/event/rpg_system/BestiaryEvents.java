@@ -227,25 +227,8 @@ public class BestiaryEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerClone(PlayerEvent.Clone event) {
-        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) return;
-        if (!(event.getOriginal() instanceof ServerPlayer oldPlayer)) return;
-
-        var oldProg = oldPlayer.getData(AttachmentRegistry.PLAYER_PROGRESSION);
-        var newProg = newPlayer.getData(AttachmentRegistry.PLAYER_PROGRESSION);
-
-        // скопировать все нужные поля
-        newProg.setEggXp(oldProg.getEggXp());
-        newProg.getSkillXpMap().clear();
-        newProg.getSkillXpMap().putAll(oldProg.getSkillXpMap());
-        newProg.getMobKillsMap().clear();
-        newProg.getMobKillsMap().putAll(oldProg.getMobKillsMap());
-        // + если есть firstKillClaimed – аналогично
-
-        // и только после копирования:
-        syncAllData(newPlayer);
-    }
+    // Обработчик клонирования перенесен в PlayerCloneHandler
+    // для централизованного управления копированием всех данных игрока
 
     private static void syncAllData(ServerPlayer player) {
         var p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);

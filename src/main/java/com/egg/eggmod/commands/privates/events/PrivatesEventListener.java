@@ -4,6 +4,7 @@ import com.egg.eggmod.Eggaddons;
 import com.egg.eggmod.commands.privates.config.Claim;
 import com.egg.eggmod.commands.privates.config.ClaimsManager;
 import com.egg.eggmod.commands.privates.utils.PrivateWarningDisplay;
+import com.egg.eggmod.utils.PlacedBlockTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -89,6 +90,9 @@ public class PrivatesEventListener {
         String playerUUID = player.getStringUUID().toLowerCase();
         BlockPos pos = event.getPos();
 
+        // Удаление из трекера теперь происходит в хендлерах навыков
+        // для гарантии правильного порядка проверки
+
         Claim claim = ClaimsManager.getClaimAt(pos.getX(), pos.getY(), pos.getZ());
         if (claim != null && !claim.hasAccess(playerUUID)) {
             PrivateWarningDisplay.showPrivateWarning(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, claim.ownerName);
@@ -102,6 +106,9 @@ public class PrivatesEventListener {
 
         String playerUUID = player.getStringUUID().toLowerCase();
         BlockPos pos = event.getPos();
+
+        // Регистрируем блок как поставленный игроком
+        PlacedBlockTracker.markAsPlaced(level, pos, player);
 
         Claim claim = ClaimsManager.getClaimAt(pos.getX(), pos.getY(), pos.getZ());
         if (claim != null && !claim.hasAccess(playerUUID)) {

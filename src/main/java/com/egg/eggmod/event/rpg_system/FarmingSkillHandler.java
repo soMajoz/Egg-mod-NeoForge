@@ -5,11 +5,10 @@ import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
 import com.egg.eggmod.attachments.rpg_system.PlayerProgression;
 import com.egg.eggmod.commands.rpg_system.utils.ProgressionMath;
 import com.egg.eggmod.networking.rpg_system.SyncDataPayload;
-import net.minecraft.ChatFormatting;
+import com.egg.eggmod.utils.PlacedBlockTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,7 +69,16 @@ public class FarmingSkillHandler {
             bonusDrop = new ItemStack(Items.PUMPKIN);
         }
 
+        // Проверка: опыт дается только за натурально сгенерированные блоки
+        // Если блок был поставлен игроком, не даем опыт
         if (isMature && xpToGive > 0) {
+            BlockPos pos = event.getPos();
+            // Проверяем, был ли блок поставлен этим же игроком
+            if (PlacedBlockTracker.wasPlacedByPlayer(player.level(), pos, player)) {
+                return; // Блок был поставлен этим игроком, не даем опыт
+            }
+            // Удаляем блок из трекера после проверки (если он был там)
+            PlacedBlockTracker.removePlaced(player.level(), pos);
             PlayerProgression p = player.getData(AttachmentRegistry.PLAYER_PROGRESSION);
 
             // --- Выдача опыта ---
@@ -95,7 +103,6 @@ public class FarmingSkillHandler {
             float bonusChance = oldLevel * 0.005f; // Ур 50 * 0.005 = 0.25 (25%)
 
             if (!bonusDrop.isEmpty() && player.getRandom().nextFloat() < bonusChance) {
-                BlockPos pos = event.getPos();
                 ItemEntity entity = new ItemEntity(player.level(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, bonusDrop);
                 entity.setDefaultPickUpDelay();
                 player.level().addFreshEntity(entity);
