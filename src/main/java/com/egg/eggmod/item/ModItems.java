@@ -91,7 +91,7 @@ public class ModItems {
     public static final DeferredItem<Item> NETHERITE_SAMPLE = ITEMS.register("netherite_sample",
             () -> new netherite_sample(new Item.Properties()
                     .rarity(Rarity.EPIC)
-                    .stacksTo(1)));
+                    .stacksTo(64)));
 
     public static final DeferredItem<Item> EGG_CODEX = ITEMS.register("egg_codex",
             () -> new CodexBook(new Item.Properties()));
