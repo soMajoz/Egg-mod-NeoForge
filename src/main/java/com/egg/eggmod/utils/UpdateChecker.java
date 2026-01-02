@@ -7,8 +7,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.ModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
-import javax.swing.*;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.nio.file.*;
@@ -133,39 +133,33 @@ public class UpdateChecker {
             }
         }
 
-        // Показываем окно пользователю
+        // Показываем нативное окно через TinyFileDialogs
         String message = String.format(
-            "Доступна новая версия мода EggAddons (v%s)!\n\n" +
-            "Обновление успешно скачано.\n" +
-            "Нажмите ОК, чтобы закрыть игру. Перезапустите её вручную для применения обновления.\n" +
-            "Или закройте это окно, чтобы продолжить играть на текущей версии (v%s).",
+            "New version available: v%s\n\n" +
+            "Update has been downloaded.\n" +
+            "Click OK to close the game (restart manually to apply).\n" +
+            "Click Cancel to continue playing on v%s.",
             latestVersion, currentVersion
         );
 
-        // Используем SwingUtilities.invokeLater чтобы не блокировать текущий поток,
-        // но окно будет модальным, так что оно заблокирует ввод пока открыто
-        SwingUtilities.invokeLater(() -> {
-            try {
-                // Пытаемся сделать окно всегда поверх остальных
-                JDialog dialog = new JDialog();
-                dialog.setAlwaysOnTop(true);
-                
-                int choice = JOptionPane.showConfirmDialog(
-                    dialog,
-                    message,
-                    "EggAddons Update",
-                    JOptionPane.OK_CANCEL_OPTION,
-                    JOptionPane.INFORMATION_MESSAGE
-                );
-                
-                if (choice == JOptionPane.OK_OPTION) {
-                    LOGGER.info("User accepted update restart. Closing game.");
-                    System.exit(0);
-                }
-            } catch (Exception e) {
-                // Fallback если Swing не работает (headless environment)
-                LOGGER.error("Failed to show update dialog", e);
+        try {
+            LOGGER.info("Attempting to show native update dialog...");
+            boolean userClickedOk = TinyFileDialogs.tinyfd_messageBox(
+                "EggAddons Update",
+                message,
+                "okcancel",
+                "info",
+                true // default to OK
+            );
+            
+            if (userClickedOk) {
+                LOGGER.info("User accepted update restart. Closing game.");
+                System.exit(0);
+            } else {
+                LOGGER.info("User chose to continue playing on old version.");
             }
-        });
+        } catch (Throwable e) {
+            LOGGER.error("Failed to show native update dialog", e);
+        }
     }
 }
