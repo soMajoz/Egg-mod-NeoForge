@@ -1,6 +1,7 @@
 package com.egg.eggmod.item.custom.mjolnir;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.entities.ModEntities;
 import com.egg.eggmod.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -78,8 +79,38 @@ public class Custom_mace extends MaceItem {
         }
 
         ItemStack itemStack = player.getMainHandItem();
+
+        // Проверка Shift + ПКМ для броска молота
+        if (player.isCrouching()) {
+            String cooldownKey = itemStack.getHoverName().getString() + "_throw_cooldown";
+            Optional<Long> endCooldown = player.getData(COOLDOWNS).getValue(cooldownKey);
+            
+            // Проверяем перезарядку
+            if (endCooldown.isPresent() && endCooldown.get() > level.getGameTime()) {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            }
+
+            // Создаем брошенный молот
+            HammerEntity hammerEntity = new HammerEntity(level, player, itemStack);
+            level.addFreshEntity(hammerEntity);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), 
+                SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0f, 1.0f);
+
+            // Устанавливаем перезарядку 10 секунд (200 тиков)
+            player.getData(COOLDOWNS).setValue(cooldownKey, level.getGameTime() + 200);
+
+            // Убираем молот из инвентаря (будет возвращён при подборе)
+            itemStack.shrink(1);
+            if (itemStack.isEmpty()) {
+                player.setItemInHand(hand, ItemStack.EMPTY);
+            }
+
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        }
+
+        // Обычное использование (без Shift)
         itemStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        player.getData(COOLDOWNS).setValue(getName(itemStack).getString() + "_cooldown", level.getGameTime() + 150);
+        player.getData(COOLDOWNS).setValue(itemStack.getHoverName().getString() + "_cooldown", level.getGameTime() + 150);
 
         usefulAction(level, player, hand);
 
@@ -112,11 +143,11 @@ public class Custom_mace extends MaceItem {
             return;
         }
 
-        Optional<Long> end_cooldown = entity.getData(COOLDOWNS).getValue(getName(stack).getString() + "_cooldown");
+        Optional<Long> end_cooldown = entity.getData(COOLDOWNS).getValue(stack.getHoverName().getString() + "_cooldown");
         if (end_cooldown.isEmpty()) return;
 
         if (end_cooldown.get() < level.getGameTime()) {
-            entity.getData(COOLDOWNS).remove(getName(stack).getString() + "_cooldown");
+            entity.getData(COOLDOWNS).remove(stack.getHoverName().getString() + "_cooldown");
             return;
         }
 
