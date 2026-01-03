@@ -10,6 +10,7 @@ import com.egg.eggmod.networking.rpg_system.XpGainPayload;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -48,125 +49,67 @@ public class EggAdminCommand {
 
         dispatcher.register(Commands.literal("eggadmin")
                 .requires(source -> source.hasPermission(2))
-
-                // --- GLOBAL XP ---
-                .then(Commands.literal("xp")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                .executes(ctx -> modifyGlobalXp(ctx, 1))
-                                        )
-                                )
-                        )
-                        .then(Commands.literal("remove")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                .executes(ctx -> modifyGlobalXp(ctx, -1))
-                                        )
-                                )
-                        )
-                )
-
-                // --- SKILLS ---
-                .then(Commands.literal("skill")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("skill", StringArgumentType.word())
-                                                .suggests(SKILL_SUGGESTIONS)
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifySkillXp(ctx, 1))
-                                                )
-                                        )
-                                )
-                        )
-                        .then(Commands.literal("remove")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("skill", StringArgumentType.word())
-                                                .suggests(SKILL_SUGGESTIONS)
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifySkillXp(ctx, -1))
-                                                )
-                                        )
-                                )
-                        )
-                )
-
-                // --- BESTIARY ---
-                .then(Commands.literal("bestiary")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("mobId", ResourceLocationArgument.id())
-                                                .suggests(MOB_SUGGESTIONS)
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifyMobKills(ctx, 1))
-                                                )
-                                        )
-                                )
-                        )
-                        .then(Commands.literal("remove")
-                                .then(Commands.argument("target", EntityArgument.player())
-                                        .then(Commands.argument("mobId", ResourceLocationArgument.id())
-                                                .suggests(MOB_SUGGESTIONS)
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifyMobKills(ctx, -1))
-                                                )
-                                        )
-                                )
-                        )
-                )
+                .then(buildXpCommand())
+                .then(buildSkillCommand())
+                .then(buildBestiaryCommand())
         );
-        
-        // ========== УНИФИЦИРОВАННЫЕ КОМАНДЫ /eggadmin ==========
+
         registerUnifiedCommands(dispatcher);
     }
-    
-    // ========== РЕГИСТРАЦИЯ УНИФИЦИРОВАННЫХ КОМАНД ==========
-    
+
     private static void registerUnifiedCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // /eggadmin rpg - управление RPG системой
         dispatcher.register(Commands.literal("eggadmin")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("rpg")
-                        .then(Commands.literal("xp")
-                                .then(Commands.literal("add")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifyGlobalXp(ctx, 1)))))
-                                .then(Commands.literal("remove")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                        .executes(ctx -> modifyGlobalXp(ctx, -1)))))
-                        )
-                        .then(Commands.literal("skill")
-                                .then(Commands.literal("add")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("skill", StringArgumentType.word())
-                                                        .suggests(SKILL_SUGGESTIONS)
-                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                .executes(ctx -> modifySkillXp(ctx, 1)))))
-                                .then(Commands.literal("remove")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("skill", StringArgumentType.word())
-                                                        .suggests(SKILL_SUGGESTIONS)
-                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                .executes(ctx -> modifySkillXp(ctx, -1)))))
-                        )
-                        .then(Commands.literal("bestiary")
-                                .then(Commands.literal("add")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
-                                                        .suggests(MOB_SUGGESTIONS)
-                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                .executes(ctx -> modifyMobKills(ctx, 1)))))
-                                .then(Commands.literal("remove")
-                                        .then(Commands.argument("target", EntityArgument.player())
-                                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
-                                                        .suggests(MOB_SUGGESTIONS)
-                                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                .executes(ctx -> modifyMobKills(ctx, -1))))))
-                        )
+                        .then(buildXpCommand())
+                        .then(buildSkillCommand())
+                        .then(buildBestiaryCommand())
                 )
-        ))));
+        );
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildXpCommand() {
+        return Commands.literal("xp")
+                .then(Commands.literal("add")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                        .executes(ctx -> modifyGlobalXp(ctx, 1)))))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                        .executes(ctx -> modifyGlobalXp(ctx, -1)))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildSkillCommand() {
+        return Commands.literal("skill")
+                .then(Commands.literal("add")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("skill", StringArgumentType.word())
+                                        .suggests(SKILL_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> modifySkillXp(ctx, 1))))))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("skill", StringArgumentType.word())
+                                        .suggests(SKILL_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> modifySkillXp(ctx, -1))))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildBestiaryCommand() {
+        return Commands.literal("bestiary")
+                .then(Commands.literal("add")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
+                                        .suggests(MOB_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> modifyMobKills(ctx, 1))))))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("mobId", ResourceLocationArgument.id())
+                                        .suggests(MOB_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> modifyMobKills(ctx, -1))))));
     }
 
     // --- ЛОГИКА ---
