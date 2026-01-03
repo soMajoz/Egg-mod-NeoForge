@@ -10,6 +10,7 @@ import com.egg.eggmod.networking.shop.OpenShopScreenPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPacket;
 import com.egg.eggmod.networking.shop.ShopBuyPlayerPacket; // Не забудьте импорт!
 import com.egg.eggmod.networking.shop.SyncShopPacket;
+import com.egg.eggmod.networking.update.UpdateNotificationPacket;
 import com.egg.eggmod.networking.welcome.OpenWelcomeScreenPacket;
 import com.egg.eggmod.utils.DebugUtils;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -112,6 +113,14 @@ public class CustomPayloadRegister {
                 OpenWelcomeScreenPacket.TYPE,
                 OpenWelcomeScreenPacket.STREAM_CODEC,
                 OpenWelcomeScreenPacket::handle
+        );
+
+        // --- УВЕДОМЛЕНИЕ ОБ ОБНОВЛЕНИИ (Сервер -> Клиент) ---
+        DebugUtils.serverDebug("Registering UpdateNotificationPacket");
+        registrar.playToClient(
+                UpdateNotificationPacket.TYPE,
+                UpdateNotificationPacket.STREAM_CODEC,
+                UpdateNotificationPacket::handle
         );
 
         // --- BLESSING TABLE ACTION (Client -> Server) ---

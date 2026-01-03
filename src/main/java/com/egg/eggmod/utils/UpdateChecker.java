@@ -1,10 +1,14 @@
 package com.egg.eggmod.utils;
 
 import com.egg.eggmod.Eggaddons;
+import com.egg.eggmod.networking.update.UpdateNotificationPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
@@ -40,7 +44,7 @@ public class UpdateChecker {
         // Запускаем проверку в отдельном потоке
         new Thread(() -> {
             try {
-                checkAndUpdate(null);
+                checkAndUpdate(null, null);
             } catch (Exception e) {
                 LOGGER.error("Failed to check for updates", e);
             }
@@ -48,9 +52,10 @@ public class UpdateChecker {
     }
 
     public static void manualCheck(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
         new Thread(() -> {
             try {
-                checkAndUpdate(source);
+                checkAndUpdate(source, server);
             } catch (Exception e) {
                 LOGGER.error("Failed to check for updates", e);
                 if (source != null) {
@@ -60,7 +65,7 @@ public class UpdateChecker {
         }).start();
     }
 
-    private static void checkAndUpdate(CommandSourceStack source) throws Exception {
+    private static void checkAndUpdate(CommandSourceStack source, MinecraftServer server) throws Exception {
         String currentVersion = getCurrentVersion();
         LOGGER.info("Checking for updates... Current version: {}", currentVersion);
         if (source != null) {
@@ -176,9 +181,14 @@ public class UpdateChecker {
             }
         }
 
-        // Если вызвано вручную (с сервера), просто уведомляем
-        if (source != null) {
-            source.sendSystemMessage(Component.literal("Update process completed. Please restart the server/client to apply changes."));
+        // Если вызвано вручную (с сервера), отправляем пакет всем игрокам
+        if (source != null && server != null) {
+            // Отправляем пакет всем игрокам на сервере
+            UpdateNotificationPacket packet = new UpdateNotificationPacket(currentVersion, latestVersion);
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                PacketDistributor.sendToPlayer(player, packet);
+            }
+            source.sendSystemMessage(Component.literal("Update notification sent to all players. Please restart the server/client to apply changes."));
             return;
         }
 
