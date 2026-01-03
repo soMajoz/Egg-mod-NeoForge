@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "eggaddons:raw_hematite" },
+    { "item": "minecraft:flint" }
+  ],
+  "result": {
+    "id": "eggaddons:hematite_powder",
+    "count": 1
+  }
+}

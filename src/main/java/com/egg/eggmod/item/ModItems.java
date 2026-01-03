@@ -178,6 +178,9 @@ public class ModItems {
     public static final DeferredItem<Item> IRON_POWDER = ITEMS.register("iron_powder",
             () -> new Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> IRON_MIX = ITEMS.register("iron_mix",
+            () -> new Item(new Item.Properties()));
+
     public static final DeferredItem<BlockItem> BLESSING_TABLE_ITEM =
             ITEMS.registerSimpleBlockItem("blessing_table", ModBlocks.BLESSING_TABLE);
 

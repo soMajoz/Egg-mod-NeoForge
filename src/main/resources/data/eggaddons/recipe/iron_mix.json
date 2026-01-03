@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "eggaddons:hematite_powder" },
+    { "item": "eggaddons:hematite_powder" },
+    { "item": "eggaddons:hematite_powder" },
+    { "item": "eggaddons:coke_powder" }
+  ],
+  "result": {
+    "id": "eggaddons:iron_mix",
+    "count": 1
+  }
+}

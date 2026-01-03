@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "eggaddons:coke" },
+    { "item": "minecraft:flint" }
+  ],
+  "result": {
+    "id": "eggaddons:coke_powder",
+    "count": 1
+  }
+}
