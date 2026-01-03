@@ -34,6 +34,7 @@ public class EggMenuScreen extends Screen {
     private Button btnProfile;
     private Button btnSkills;
     private Button btnBestiary;
+    private Button btnFaq;
 
     // Selections
     private String selectedMobId = null;
@@ -75,6 +76,11 @@ public class EggMenuScreen extends Screen {
             resetSelections();
             updateButtonStates();
         }).bounds(startX + 150, startY - 22, 70, 20).build());
+
+        // Кнопка FAQ (слева от вкладок)
+        this.btnFaq = this.addRenderableWidget(Button.builder(Component.literal("?"), b -> {
+            this.minecraft.setScreen(new WelcomeScreen());
+        }).bounds(startX - 25, startY - 22, 20, 20).build());
 
         updateButtonStates();
     }
@@ -123,6 +129,7 @@ public class EggMenuScreen extends Screen {
         if (this.btnProfile.visible) this.btnProfile.render(graphics, mouseX, mouseY, partialTick);
         if (this.btnSkills.visible) this.btnSkills.render(graphics, mouseX, mouseY, partialTick);
         if (this.btnBestiary.visible) this.btnBestiary.render(graphics, mouseX, mouseY, partialTick);
+        if (this.btnFaq.visible) this.btnFaq.render(graphics, mouseX, mouseY, partialTick);
 
         if (selectedMobId != null || selectedSkillId != null) {
             renderBackButton(graphics, startX + 10, startY + 10, mouseX, mouseY);
@@ -714,6 +721,7 @@ public class EggMenuScreen extends Screen {
         if (btnProfile.mouseClicked(mouseX, mouseY, button)) return true;
         if (btnSkills.mouseClicked(mouseX, mouseY, button)) return true;
         if (btnBestiary.mouseClicked(mouseX, mouseY, button)) return true;
+        if (btnFaq.mouseClicked(mouseX, mouseY, button)) return true;
 
         return super.mouseClicked(mouseX, mouseY, button);
     }

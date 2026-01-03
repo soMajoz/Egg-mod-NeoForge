@@ -17,27 +17,79 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 public class WelcomeScreen extends Screen {
-    private static final int SCREEN_WIDTH = 450;
-    private static final int SCREEN_HEIGHT = 320;
+    // Базовые размеры (будут масштабироваться)
+    private static final int BASE_SCREEN_WIDTH = 450;
+    private static final int BASE_SCREEN_HEIGHT = 320;
+    private static final int MIN_SCREEN_WIDTH = 350;
+    private static final int MIN_SCREEN_HEIGHT = 250;
+    private static final int MAX_SCREEN_WIDTH = 600;
+    private static final int MAX_SCREEN_HEIGHT = 400;
+    
     private static final int TEXT_COLOR = 0xFFFFFF;
-    private static final int LINES_PER_PAGE = 18; // Количество строк на страницу
+    private static final int PADDING_TOP = 25;
+    private static final int PADDING_BOTTOM = 50;
 
     // Текстура стрелок (та же, что в CodexScreen)
     private static final ResourceLocation BUTTONS_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("eggaddons", "textures/gui/codex_pages.png");
 
+    private List<Component> allText; // Весь текст (без разбивки на страницы)
     private List<List<Component>> pages; // Список страниц
     private int currentPage = 0;
     private PageButton nextButton;
     private PageButton prevButton;
+    
+    // Динамические размеры окна
+    private int screenWidth;
+    private int screenHeight;
 
     public WelcomeScreen() {
         super(Component.literal("Добро пожаловать!"));
-        this.pages = createPages();
+        this.allText = createAllText();
+        this.pages = new ArrayList<>();
+    }
+    
+    /**
+     * Вычисляет размеры окна на основе разрешения экрана
+     */
+    private void calculateScreenSize() {
+        if (this.width == 0 || this.height == 0) {
+            // Если размеры еще не известны, используем базовые
+            this.screenWidth = BASE_SCREEN_WIDTH;
+            this.screenHeight = BASE_SCREEN_HEIGHT;
+            return;
+        }
+        
+        // Масштабируем на основе размера экрана
+        // Используем процент от экрана, но с ограничениями
+        double scaleX = Math.min(1.0, (double) this.width / 1920.0);
+        double scaleY = Math.min(1.0, (double) this.height / 1080.0);
+        double scale = Math.max(scaleX, scaleY);
+        
+        // Применяем масштаб, но не меньше минимума и не больше максимума
+        this.screenWidth = (int) Math.max(MIN_SCREEN_WIDTH, 
+                Math.min(MAX_SCREEN_WIDTH, BASE_SCREEN_WIDTH * (0.7 + 0.3 * scale)));
+        this.screenHeight = (int) Math.max(MIN_SCREEN_HEIGHT, 
+                Math.min(MAX_SCREEN_HEIGHT, BASE_SCREEN_HEIGHT * (0.7 + 0.3 * scale)));
+        
+        // Для очень маленьких экранов используем почти весь экран
+        if (this.width < 800 || this.height < 600) {
+            this.screenWidth = Math.min(this.width - 40, MAX_SCREEN_WIDTH);
+            this.screenHeight = Math.min(this.height - 40, MAX_SCREEN_HEIGHT);
+        }
+    }
+    
+    /**
+     * Вычисляет количество строк, которые помещаются на страницу
+     */
+    private int calculateLinesPerPage() {
+        int availableHeight = screenHeight - PADDING_TOP - PADDING_BOTTOM;
+        int lineHeight = this.font.lineHeight + 2;
+        return Math.max(10, availableHeight / lineHeight);
     }
 
-    private List<List<Component>> createPages() {
-        List<Component> allText = List.of(
+    private List<Component> createAllText() {
+        return List.of(
                 // --- СТРАНИЦА 1: ПРИВЕТСТВИЕ ---
                 Component.literal("§6§l═══════════════════════════════"),
                 Component.literal("§e§l   ДОБРО ПОЖАЛОВАТЬ НА СЕРВЕР!"),
@@ -191,29 +243,45 @@ public class WelcomeScreen extends Screen {
                 Component.empty(),
                 Component.literal("§6§l═══════════════════════════════")
         );
-
-        // Разбиваем на страницы
-        List<List<Component>> pagesList = new ArrayList<>();
-        for (int i = 0; i < allText.size(); i += LINES_PER_PAGE) {
-            int end = Math.min(i + LINES_PER_PAGE, allText.size());
-            pagesList.add(new ArrayList<>(allText.subList(i, end)));
+    }
+    
+    /**
+     * Разбивает весь текст на страницы с учетом текущего размера экрана
+     */
+    private void createPages() {
+        int linesPerPage = calculateLinesPerPage();
+        this.pages = new ArrayList<>();
+        
+        for (int i = 0; i < allText.size(); i += linesPerPage) {
+            int end = Math.min(i + linesPerPage, allText.size());
+            this.pages.add(new ArrayList<>(allText.subList(i, end)));
         }
-        return pagesList;
+        
+        // Ограничиваем currentPage, если он выходит за границы
+        if (currentPage >= this.pages.size()) {
+            currentPage = Math.max(0, this.pages.size() - 1);
+        }
     }
 
     @Override
     protected void init() {
         super.init();
+        
+        // Вычисляем размеры окна
+        calculateScreenSize();
+        
+        // Создаем страницы с учетом нового размера
+        createPages();
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
-        int startX = centerX - SCREEN_WIDTH / 2;
-        int startY = centerY - SCREEN_HEIGHT / 2;
+        int startX = centerX - screenWidth / 2;
+        int startY = centerY - screenHeight / 2;
 
         // Кнопка "вперёд" (правая)
         this.nextButton = new PageButton(
-                startX + SCREEN_WIDTH - 40,
-                startY + SCREEN_HEIGHT - 30,
+                startX + screenWidth - 40,
+                startY + screenHeight - 30,
                 true,
                 b -> pageForward()
         );
@@ -221,7 +289,7 @@ public class WelcomeScreen extends Screen {
         // Кнопка "назад" (левая)
         this.prevButton = new PageButton(
                 startX + 15,
-                startY + SCREEN_HEIGHT - 30,
+                startY + screenHeight - 30,
                 false,
                 b -> pageBack()
         );
@@ -255,23 +323,53 @@ public class WelcomeScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // НЕ вызываем super.render() и renderBackground(), чтобы не было серого размытого фона
+        
+        // Пересчитываем размеры, если они еще не вычислены
+        if (screenWidth == 0 || screenHeight == 0) {
+            calculateScreenSize();
+            createPages();
+        }
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
-        int startX = centerX - SCREEN_WIDTH / 2;
-        int startY = centerY - SCREEN_HEIGHT / 2;
+        int startX = centerX - screenWidth / 2;
+        int startY = centerY - screenHeight / 2;
 
         // Сброс цвета
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         // Рисуем фон окна
-        renderRoundedBackground(graphics, startX, startY, SCREEN_WIDTH, SCREEN_HEIGHT, 0xCC000000);
+        renderRoundedBackground(graphics, startX, startY, screenWidth, screenHeight, 0xCC000000);
 
         // Рисуем текст текущей страницы
         if (currentPage < pages.size()) {
             List<Component> currentPageText = pages.get(currentPage);
-            int textY = startY + 20;
+            
+            // Вычисляем доступную область для текста
+            int textAreaTop = startY + PADDING_TOP;
+            int textAreaBottom = startY + screenHeight - PADDING_BOTTOM;
+            int availableHeight = textAreaBottom - textAreaTop;
+            
+            // Вычисляем высоту всех строк
+            int totalTextHeight = currentPageText.size() * (this.font.lineHeight + 2);
+            
+            // Вычисляем начальную позицию (центрируем по вертикали, если текст помещается)
+            int textY;
+            if (totalTextHeight < availableHeight) {
+                // Текст помещается - центрируем
+                textY = textAreaTop + (availableHeight - totalTextHeight) / 2;
+            } else {
+                // Текст не помещается - начинаем сверху
+                textY = textAreaTop;
+            }
+            
+            // Рисуем каждую строку
             for (Component line : currentPageText) {
+                // Проверяем, не выходит ли текст за границы
+                if (textY + this.font.lineHeight > textAreaBottom) {
+                    break; // Прекращаем рисование, если вышли за границы
+                }
+                
                 int textX = centerX - this.font.width(line) / 2;
                 graphics.drawString(this.font, line, textX, textY, TEXT_COLOR, false);
                 textY += this.font.lineHeight + 2;
@@ -282,7 +380,7 @@ public class WelcomeScreen extends Screen {
         if (pages.size() > 1) {
             String pageInfo = (currentPage + 1) + " / " + pages.size();
             int pageInfoX = centerX - this.font.width(pageInfo) / 2;
-            graphics.drawString(this.font, pageInfo, pageInfoX, startY + SCREEN_HEIGHT - 15, 0xAAAAAA, false);
+            graphics.drawString(this.font, pageInfo, pageInfoX, startY + screenHeight - 15, 0xAAAAAA, false);
         }
 
         // Рисуем кнопки вручную (без super.render)
