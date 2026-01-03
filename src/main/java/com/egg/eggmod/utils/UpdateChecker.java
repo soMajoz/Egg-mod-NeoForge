@@ -15,6 +15,8 @@ import java.nio.file.*;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 
 @EventBusSubscriber(modid = Eggaddons.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class UpdateChecker {
@@ -38,16 +40,32 @@ public class UpdateChecker {
         // Запускаем проверку в отдельном потоке
         new Thread(() -> {
             try {
-                checkAndUpdate();
+                checkAndUpdate(null);
             } catch (Exception e) {
                 LOGGER.error("Failed to check for updates", e);
             }
         }).start();
     }
 
-    private static void checkAndUpdate() throws Exception {
+    public static void manualCheck(CommandSourceStack source) {
+        new Thread(() -> {
+            try {
+                checkAndUpdate(source);
+            } catch (Exception e) {
+                LOGGER.error("Failed to check for updates", e);
+                if (source != null) {
+                    source.sendSystemMessage(Component.literal("Failed to check for updates: " + e.getMessage()));
+                }
+            }
+        }).start();
+    }
+
+    private static void checkAndUpdate(CommandSourceStack source) throws Exception {
         String currentVersion = getCurrentVersion();
         LOGGER.info("Checking for updates... Current version: {}", currentVersion);
+        if (source != null) {
+            source.sendSystemMessage(Component.literal("Checking for updates... Current version: " + currentVersion));
+        }
         
         HttpURLConnection conn = (HttpURLConnection) java.net.URI.create(UPDATE_URL).toURL().openConnection();
         conn.setRequestProperty("User-Agent", "EggMod-UpdateChecker");
@@ -56,6 +74,9 @@ public class UpdateChecker {
         
         if (conn.getResponseCode() != 200) {
             LOGGER.warn("Update check failed: HTTP {}", conn.getResponseCode());
+            if (source != null) {
+                source.sendSystemMessage(Component.literal("Update check failed: HTTP " + conn.getResponseCode()));
+            }
             return;
         }
         
@@ -69,11 +90,17 @@ public class UpdateChecker {
             json = JsonParser.parseString(jsonResponse).getAsJsonObject();
         } catch (JsonSyntaxException | IllegalStateException e) {
             LOGGER.error("Failed to parse update JSON. Response was: {}", jsonResponse);
+            if (source != null) {
+                source.sendSystemMessage(Component.literal("Failed to parse update JSON."));
+            }
             return;
         }
         
         if (!json.has("promos")) {
              LOGGER.warn("Invalid update JSON: missing 'promos' object");
+             if (source != null) {
+                source.sendSystemMessage(Component.literal("Invalid update JSON: missing 'promos' object"));
+             }
              return;
         }
 
@@ -81,13 +108,22 @@ public class UpdateChecker {
             .get("1.21.1-latest").getAsString();
             
         LOGGER.info("Latest version found: {}", latestVersion);
+        if (source != null) {
+            source.sendSystemMessage(Component.literal("Latest version found: " + latestVersion));
+        }
         
         if (latestVersion.equals(currentVersion)) {
             LOGGER.info("Mod is up to date.");
+            if (source != null) {
+                source.sendSystemMessage(Component.literal("Mod is up to date."));
+            }
             return;
         }
         
         LOGGER.info("New version available: {} -> {}. Downloading...", currentVersion, latestVersion);
+        if (source != null) {
+            source.sendSystemMessage(Component.literal("New version available: " + currentVersion + " -> " + latestVersion + ". Downloading..."));
+        }
         
         Path modsDir = Paths.get("mods");
         if (!Files.exists(modsDir)) {
@@ -96,10 +132,11 @@ public class UpdateChecker {
         Path tempFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar.tmp");
         Path finalFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar");
         
-        boolean alreadyDownloaded = false;
         if (Files.exists(finalFile)) {
              LOGGER.info("New version already downloaded.");
-             alreadyDownloaded = true;
+             if (source != null) {
+                 source.sendSystemMessage(Component.literal("New version already downloaded."));
+             }
         } else {
             // Скачиваем обновление
             HttpURLConnection downloadConn = (HttpURLConnection) java.net.URI.create(DOWNLOAD_URL).toURL().openConnection();
@@ -116,6 +153,9 @@ public class UpdateChecker {
             
             Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
             LOGGER.info("Update downloaded: {}", finalFile.getFileName());
+            if (source != null) {
+                source.sendSystemMessage(Component.literal("Update downloaded: " + finalFile.getFileName()));
+            }
 
             // Пытаемся отключить старые версии переименованием
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(modsDir, "eggaddons-*.jar")) {
@@ -125,6 +165,9 @@ public class UpdateChecker {
                             Path oldFile = file.resolveSibling(file.getFileName().toString() + ".old");
                             Files.move(file, oldFile, StandardCopyOption.REPLACE_EXISTING);
                             LOGGER.info("Disabled old version: {} -> {}", file.getFileName(), oldFile.getFileName());
+                            if (source != null) {
+                                source.sendSystemMessage(Component.literal("Disabled old version: " + file.getFileName() + " -> " + oldFile.getFileName()));
+                            }
                         } catch (IOException e) {
                             LOGGER.warn("Could not disable old version {}: {}", file.getFileName(), e.getMessage());
                         }
@@ -133,7 +176,13 @@ public class UpdateChecker {
             }
         }
 
-        // Показываем нативное окно через TinyFileDialogs
+        // Если вызвано вручную (с сервера), просто уведомляем
+        if (source != null) {
+            source.sendSystemMessage(Component.literal("Update process completed. Please restart the server/client to apply changes."));
+            return;
+        }
+
+        // Показываем нативное окно через TinyFileDialogs (ТОЛЬКО если source == null, т.е. автозапуск при старте)
         String message = String.format(
             "New version available: v%s\n\n" +
             "Update has been downloaded.\n" +

@@ -1,9 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": {
-    "type": "neoforge:not",
-    "value": "#eggaddons:iron_biomes"
-  },
+  "biomes": "#eggaddons:iron_biomes",
   "features": [
     "eggaddons:ore_low_grade_iron_middle",
     "eggaddons:ore_low_grade_iron_small",

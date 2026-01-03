@@ -41,11 +41,13 @@ public class MiningSpeedHandler {
 
                 // --- DEBUG INFO ---
                 // Выводим только раз в секунду (20 тиков), чтобы не спамить в чат при ломании обсидиана
+                /*
                 if (player.hasPermissions(2) && player.level().getGameTime() % 20 == 0) {
                     String debugMsg = String.format("§8[EggDebug Mining] Lvl: %d | Speed: %.1f -> §a%.1f (x%.2f)",
                             level, originalSpeed, newSpeed, multiplier);
                     player.sendSystemMessage(Component.literal(debugMsg));
                 }
+                */
             } else {
                 DebugUtils.serverDebug("Player %s has mining level 0, no speed boost applied", player.getName().getString());
             }

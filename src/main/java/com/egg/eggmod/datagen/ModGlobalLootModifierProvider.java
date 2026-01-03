@@ -29,7 +29,7 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
         add("add_custom_item_to_bastion", new AddItemModifier(
                 new LootItemCondition[] {
                         new LootTableIdCondition.Builder(ResourceLocation.withDefaultNamespace("chests/bastion_treasure")).build(),
-                        LootItemRandomChanceCondition.randomChance(0.05f).build()
+                        LootItemRandomChanceCondition.randomChance(0.1f).build()
                 },
                 ModItems.NETHERITE_SAMPLE.get()
         ));
@@ -49,7 +49,7 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
                         // Пустой массив условий - проверка сундуков происходит внутри модификатора
                 },
                 ModItems.CUSTOM_SAMPLE.get(),
-                0.04f // 4% шанс
+                0.08f // 4% шанс
         ));
     }
 }

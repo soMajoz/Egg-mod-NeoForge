@@ -43,11 +43,11 @@ public record ShopBuyPlayerPacket(String ownerName, String lotName) implements C
             String ownerName = payload.ownerName();
             String lotName = payload.lotName();
 
-            // ищем магазин владельца (во всех домах)
+            // ищем магазин владельца (во всех домах), в котором ЕСТЬ этот лот
             PlayerShopData data = PlayerShopData.get(buyer.serverLevel());
             PlayerShop shop = null;
             for (PlayerShop s : data.getAllShops()) {
-                if (s.ownerName.equalsIgnoreCase(ownerName)) {
+                if (s.ownerName.equalsIgnoreCase(ownerName) && s.lots.containsKey(lotName)) {
                     shop = s;
                     break;
                 }

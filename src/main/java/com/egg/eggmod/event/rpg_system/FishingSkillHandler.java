@@ -56,12 +56,14 @@ public class FishingSkillHandler {
         float roll = player.getRandom().nextFloat();
 
         // DEBUG INFO (Only for OP)
+        /*
         if (player.hasPermissions(2)) {
             String chancePercent = String.format("%.1f", treasureChance * 100);
             String rollPercent = String.format("%.1f", roll * 100);
             String color = (roll < treasureChance) ? "§a" : "§c";
             player.sendSystemMessage(Component.literal("§8[EggDebug Fish] §7Lvl: " + oldLevel + " | Chance: " + chancePercent + "% | Roll: " + color + rollPercent + "%"));
         }
+        */
 
         if (roll < treasureChance) {
             ItemStack treasure = getWeightedTreasure(oldLevel, player.getRandom());
