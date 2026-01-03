@@ -42,7 +42,7 @@ public class ServerStartSetupUtils {
         // 2. World Border
         net.minecraft.world.level.border.WorldBorder border = overworld.getWorldBorder();
         border.setCenter(0.0D, 0.0D);
-        border.setSize(10000.0D);
+        border.setSize(5000.0D);
         border.setDamagePerBlock(5.0D);
         border.setDamageSafeZone(3.0D);
 
