@@ -1,7 +1,6 @@
 package com.egg.eggmod.Client;
 
 import com.egg.eggmod.Client.gui.CodexScreen;
-import com.egg.eggmod.Client.gui.UpdateNotificationScreen;
 import com.egg.eggmod.Client.gui.WelcomeScreen;
 import com.egg.eggmod.ClientConfig;
 import com.egg.eggmod.attachments.rpg_system.AttachmentRegistry;
@@ -17,11 +16,6 @@ public class ClientHooks {
     public static void openWelcomeScreen() {
         DebugUtils.clientDebug("Opening welcome screen");
         Minecraft.getInstance().setScreen(new WelcomeScreen());
-    }
-
-    public static void openUpdateNotificationScreen(String currentVersion, String latestVersion) {
-        DebugUtils.clientDebug("Opening update notification screen: %s -> %s", currentVersion, latestVersion);
-        Minecraft.getInstance().setScreen(new UpdateNotificationScreen(currentVersion, latestVersion));
     }
 
     public static void openCodex(String text) {

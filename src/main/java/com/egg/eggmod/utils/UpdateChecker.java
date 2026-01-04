@@ -65,6 +65,112 @@ public class UpdateChecker {
         }).start();
     }
 
+    public static void handleClientUpdate(String serverVersion, String latestVersion) {
+        new Thread(() -> {
+            try {
+                String currentVersion = getCurrentVersion();
+                LOGGER.info("Received update notification from server. Server ver: {}, Latest ver: {}, Local ver: {}", serverVersion, latestVersion, currentVersion);
+                
+                // Если версии совпадают с последней, ничего не делаем
+                if (currentVersion.equals(latestVersion)) {
+                    return;
+                }
+
+                // Скачиваем обновление
+                downloadUpdate(latestVersion, null);
+                
+                // Показываем диалог
+                showUpdateDialog(currentVersion, latestVersion);
+                
+            } catch (Exception e) {
+                LOGGER.error("Failed to handle client update", e);
+            }
+        }).start();
+    }
+
+    private static void downloadUpdate(String latestVersion, CommandSourceStack source) throws IOException {
+        Path modsDir = Paths.get("mods");
+        if (!Files.exists(modsDir)) {
+             Files.createDirectories(modsDir);
+        }
+        Path tempFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar.tmp");
+        Path finalFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar");
+        
+        if (Files.exists(finalFile)) {
+             LOGGER.info("New version already downloaded.");
+             if (source != null) {
+                 source.sendSystemMessage(Component.literal("New version already downloaded."));
+             }
+        } else {
+            // Скачиваем обновление
+            HttpURLConnection downloadConn = (HttpURLConnection) java.net.URI.create(DOWNLOAD_URL).toURL().openConnection();
+            downloadConn.setRequestProperty("User-Agent", "EggMod-UpdateChecker");
+            
+            try (InputStream in = downloadConn.getInputStream();
+                 OutputStream out = Files.newOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+            }
+            
+            Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.info("Update downloaded: {}", finalFile.getFileName());
+            if (source != null) {
+                source.sendSystemMessage(Component.literal("Update downloaded: " + finalFile.getFileName()));
+            }
+
+            // Пытаемся отключить старые версии переименованием
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(modsDir, "eggaddons-*.jar")) {
+                for (Path file : stream) {
+                    if (!file.equals(finalFile)) {
+                        try {
+                            Path oldFile = file.resolveSibling(file.getFileName().toString() + ".old");
+                            Files.move(file, oldFile, StandardCopyOption.REPLACE_EXISTING);
+                            LOGGER.info("Disabled old version: {} -> {}", file.getFileName(), oldFile.getFileName());
+                            if (source != null) {
+                                source.sendSystemMessage(Component.literal("Disabled old version: " + file.getFileName() + " -> " + oldFile.getFileName()));
+                            }
+                        } catch (IOException e) {
+                            LOGGER.warn("Could not disable old version {}: {}", file.getFileName(), e.getMessage());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void showUpdateDialog(String currentVersion, String latestVersion) {
+        String message = String.format(
+            "New version available: v%s\n\n" +
+            "Update has been downloaded.\n" +
+            "Click OK to close the game (restart manually to apply).\n" +
+            "Click Cancel to continue playing on v%s.",
+            latestVersion, currentVersion
+        );
+
+        try {
+            LOGGER.info("Attempting to show native update dialog...");
+            boolean userClickedOk = TinyFileDialogs.tinyfd_messageBox(
+                "EggAddons Update",
+                message,
+                "okcancel",
+                "info",
+                true // default to OK
+            );
+            
+            if (userClickedOk) {
+                LOGGER.info("User accepted update restart. Closing game.");
+                System.exit(0);
+            } else {
+                LOGGER.info("User chose to continue playing on old version.");
+            }
+        } catch (Throwable e) {
+            LOGGER.error("Failed to show native update dialog", e);
+        }
+    }
+
     private static void checkAndUpdate(CommandSourceStack source, MinecraftServer server) throws Exception {
         String currentVersion = getCurrentVersion();
         LOGGER.info("Checking for updates... Current version: {}", currentVersion);
@@ -130,56 +236,7 @@ public class UpdateChecker {
             source.sendSystemMessage(Component.literal("New version available: " + currentVersion + " -> " + latestVersion + ". Downloading..."));
         }
         
-        Path modsDir = Paths.get("mods");
-        if (!Files.exists(modsDir)) {
-             Files.createDirectories(modsDir);
-        }
-        Path tempFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar.tmp");
-        Path finalFile = modsDir.resolve("eggaddons-" + latestVersion + ".jar");
-        
-        if (Files.exists(finalFile)) {
-             LOGGER.info("New version already downloaded.");
-             if (source != null) {
-                 source.sendSystemMessage(Component.literal("New version already downloaded."));
-             }
-        } else {
-            // Скачиваем обновление
-            HttpURLConnection downloadConn = (HttpURLConnection) java.net.URI.create(DOWNLOAD_URL).toURL().openConnection();
-            downloadConn.setRequestProperty("User-Agent", "EggMod-UpdateChecker");
-            
-            try (InputStream in = downloadConn.getInputStream();
-                 OutputStream out = Files.newOutputStream(tempFile)) {
-                byte[] buffer = new byte[8192];
-                int bytesRead;
-                while ((bytesRead = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, bytesRead);
-                }
-            }
-            
-            Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING);
-            LOGGER.info("Update downloaded: {}", finalFile.getFileName());
-            if (source != null) {
-                source.sendSystemMessage(Component.literal("Update downloaded: " + finalFile.getFileName()));
-            }
-
-            // Пытаемся отключить старые версии переименованием
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(modsDir, "eggaddons-*.jar")) {
-                for (Path file : stream) {
-                    if (!file.equals(finalFile)) {
-                        try {
-                            Path oldFile = file.resolveSibling(file.getFileName().toString() + ".old");
-                            Files.move(file, oldFile, StandardCopyOption.REPLACE_EXISTING);
-                            LOGGER.info("Disabled old version: {} -> {}", file.getFileName(), oldFile.getFileName());
-                            if (source != null) {
-                                source.sendSystemMessage(Component.literal("Disabled old version: " + file.getFileName() + " -> " + oldFile.getFileName()));
-                            }
-                        } catch (IOException e) {
-                            LOGGER.warn("Could not disable old version {}: {}", file.getFileName(), e.getMessage());
-                        }
-                    }
-                }
-            }
-        }
+        downloadUpdate(latestVersion, source);
 
         // Если вызвано вручную (с сервера), отправляем пакет всем игрокам
         if (source != null && server != null) {
@@ -193,32 +250,6 @@ public class UpdateChecker {
         }
 
         // Показываем нативное окно через TinyFileDialogs (ТОЛЬКО если source == null, т.е. автозапуск при старте)
-        String message = String.format(
-            "New version available: v%s\n\n" +
-            "Update has been downloaded.\n" +
-            "Click OK to close the game (restart manually to apply).\n" +
-            "Click Cancel to continue playing on v%s.",
-            latestVersion, currentVersion
-        );
-
-        try {
-            LOGGER.info("Attempting to show native update dialog...");
-            boolean userClickedOk = TinyFileDialogs.tinyfd_messageBox(
-                "EggAddons Update",
-                message,
-                "okcancel",
-                "info",
-                true // default to OK
-            );
-            
-            if (userClickedOk) {
-                LOGGER.info("User accepted update restart. Closing game.");
-                System.exit(0);
-            } else {
-                LOGGER.info("User chose to continue playing on old version.");
-            }
-        } catch (Throwable e) {
-            LOGGER.error("Failed to show native update dialog", e);
-        }
+        showUpdateDialog(currentVersion, latestVersion);
     }
 }

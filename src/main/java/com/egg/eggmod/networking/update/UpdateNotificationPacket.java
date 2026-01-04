@@ -1,6 +1,5 @@
 package com.egg.eggmod.networking.update;
 
-import com.egg.eggmod.Client.ClientHooks;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,7 +26,7 @@ public record UpdateNotificationPacket(String currentVersion, String latestVersi
     public static void handle(final UpdateNotificationPacket payload, final IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.flow().isClientbound()) {
-                ClientHooks.openUpdateNotificationScreen(payload.currentVersion(), payload.latestVersion());
+                com.egg.eggmod.utils.UpdateChecker.handleClientUpdate(payload.currentVersion(), payload.latestVersion());
             }
         });
     }
