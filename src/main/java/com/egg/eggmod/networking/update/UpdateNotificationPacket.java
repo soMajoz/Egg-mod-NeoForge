@@ -33,3 +33,4 @@ public record UpdateNotificationPacket(String currentVersion, String latestVersi
     }
 }
 
+
