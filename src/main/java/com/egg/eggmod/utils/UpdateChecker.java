@@ -30,7 +30,7 @@ public class UpdateChecker {
     
     private static boolean updateChecked = false;
 
-    private static String getCurrentVersion() {
+    public static String getCurrentVersion() {
         return ModList.get().getModContainerById(Eggaddons.MODID)
                 .map(container -> container.getModInfo().getVersion().toString())
                 .orElse("1.0.0");
