@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#eggaddons:gold_biomes",
+  "features": [
+    "eggaddons:ore_low_grade_gold",
+    "eggaddons:ore_low_grade_gold_lower"
+  ],
+  "step": "underground_ores"
+}
+
