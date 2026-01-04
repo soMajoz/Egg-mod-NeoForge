@@ -39,15 +39,16 @@ public class ServerStartSetupUtils {
         rules.getRule(GameRules.RULE_KEEPINVENTORY).set(false, server);
         rules.getRule(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE).set(30, server);
 
-        // 2. World Border
-        net.minecraft.world.level.border.WorldBorder border = overworld.getWorldBorder();
-        border.setCenter(0.0D, 0.0D);
-        border.setSize(5000.0D);
-        border.setDamagePerBlock(5.0D);
-        border.setDamageSafeZone(3.0D);
+        CommandSourceStack source = server.createCommandSourceStack();
+
+        // 2. World Border (Применяем всегда при старте через команду для синхронизации с клиентами)
+        // Используем команды вместо прямого вызова методов для правильной работы в мультиплеере
+        server.getCommands().performPrefixedCommand(source, "worldborder set 5000");
+        server.getCommands().performPrefixedCommand(source, "worldborder center 0 0");
+        server.getCommands().performPrefixedCommand(source, "worldborder damage amount 5");
+        server.getCommands().performPrefixedCommand(source, "worldborder damage buffer 3");
 
         // 3. Dimension Lock
-        CommandSourceStack source = server.createCommandSourceStack();
         server.getCommands().performPrefixedCommand(source, "dimensionlock lock nether 3d");
         server.getCommands().performPrefixedCommand(source, "dimensionlock lock end 7d");
 
