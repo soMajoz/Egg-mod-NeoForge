@@ -38,7 +38,7 @@ public class ChestLootModifier extends LootModifier {
         // Проверяем, что это сундук (loot table ID начинается с "chests/") или бочка
         if (lootContext.getQueriedLootTableId() != null) {
             String path = lootContext.getQueriedLootTableId().getPath();
-            if (path.startsWith("chests/") || path.contains("barrel")) {
+            if (path.contains("chests/") || path.contains("barrel")) {
                 // Проверяем все условия
                 for (LootItemCondition condition : this.conditions) {
                     if (!condition.test(lootContext)) {

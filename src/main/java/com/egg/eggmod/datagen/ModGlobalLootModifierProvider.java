@@ -29,7 +29,7 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
         add("add_custom_item_to_bastion", new AddItemModifier(
                 new LootItemCondition[] {
                         new LootTableIdCondition.Builder(ResourceLocation.withDefaultNamespace("chests/bastion_treasure")).build(),
-                        LootItemRandomChanceCondition.randomChance(0.1f).build()
+                        LootItemRandomChanceCondition.randomChance(0.11f).build()
                 },
                 ModItems.NETHERITE_SAMPLE.get()
         ));
