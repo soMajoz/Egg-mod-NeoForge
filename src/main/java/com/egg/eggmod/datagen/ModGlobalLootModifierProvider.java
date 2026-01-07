@@ -43,13 +43,13 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 }
         ));
         
-        // Добавляем шаблон первого уровня во все сундуки с шансом 4%
+        // Добавляем шаблон первого уровня во все сундуки с шансом 16%
         add("template_level_1_in_all_chests", new ChestLootModifier(
                 new LootItemCondition[] {
                         // Пустой массив условий - проверка сундуков происходит внутри модификатора
                 },
                 ModItems.CUSTOM_SAMPLE.get(),
-                0.08f // 4% шанс
+                0.16f // 16% шанс
         ));
     }
 }

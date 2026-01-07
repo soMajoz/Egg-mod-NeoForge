@@ -11,6 +11,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
+import com.egg.eggmod.Eggaddons;
+
 /**
  * Модификатор, который добавляет предмет во все сундуки с заданным шансом.
  * Проверяет, что loot table ID начинается с "chests/".
@@ -33,10 +35,10 @@ public class ChestLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext lootContext) {
-        // Проверяем, что это сундук (loot table ID начинается с "chests/")
+        // Проверяем, что это сундук (loot table ID начинается с "chests/") или бочка
         if (lootContext.getQueriedLootTableId() != null) {
             String path = lootContext.getQueriedLootTableId().getPath();
-            if (path.startsWith("chests/")) {
+            if (path.startsWith("chests/") || path.contains("barrel")) {
                 // Проверяем все условия
                 for (LootItemCondition condition : this.conditions) {
                     if (!condition.test(lootContext)) {
@@ -46,6 +48,7 @@ public class ChestLootModifier extends LootModifier {
                 // Проверяем шанс
                 if (lootContext.getRandom().nextFloat() < chance) {
                     generatedLoot.add(new ItemStack(this.item));
+                    Eggaddons.LOGGER.info("Added item {} to chest/barrel loot: {}", this.item.getDescriptionId(), path);
                 }
             }
         }
